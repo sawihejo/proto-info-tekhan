@@ -1,0 +1,19 @@
+[CONTOH FIKTIF - BUKAN BERITA ASLI] Uji Coba Rudal Anti-Kapal Fiktif dalam Latihan Bersama
+Catatan: file ini adalah data uji buatan untuk memastikan pipeline berjalan.
+Ganti isinya dengan teks artikel asli sebelum melakukan evaluasi kualitas.
+
+Dalam latihan angkatan laut bersama yang digelar di perairan Laut Jawa pada
+Maret 2026, dua negara mitra menguji coba rudal anti-kapal permukaan tipe X-100
+yang dipasang pada korvet kelas Y. Rudal tersebut disebut memiliki jangkauan
+180 kilometer dan hulu ledak seberat 150 kilogram.
+
+Uji coba ini merupakan kelanjutan dari perjanjian kerja sama pertahanan yang
+ditandatangani kedua negara pada 2025, yang mencakup transfer teknologi dan
+produksi bersama komponen rudal di galangan dalam negeri. Nilai kontrak tahap
+pertama disebut mencapai 400 juta dolar AS untuk pengadaan 24 unit rudal beserta
+sistem kendali tembaknya.
+
+Pejabat kementerian pertahanan menyatakan integrasi sistem ini akan memperkuat
+kemampuan penangkalan maritim di jalur pelayaran strategis, dan tahap kedua
+kerja sama akan mencakup pelatihan operator serta pembangunan fasilitas
+pemeliharaan (MRO) di dalam negeri.

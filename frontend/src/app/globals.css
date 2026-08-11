@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/* =========================================================
+   Design system: Neumorphism × Minimalis
+   - Palet nyaris monokrom, satu aksen (teal) untuk data.
+   - Kedalaman dibuat dari dua bayangan berlawanan arah,
+     bukan dari garis/border.
+   ========================================================= */
+
+:root {
+  --surface: #e8ecf2;
+  --surface-2: #eef1f6;
+  --surface-sunken: #e2e6ed;
+  --ink: #2b3440;
+  --ink-soft: #6b7686;
+  --ink-faint: #97a1b0;
+
+  --accent: #0f8f86;
+  --accent-soft: #d3e8e6;
+
+  --shadow-dark: rgba(163, 173, 189, 0.62);
+  --shadow-light: rgba(255, 255, 255, 0.92);
+
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 26px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #21262e;
+    --surface-2: #262c35;
+    --surface-sunken: #1c2027;
+    --ink: #e4e9f0;
+    --ink-soft: #9aa5b4;
+    --ink-faint: #6d7787;
+
+    --accent: #3fd0c0;
+    --accent-soft: #23423f;
+
+    --shadow-dark: rgba(9, 11, 15, 0.72);
+    --shadow-light: rgba(255, 255, 255, 0.045);
+  }
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-accent: var(--accent);
+}
+
+html,
+body {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.011em;
+}
+
+/* --- Primitif neumorphic ------------------------------------------------ */
+
+.neu {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow:
+    7px 7px 16px var(--shadow-dark),
+    -7px -7px 16px var(--shadow-light);
+}
+
+.neu-sm {
+  background: var(--surface);
+  border-radius: var(--r-md);
+  box-shadow:
+    4px 4px 10px var(--shadow-dark),
+    -4px -4px 10px var(--shadow-light);
+}
+
+.neu-in {
+  background: var(--surface-sunken);
+  border-radius: var(--r-md);
+  box-shadow:
+    inset 4px 4px 9px var(--shadow-dark),
+    inset -4px -4px 9px var(--shadow-light);
+}
+
+.neu-flat {
+  background: var(--surface);
+  border-radius: var(--r-md);
+  box-shadow:
+    2px 2px 6px var(--shadow-dark),
+    -2px -2px 6px var(--shadow-light);
+}
+
+.neu-press {
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    color 180ms ease;
+}
+
+.neu-press:hover {
+  box-shadow:
+    6px 6px 13px var(--shadow-dark),
+    -6px -6px 13px var(--shadow-light);
+}
+
+.neu-press:active,
+.neu-press[data-active="true"] {
+  background: var(--surface-sunken);
+  color: var(--accent);
+  box-shadow:
+    inset 3px 3px 7px var(--shadow-dark),
+    inset -3px -3px 7px var(--shadow-light);
+}
+
+.neu-press:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* --- Utilitas kecil ----------------------------------------------------- */
+
+.label-xs {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+}
+
+.scroll-slim::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: var(--shadow-dark);
+  border-radius: 99px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 320ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+  .neu-press {
+    transition: none;
+  }
+}

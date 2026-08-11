@@ -1,0 +1,23 @@
+# Postgres lokal untuk development. Backend (FastAPI) TIDAK dijalankan lewat
+# compose ini — jalankan langsung via `uvicorn` di venv supaya reload cepat
+# saat coding. Compose cuma untuk database-nya.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: berita_pertahanan
+    ports:
+      # Host pakai 5433, BUKAN 5432 — di mesin dev ini sudah ada PostgreSQL
+      # lokal (Windows Service) yang memakai 5432. Windows membiarkan dua
+      # proses bind ke port sama tanpa error, dan yang lokal menang, sehingga
+      # koneksi diam-diam nyasar ke server yang salah. 5433 menghindari itu
+      # tanpa perlu mematikan instalasi lokal.
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:

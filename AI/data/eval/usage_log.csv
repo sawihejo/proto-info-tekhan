@@ -1,0 +1,16 @@
+file_artikel,tahap,model,input_tokens,output_tokens,total_tokens
+congress-advances-US-Israeli-milita.txt,klasifikasi,gemini-3.5-flash-lite,1328,75,1403
+congress-advances-US-Israeli-milita.txt,ekstraksi_fakta,gemini-3.6-flash,1298,282,2583
+congress-advances-US-Israeli-milita.txt,ringkasan,gemini-3.6-flash,1698,357,3183
+house-panel-quashes-attempt-to-stop.txt,klasifikasi,gemini-3.5-flash-lite,1093,87,1180
+house-panel-quashes-attempt-to-stop.txt,ekstraksi_fakta,gemini-3.6-flash,1063,388,2508
+house-panel-quashes-attempt-to-stop.txt,ringkasan,gemini-3.6-flash,1569,288,2888
+melihat-deretan-alutsista-baru-TNI.txt,klasifikasi,gemini-3.5-flash-lite,1386,81,1467
+melihat-deretan-alutsista-baru-TNI.txt,ekstraksi_fakta,gemini-3.6-flash,1356,203,2271
+melihat-deretan-alutsista-baru-TNI.txt,ringkasan,gemini-3.6-flash,1676,497,3604
+menhan-kebutuhan-alutsista-dan-amun.txt,klasifikasi,gemini-3.5-flash-lite,642,64,706
+menhan-kebutuhan-alutsista-dan-amun.txt,ekstraksi_fakta,gemini-3.6-flash,612,239,1494
+menhan-kebutuhan-alutsista-dan-amun.txt,ringkasan,gemini-3.6-flash,967,130,2268
+ukrainian-president-zelensky-signs.txt,klasifikasi,gemini-3.5-flash-lite,442,68,510
+ukrainian-president-zelensky-signs.txt,ekstraksi_fakta,gemini-3.6-flash,412,220,1438
+ukrainian-president-zelensky-signs.txt,ringkasan,gemini-3.6-flash,748,269,2128

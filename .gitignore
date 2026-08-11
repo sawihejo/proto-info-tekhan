@@ -1,0 +1,39 @@
+# --- Python (AI/, backend/) ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- Node / Next.js (frontend/) ---
+node_modules/
+/frontend/.next/
+/frontend/out/
+/frontend/build/
+/frontend/coverage/
+/frontend/.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Rahasia — TIDAK BOLEH ter-commit ---
+.env
+.env.*
+!.env.example
+
+# --- Data hasil (dibangkitkan ulang, bukan sumber kebenaran) ---
+AI/data/output/*
+!AI/data/output/.gitkeep
+backend/data/log/*
+!backend/data/log/.gitkeep
+
+# --- Alat & OS ---
+.DS_Store
+Thumbs.db
+*.pem
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Konfigurasi Claude Code lokal (spesifik mesin ini, bukan proyek)
+.claude/settings.local.json
+frontend/.claude/settings.local.json
