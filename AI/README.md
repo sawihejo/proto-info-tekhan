@@ -81,16 +81,25 @@ klasifikasi, tier kuat untuk ringkasan.
 
 Keduanya masuk free tier. Bisa di-override lewat `.env` tanpa mengubah kode.
 
-**Batas free tier terkonfirmasi (empiris, bukan estimasi):** tiap model
-`3.x-flash` kena limit **20 request/hari secara terpisah** (bukan kuota
-gabungan). Tahap 1 + Tahap 2 sama-sama pakai `MODEL_RINGKASAN` → 2 request
-per artikel → **~10 artikel/hari** maksimum per model di tier gratis. Angka
-ini didapat dari error `429 RESOURCE_EXHAUSTED` yang berulang saat checkpoint
-evaluasi 11 Agustus 2026 (lihat `data/eval/`) — baik `gemini-3.6-flash`
-maupun `gemini-3.5-flash` habis di hari yang sama setelah dipakai bergantian.
-Relevan untuk proposal pendanaan: dengan target update harian dan jumlah
-sumber berita lebih dari 10/hari, tier gratis tidak cukup begitu Iterasi 2
-(crawler otomatis) berjalan penuh.
+**Batas free tier terkonfirmasi lewat dashboard resmi** (ai.dev/rate-limit,
+dicek 12 Agustus 2026 — bukan estimasi/tebakan dari error message lagi):
+
+| Model | RPM (per menit) | RPD (per hari) | TPM |
+|---|---|---|---|
+| `gemini-3.5-flash` / `gemini-3.6-flash` (tier kuat) | 5 | **20** | 250K |
+| `gemini-3.5-flash-lite` / `gemini-3.1-flash-lite` | 15 | **500** | 250K |
+
+Tier kuat (dipakai `MODEL_RINGKASAN`) **25x lebih ketat** RPD-nya dan **3x**
+lebih ketat RPM-nya dibanding tier lite (dipakai `MODEL_KLASIFIKASI`). Dua
+request/artikel (ekstraksi + ringkasan) di tier kuat → **~10 artikel/hari**
+maksimum. RPM 5 juga berarti pemrosesan tidak boleh terlalu cepat beruntun
+walau RPD masih tersisa. Angka ini dikonfirmasi setelah dashboard
+menunjukkan peak usage 21/20 dan 24/20 (RPD terlewati dua hari berturut-turut,
+11-12 Agustus 2026). Relevan untuk proposal pendanaan: dengan target update
+harian dan jumlah sumber berita lebih dari 10/hari, tier gratis tidak cukup
+begitu Iterasi 2 (crawler otomatis) berjalan penuh — kecuali tahap ringkasan
+juga diturunkan ke varian lite (trade-off kualitas vs kuota, lihat diskusi
+di CATATAN-ITERASI-2.md).
 
 **`gemini-2.5-flash` BUKAN pengganti yang kompatibel** untuk model tier kuat:
 model ini tidak mendukung `response_format` terstruktur lewat Interactions
