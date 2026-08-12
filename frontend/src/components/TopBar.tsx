@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { META_DATA } from "@/lib/mock-data";
 import { useToko } from "@/lib/store";
+import ThemeToggle from "./ThemeToggle";
 
 const NAV = [
   { href: "/", label: "Dashboard" },
@@ -16,16 +17,16 @@ export default function TopBar() {
   const { sesi, logout, siap } = useToko();
 
   return (
-    <header className="neu mb-6 flex flex-wrap items-center gap-4 px-5 py-4">
-      <Link href="/" className="flex items-center gap-3">
-        <div className="neu-in flex h-10 w-10 items-center justify-center rounded-2xl text-sm font-bold text-[var(--accent)]">
+    <header className="neu mb-4 flex flex-wrap items-center gap-3 px-4 py-3 sm:mb-6 sm:gap-4 sm:px-5 sm:py-4">
+      <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+        <div className="neu-in flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-sm font-bold text-[var(--accent)] sm:h-10 sm:w-10">
           DT
         </div>
-        <div>
-          <h1 className="text-sm leading-tight font-semibold tracking-tight">
+        <div className="min-w-0">
+          <h1 className="truncate text-[13px] leading-tight font-semibold tracking-tight sm:text-sm">
             Dashboard Berita Teknologi Pertahanan
           </h1>
-          <p className="text-[11px] text-[var(--ink-soft)]">
+          <p className="hidden text-[11px] text-[var(--ink-soft)] sm:block">
             Prototipe OSINT · Indonesia &amp; 10 negara mitra kerja sama militer
           </p>
         </div>
@@ -37,18 +38,20 @@ export default function TopBar() {
             key={n.href}
             href={n.href}
             data-active={path === n.href ? "true" : "false"}
-            className="neu-flat neu-press rounded-full px-4 py-2 text-xs font-medium text-[var(--ink-soft)]"
+            className="neu-flat neu-press rounded-full px-3 py-2 text-xs font-medium text-[var(--ink-soft)] sm:px-4"
           >
             {n.label}
           </Link>
         ))}
+
+        <ThemeToggle />
 
         {siap && sesi ? (
           <>
             <Link
               href="/admin"
               data-active={path.startsWith("/admin") ? "true" : "false"}
-              className="neu-flat neu-press rounded-full px-4 py-2 text-xs font-semibold text-[var(--accent)]"
+              className="neu-flat neu-press rounded-full px-3 py-2 text-xs font-semibold text-[var(--accent)] sm:px-4"
             >
               Panel Admin
             </Link>
@@ -58,7 +61,7 @@ export default function TopBar() {
                 logout();
                 router.push("/");
               }}
-              className="neu-flat neu-press cursor-pointer rounded-full px-4 py-2 text-xs font-medium text-[var(--ink-soft)]"
+              className="neu-flat neu-press cursor-pointer rounded-full px-3 py-2 text-xs font-medium text-[var(--ink-soft)] sm:px-4"
             >
               Keluar ({sesi.username})
             </button>
@@ -67,7 +70,7 @@ export default function TopBar() {
           <Link
             href="/admin/login"
             data-active={path.startsWith("/admin") ? "true" : "false"}
-            className="neu-flat neu-press rounded-full px-4 py-2 text-xs font-medium text-[var(--ink-soft)]"
+            className="neu-flat neu-press rounded-full px-3 py-2 text-xs font-medium text-[var(--ink-soft)] sm:px-4"
           >
             Masuk Admin
           </Link>

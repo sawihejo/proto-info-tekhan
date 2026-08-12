@@ -26,8 +26,10 @@
   --r-lg: 26px;
 }
 
+/* Gelap otomatis ikut sistem — HANYA bila user belum memilih tema manual
+   (ditandai tidak adanya [data-theme] pada <html>, lihat lib/theme.tsx). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --surface: #21262e;
     --surface-2: #262c35;
     --surface-sunken: #1c2027;
@@ -41,6 +43,22 @@
     --shadow-dark: rgba(9, 11, 15, 0.72);
     --shadow-light: rgba(255, 255, 255, 0.045);
   }
+}
+
+/* Override manual — menang di kedua arah terlepas dari preferensi sistem. */
+:root[data-theme="dark"] {
+  --surface: #21262e;
+  --surface-2: #262c35;
+  --surface-sunken: #1c2027;
+  --ink: #e4e9f0;
+  --ink-soft: #9aa5b4;
+  --ink-faint: #6d7787;
+
+  --accent: #3fd0c0;
+  --accent-soft: #23423f;
+
+  --shadow-dark: rgba(9, 11, 15, 0.72);
+  --shadow-light: rgba(255, 255, 255, 0.045);
 }
 
 @theme inline {
@@ -62,6 +80,15 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   letter-spacing: -0.011em;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
 }
 
 /* --- Primitif neumorphic ------------------------------------------------ */

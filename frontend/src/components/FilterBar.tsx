@@ -3,6 +3,13 @@
 import { MATRA_LIST, META_DATA, NEGARA } from "@/lib/mock-data";
 import type { Filters, Matra } from "@/lib/types";
 import { Pill } from "./ui";
+import Dropdown from "./Dropdown";
+
+const OPSI_NEGARA = NEGARA.map((n) => ({
+  kode: n.kode,
+  label: n.nama,
+  title: n.konteks,
+}));
 
 interface Props {
   filters: Filters;
@@ -32,16 +39,6 @@ export default function FilterBar({ filters, setFilters, onReset }: Props) {
         ? filters.matra.filter((x) => x !== m)
         : [...filters.matra, m],
     });
-
-  const toggleNegara = (kode: string) =>
-    setFilters({
-      ...filters,
-      negara: filters.negara.includes(kode)
-        ? filters.negara.filter((x) => x !== kode)
-        : [...filters.negara, kode],
-    });
-
-  const semuaNegara = filters.negara.length === NEGARA.length;
 
   return (
     <div className="neu flex flex-col gap-4 p-4">
@@ -97,6 +94,16 @@ export default function FilterBar({ filters, setFilters, onReset }: Props) {
           ))}
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="label-xs">Negara</span>
+          <Dropdown
+            label="Negara"
+            opsi={OPSI_NEGARA}
+            terpilih={filters.negara}
+            onUbah={(negara) => setFilters({ ...filters, negara })}
+          />
+        </div>
+
         <button
           type="button"
           onClick={onReset}
@@ -104,32 +111,6 @@ export default function FilterBar({ filters, setFilters, onReset }: Props) {
         >
           Atur ulang
         </button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="label-xs">Negara</span>
-        <Pill
-          active={semuaNegara}
-          onClick={() =>
-            setFilters({
-              ...filters,
-              negara: semuaNegara ? [] : NEGARA.map((n) => n.kode),
-            })
-          }
-        >
-          {semuaNegara ? "Bersihkan" : "Pilih semua"}
-        </Pill>
-        <span className="mx-1 h-4 w-px bg-[var(--shadow-dark)]" />
-        {NEGARA.map((n) => (
-          <Pill
-            key={n.kode}
-            active={filters.negara.includes(n.kode)}
-            onClick={() => toggleNegara(n.kode)}
-            title={n.konteks}
-          >
-            {n.nama}
-          </Pill>
-        ))}
       </div>
     </div>
   );

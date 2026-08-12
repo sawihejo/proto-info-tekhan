@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import FilterBar from "@/components/FilterBar";
 import NewsList from "@/components/NewsList";
 import NewsDetail from "@/components/NewsDetail";
@@ -9,6 +9,7 @@ import { MatraChart, NegaraChart, TimelineChart } from "@/components/Charts";
 import { Card, SectionTitle, Stat } from "@/components/ui";
 import { MATRA_LIST, META_DATA, NEGARA, negaraByKode } from "@/lib/mock-data";
 import { useToko } from "@/lib/store";
+import { useTema } from "@/lib/theme";
 import type { Filters } from "@/lib/types";
 
 // Globe memakai Three.js → hanya di browser.
@@ -31,19 +32,12 @@ const FILTER_AWAL: Filters = {
 
 export default function DashboardPage() {
   const { berita } = useToko();
+  const { resolved } = useTema();
+  const dark = resolved === "gelap";
   const [filters, setFilters] = useState<Filters>(FILTER_AWAL);
   const [hoverNegara, setHoverNegara] = useState<string | null>(null);
   const [negaraAktif, setNegaraAktif] = useState<string | null>(null);
   const [beritaAktif, setBeritaAktif] = useState<string | null>(null);
-  const [dark, setDark] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const set = () => setDark(mq.matches);
-    set();
-    mq.addEventListener("change", set);
-    return () => mq.removeEventListener("change", set);
-  }, []);
 
   const terfilter = useMemo(
     () =>
@@ -89,7 +83,7 @@ export default function DashboardPage() {
   ).length;
 
   return (
-    <main className="flex flex-col gap-6">
+    <main className="flex flex-col gap-4 sm:gap-6">
       <FilterBar
         filters={filters}
         setFilters={setFilters}
@@ -100,10 +94,10 @@ export default function DashboardPage() {
         }}
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {/* Globe */}
         <Card padded={false} className="overflow-hidden">
-          <div className="flex flex-wrap items-start justify-between gap-4 p-5 pb-0">
+          <div className="flex flex-wrap items-start justify-between gap-4 p-4 pb-0 sm:p-5 sm:pb-0">
             <SectionTitle
               title="Sebaran berita & jaringan kerja sama"
               hint="Arahkan kursor ke negara untuk menyorot; klik untuk mengunci fokus."
@@ -121,7 +115,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="h-[440px] w-full sm:h-[540px]">
+          <div className="h-[320px] w-full sm:h-[440px] md:h-[540px]">
             <GlobeView
               hitung={hitung}
               busur={busur}
@@ -135,7 +129,7 @@ export default function DashboardPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 p-5 pt-0 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 p-4 pt-0 sm:grid-cols-4 sm:gap-3 sm:p-5 sm:pt-0">
             <Stat label="Total berita" value={terfilter.length} />
             <Stat
               label="Negara aktif"
@@ -188,7 +182,7 @@ export default function DashboardPage() {
       </Card>
 
       {/* Chart pendukung */}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <SectionTitle
             title="Timeline volume berita"

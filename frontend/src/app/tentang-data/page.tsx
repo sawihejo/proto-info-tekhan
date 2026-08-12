@@ -35,7 +35,7 @@ const KRITERIA = [
 
 function Blok({ judul, children }: { judul: string; children: ReactNode }) {
   return (
-    <section className="neu p-6">
+    <section className="neu p-4 sm:p-6">
       <h2 className="text-[15px] font-semibold tracking-tight">{judul}</h2>
       <div className="mt-3 space-y-2 text-[13px] leading-relaxed text-[var(--ink-soft)]">
         {children}
@@ -54,8 +54,8 @@ export default function TentangDataPage() {
   const dariAdmin = berita.filter((b) => b.asal_input === "admin_input").length;
 
   return (
-    <main className="flex flex-col gap-6">
-      <div className="neu p-8">
+    <main className="flex flex-col gap-4 sm:gap-6">
+      <div className="neu p-5 sm:p-8">
         <p className="label-xs">Transparansi</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">
           Tentang Data
@@ -97,7 +97,7 @@ export default function TentangDataPage() {
       </div>
 
       {/* Asal input */}
-      <section className="neu p-6">
+      <section className="neu p-4 sm:p-6">
         <h2 className="text-[15px] font-semibold tracking-tight">
           Asal input berita
         </h2>
@@ -129,7 +129,7 @@ export default function TentangDataPage() {
       </section>
 
       {/* Negara */}
-      <section className="neu p-6">
+      <section className="neu p-4 sm:p-6">
         <h2 className="text-[15px] font-semibold tracking-tight">
           Cakupan negara prototipe
         </h2>
@@ -155,7 +155,7 @@ export default function TentangDataPage() {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         <Blok judul="Kriteria inklusi berita">
           <p>
             Berita dimasukkan hanya jika menyebut entitas konkret: nama sistem
@@ -232,7 +232,7 @@ export default function TentangDataPage() {
         </Blok>
       </div>
 
-      <section className="neu p-6">
+      <section className="neu p-4 sm:p-6">
         <h2 className="text-[15px] font-semibold tracking-tight">
           Daftar sumber &amp; tier kredibilitas
         </h2>

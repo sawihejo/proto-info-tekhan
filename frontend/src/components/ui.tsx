@@ -12,7 +12,9 @@ export function Card({
   padded?: boolean;
 }) {
   return (
-    <div className={`neu ${padded ? "p-5" : ""} ${className}`}>{children}</div>
+    <div className={`neu ${padded ? "p-4 sm:p-5" : ""} ${className}`}>
+      {children}
+    </div>
   );
 }
 
