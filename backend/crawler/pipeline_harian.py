@@ -132,7 +132,7 @@ def ingest(db: Session, verbose: bool = True) -> dict[str, int]:
                     hash_dedup=kunci,
                     asal_input="crawler",
                     status_ai="menunggu",
-                    catatan_status=f"filter negara memicu: {', '.join(pemicu)}",
+                    catatan_filter=f"filter negara memicu: {', '.join(pemicu)}",
                 )
             )
             stat["disimpan"] += 1

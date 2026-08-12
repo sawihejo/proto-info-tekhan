@@ -41,7 +41,7 @@ KOLOM_SKOR = [
 ]
 
 KOLOM_LEMBAR_SKOR = (
-    ["file", "judul", "dihasilkan_pada"]
+    ["file", "judul", "dihasilkan_pada", "model_versi"]
     + KOLOM_METADATA
     + ["matra_ai", "confidence"]
     + KOLOM_SKOR
@@ -112,6 +112,10 @@ def main() -> int:
             "file": path.name,
             "judul": judul,
             "dihasilkan_pada": hasil.dihasilkan_pada,
+            # Wajib tercatat: skor rubrik hanya bermakna kalau diketahui model
+            # mana yang menghasilkannya. Model bisa berganti antar-run (mis.
+            # saat kuota satu model habis dan kita turun ke model lain).
+            "model_versi": hasil.model_versi,
             **metadata,
             "matra_ai": hasil.klasifikasi_matra,
             "confidence": hasil.confidence_score,

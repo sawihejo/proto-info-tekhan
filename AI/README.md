@@ -81,13 +81,24 @@ klasifikasi, tier kuat untuk ringkasan.
 
 Keduanya masuk free tier. Bisa di-override lewat `.env` tanpa mengubah kode.
 
-**Batas free tier terkonfirmasi (empiris, bukan estimasi):** `gemini-3.6-flash`
-kena limit **20 request/hari**. Tahap 1 + Tahap 2 sama-sama pakai model ini →
-2 request per artikel → **~10 artikel/hari** maksimum di tier gratis. Angka ini
-didapat dari error `429 RESOURCE_EXHAUSTED` saat checkpoint evaluasi tanggal
-11 Agustus 2026 (lihat `data/eval/`). Relevan untuk proposal pendanaan: dengan
-target update harian dan jumlah sumber berita yang lebih dari 10/hari, tier
-gratis tidak akan cukup begitu masuk Iterasi 2 (crawler otomatis).
+**Batas free tier terkonfirmasi (empiris, bukan estimasi):** tiap model
+`3.x-flash` kena limit **20 request/hari secara terpisah** (bukan kuota
+gabungan). Tahap 1 + Tahap 2 sama-sama pakai `MODEL_RINGKASAN` → 2 request
+per artikel → **~10 artikel/hari** maksimum per model di tier gratis. Angka
+ini didapat dari error `429 RESOURCE_EXHAUSTED` yang berulang saat checkpoint
+evaluasi 11 Agustus 2026 (lihat `data/eval/`) — baik `gemini-3.6-flash`
+maupun `gemini-3.5-flash` habis di hari yang sama setelah dipakai bergantian.
+Relevan untuk proposal pendanaan: dengan target update harian dan jumlah
+sumber berita lebih dari 10/hari, tier gratis tidak cukup begitu Iterasi 2
+(crawler otomatis) berjalan penuh.
+
+**`gemini-2.5-flash` BUKAN pengganti yang kompatibel** untuk model tier kuat:
+model ini tidak mendukung `response_format` terstruktur lewat Interactions
+API — baris ini mengembalikan teks bebas berformat markdown, bukan JSON,
+sehingga `schema.model_validate_json()` gagal total. Kalau kuota
+`3.x-flash` habis, jangan asumsikan model Gemini lain otomatis bisa
+menggantikan tanpa verifikasi — hanya keluarga `3.x-flash` yang sudah
+terverifikasi mendukung structured output di pipeline ini.
 
 Catatan teknis: SDK memakai **Interactions API** (`client.interactions.create`),
 bukan `generate_content` seperti pada tutorial Gemini yang lebih lama.

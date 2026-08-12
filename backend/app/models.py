@@ -114,6 +114,13 @@ class Berita(Base):
     status_ai: Mapped[str] = mapped_column(String(20), default="menunggu", index=True)
     catatan_status: Mapped[str | None] = mapped_column(Text, nullable=True)
 
+    # Jejak kata kunci yang memicu filter_negara.py saat ingest. Kolom
+    # TERPISAH dari catatan_status — ditemukan lewat review manual bahwa
+    # proses_ai() menimpa catatan_status dengan status AI, menghapus jejak
+    # kenapa berita ini lolos filter negara. Untuk audit presisi filter,
+    # info itu harus tetap ada meski pemrosesan AI sudah selesai.
+    catatan_filter: Mapped[str | None] = mapped_column(Text, nullable=True)
+
     sumber: Mapped[Sumber | None] = relationship(back_populates="berita")
     ringkasan: Mapped[RingkasanBerita | None] = relationship(
         back_populates="berita", cascade="all, delete-orphan", uselist=False

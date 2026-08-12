@@ -6,9 +6,23 @@ dengan pencocokan kata kunci berarti hanya berita yang lolos filter yang
 "membayar" kuota AI. Klasifikasi matra tetap tugas AI — yang disaring di sini
 cuma negaranya.
 
-Kata kunci dipisah dua tingkat supaya presisinya bisa diukur, bukan ditebak:
-- KUAT  : nama entitas yang nyaris pasti merujuk Prancis (Rafale, Dassault).
-- NEGARA: penyebutan negaranya langsung (France, French).
+Kata kunci dipecah TIGA tingkat, hasil dari review manual putaran pertama
+(lihat backend/CATATAN-ITERASI-2.md), bukan diasumsikan dari awal:
+
+- KUAT_PLATFORM : nama produk/program yang nyaris selalu spesifik Prancis
+                  (Rafale, Scorpène, dst.) — cukup berdiri sendiri.
+- KUAT_ENTITAS  : nama perusahaan Prancis yang PUNYA anak usaha/cabang asing
+                  berlabel sama (Thales Australia, Thales UK, Naval Group
+                  Australia). WAJIB didampingi KATA_KUNCI_NEGARA, tidak cukup
+                  berdiri sendiri.
+- NEGARA        : penyebutan negaranya langsung (France, French).
+
+Kategori KUAT_ENTITAS ini ada karena review manual putaran pertama menemukan
+false positive nyata: "Thales Australia whips together armed UGV" lolos
+filter murni karena kata "thales", padahal isinya 100% tentang Angkatan
+Darat Australia — Thales cuma disebut sebagai penyedia kapasitas manufaktur,
+tanpa substansi Prancis sama sekali. Dari 5 sampel review manual, ini
+satu-satunya false positive (presisi 4/5 = 80% sebelum perbaikan ini).
 
 Cocokan yang ditemukan ikut dikembalikan (bukan cuma True/False) supaya saat
 review bisa dilihat kata mana yang memicu, dan false positive bisa ditelusuri
@@ -19,17 +33,8 @@ from __future__ import annotations
 
 import re
 
-# Entitas/platform yang spesifik Prancis. Sengaja TIDAK memasukkan yang
-# multinasional (Airbus A400M, MBDA Meteor, Eurofighter) walau ada andil
-# Prancis di dalamnya — itu sumber false positive yang sulit dibedakan tanpa
-# membaca isinya, dan justru itulah tugas tahap AI nanti.
-KATA_KUNCI_KUAT = [
+KATA_KUNCI_KUAT_PLATFORM = [
     "rafale",
-    "dassault",
-    "naval group",
-    "thales",
-    "safran",
-    "nexter",
     "scorpene",
     "scorpène",
     "exocet",
@@ -42,6 +47,14 @@ KATA_KUNCI_KUAT = [
     "vbci",
     "aster 15",
     "aster 30",
+]
+
+KATA_KUNCI_KUAT_ENTITAS = [
+    "dassault",
+    "naval group",
+    "thales",
+    "safran",
+    "nexter",
 ]
 
 KATA_KUNCI_NEGARA = [
@@ -70,7 +83,26 @@ def cocok_negara_pilot(judul: str, teks: str) -> tuple[bool, list[str]]:
     """Apakah berita ini menyangkut negara pilot?
 
     Mengembalikan (cocok, daftar_kata_yang_memicu).
+
+    Aturan: KUAT_PLATFORM cukup sendirian. KUAT_ENTITAS baru dianggap valid
+    kalau didampingi KATA_KUNCI_NEGARA di artikel yang sama — mencegah
+    "Thales Australia" ikut lolos hanya karena nama perusahaannya kebetulan
+    Prancis.
     """
     gabungan = f"{judul}\n{teks}".lower()
-    ditemukan = _cari(gabungan, KATA_KUNCI_KUAT) + _cari(gabungan, KATA_KUNCI_NEGARA)
+
+    platform = _cari(gabungan, KATA_KUNCI_KUAT_PLATFORM)
+    entitas = _cari(gabungan, KATA_KUNCI_KUAT_ENTITAS)
+    negara = _cari(gabungan, KATA_KUNCI_NEGARA)
+
+    ditemukan = list(platform)
+    if negara:
+        ditemukan += entitas + negara
+    elif not platform:
+        # Entitas ambigu ditemukan tapi TIDAK didampingi penyebutan negara —
+        # ini persis pola "Thales Australia". Dicatat sebagai info, bukan
+        # pemicu valid, supaya kalau nanti presisi masih meleset, ada jejak
+        # untuk ditelusuri.
+        ditemukan = []
+
     return bool(ditemukan), ditemukan

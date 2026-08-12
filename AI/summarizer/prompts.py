@@ -90,7 +90,26 @@ Jangan menghilangkannya demi keringkasan.
 - Parafrase dengan bahasamu sendiri; jangan menyalin kalimat panjang dari sumber.
 - Bila teks sumber pendek atau tidak lengkap, susun ringkasan sebaik mungkin dari \
 informasi yang ada tanpa mengarang fakta yang tidak disebutkan.
-- Tulis dalam bahasa Indonesia.\
+- Tulis dalam bahasa Indonesia.
+
+WAJIB — pertahankan atribusi. Ini sistem OSINT: kalau suatu klaim di sumber \
+berasal dari pernyataan atau penilaian pihak tertentu (pejabat, analis, kutipan \
+langsung — ditandai kata seperti "katanya", "menurut X", "X mengatakan", "X \
+menilai"), ringkasanmu HARUS mempertahankan penanda itu ("menurut...", \
+"disebut...", "dinilai oleh..."). JANGAN menulis ulang klaim itu sebagai fakta \
+objektif tanpa sumber, walau parafrase.
+Contoh SALAH: sumber menulis "'sudah dipenuhi,' katanya" -> ringkasan menulis \
+"kebutuhan alutsista sudah terpenuhi" (atribusi hilang, jadi terkesan fakta \
+terverifikasi, padahal itu klaim satu pejabat).
+Contoh BENAR: "...yang menurut Menhan Sjafrie sudah mulai terpenuhi."
+
+WAJIB — jangan menambah klaim, penekanan, atau kaitan yang tidak eksplisit ada \
+di sumber. Termasuk: kata penguat ("secara signifikan", "drastis", "terbaru") \
+yang tidak disebut sumber, atau kaitan sebab-akibat yang sumber sendiri tidak \
+buat (mis. sumber cuma bilang "membahas kerja sama Rusia-Iran" -> jangan \
+ditulis "ancaman drone terkait teknologi Iran" kalau sumber tidak \
+menghubungkan keduanya secara eksplisit). Kalau ragu apakah suatu frasa \
+didukung sumber, jangan tulis.\
 """
 
 TEMPLATE_RINGKASAN = """\
