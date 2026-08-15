@@ -68,6 +68,28 @@ def _normalkan(teks: str) -> str:
     return re.sub(r"[^\w\s]", "", teks.lower()).strip()
 
 
+# Kata benda kategori — bukan nama sistem, jadi tidak pernah sah sebagai
+# entitas. Dibuang diam-diam, TIDAK memicu percobaan ulang: ini cuma derau,
+# beda dari nama sistem yang dikarang (yang berbahaya dan harus diulang).
+#
+# Pemisahan ini perlu karena keduanya sempat tercampur: "sistem pertahanan
+# udara" (terjemahan wajar dari "air defence systems" di sumber berbahasa
+# Inggris) ditolak sebagai karangan hanya karena tidak berjejak harfiah,
+# sehingga seluruh artikel gagal diproses tiga kali berturut-turut.
+_ENTITAS_UMUM = {
+    "alutsista", "amunisi", "drone", "drones", "ai", "artificial intelligence",
+    "cyber operations", "cyberoperations", "cyber-operations", "operasi siber",
+    "sistem pertahanan udara", "air defence systems", "air defense systems",
+    "pesawat tempur", "kapal perang", "senjata", "teknologi pertahanan",
+    "counter-drone technology", "teknologi penangkal drone", "rudal",
+}
+
+
+def bersihkan_entitas(entitas: list[str]) -> list[str]:
+    """Buang kata benda kategori, sisakan yang berpotensi nama sistem."""
+    return [e for e in entitas if _normalkan(e) not in _ENTITAS_UMUM]
+
+
 def entitas_mengarang(entitas: list[str], teks_sumber: str) -> list[str]:
     """Entitas yang namanya tidak berjejak sama sekali di teks sumber.
 
@@ -128,6 +150,10 @@ def periksa_ringkasan(
         )
 
     if teks_sumber:
+        # Derau dibuang lebih dulu; yang diperiksa tinggal calon nama sistem.
+        # Pembersihan ini mengubah `hasil` di tempat, jadi entitas yang tersimpan
+        # ke database sudah bersih tanpa perlu langkah terpisah di pemanggil.
+        hasil.entitas_alutsista = bersihkan_entitas(hasil.entitas_alutsista)
         palsu = entitas_mengarang(hasil.entitas_alutsista, teks_sumber)
         if palsu:
             return (
