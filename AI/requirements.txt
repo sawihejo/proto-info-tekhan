@@ -1,4 +1,11 @@
-google-genai>=1.0
+# Penyedia default (Ollama) hanya butuh httpx — bicara ke server lokal lewat
+# HTTP biasa, tanpa SDK khusus dan tanpa API key.
+httpx>=0.27
 pydantic>=2.9
 python-dotenv>=1.0
 ipykernel>=6.29
+
+# Opsional: hanya dibutuhkan kalau PENYEDIA=gemini (dipakai untuk membandingkan
+# hasil terhadap baseline lama). Import-nya lazy di penyedia.py, jadi tidak
+# masalah bila paket ini tidak terpasang selama memakai Ollama.
+google-genai>=1.0

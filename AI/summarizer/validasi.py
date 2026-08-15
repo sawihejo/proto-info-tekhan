@@ -1,0 +1,126 @@
+"""Pemeriksaan kewarasan output model, sebelum hasilnya dipakai/disimpan.
+
+KENAPA ADA: model kecil yang dijalankan sendiri sesekali gagal total secara
+acak — bukan dengan error, melainkan dengan output yang *terlihat* sah. Pada
+pengujian qwen3:4b, satu dari lima artikel menghasilkan `ringkasan_inti` yang
+isinya cuma judul artikel diulang (82 karakter). Diulang tiga kali, artikel
+yang sama menghasilkan ringkasan wajar — jadi ini ketidakstabilan, bukan cacat
+prompt yang bisa diperbaiki sekali jadi.
+
+Structured output menjamin BENTUKnya (skema Pydantic), tapi tidak menjamin
+ISInya bermakna. Selisih itulah yang ditutup di sini.
+
+Ini penting justru karena crawler berjalan otomatis tanpa pengawasan: tanpa
+pemeriksaan ini, ringkasan cacat masuk database diam-diam dan baru ketahuan
+kalau ada yang kebetulan membandingkannya dengan sumber.
+
+Pemeriksaan di sini sengaja KASAR dan hanya menangkap kegagalan yang tak
+terbantahkan. Menilai kualitas ringkasan bukan tugas kode — itu tugas rubrik
+evaluasi manusia di data/eval/rubrik.md.
+"""
+
+from __future__ import annotations
+
+import re
+
+from .schema import Fakta, HasilRingkasan
+
+# Ringkasan sah pada pengujian berkisar 573-1463 karakter; kegagalan yang
+# teramati 82 karakter (sepanjang judul). 200 memberi jarak aman ke keduanya.
+PANJANG_MIN_RINGKASAN = 200
+
+# Nilai yang berarti model menulis LABEL, bukan isi. Teramati nyata:
+# fakta.what bernilai "factual elements" pada artikel berbahasa Inggris.
+_LABEL_GENERIK = {
+    "factual elements",
+    "factual element",
+    "peristiwa",
+    "informasi",
+    "fakta",
+    "event",
+    "n/a",
+    "-",
+    "",
+}
+
+
+def _normalkan(teks: str) -> str:
+    """Turunkan ke bentuk banding: huruf kecil, tanpa tanda baca & spasi ganda."""
+    return re.sub(r"[^\w\s]", "", teks.lower()).strip()
+
+
+def entitas_mengarang(entitas: list[str], teks_sumber: str) -> list[str]:
+    """Entitas yang namanya tidak berjejak sama sekali di teks sumber.
+
+    Dibutuhkan karena teramati nyata: model kecil menyalin nama alutsista dari
+    CONTOH di dalam prompt, bukan dari beritanya. Artikel tentang RUU AS-Israel
+    dan artikel Ukraina-Saudi sama-sama menghasilkan "Dassault Rafale",
+    "Iron Dome", dan "CN-235" — nama yang tidak ada di kedua berita itu.
+    Contoh konkret sudah dicabut dari prompt, tetapi prompt hanya MEMINTA
+    kepatuhan; pemeriksaan inilah yang membuktikannya.
+
+    Pencocokan sengaja longgar (satu kata pembeda cukup) supaya penerjemahan
+    wajar tidak ikut tertuduh: sumber menulis "Rudal Meteor", model menulis
+    "Missile Meteor" — kata "meteor" tetap berjejak, jadi tidak dianggap
+    karangan. Yang ditangkap hanya nama yang sama sekali asing bagi sumbernya.
+    """
+    sumber = teks_sumber.lower()
+    # Bentuk rapat (tanpa spasi/tanda hubung) menangkap nama tipe yang seluruh
+    # potongannya pendek — "CN-235" jadi "cn235". Tanpa ini nama semacam itu
+    # lolos: dipecah per kata, "cn" dan "235" sama-sama di bawah ambang.
+    sumber_rapat = re.sub(r"\W", "", sumber)
+
+    mengarang = []
+    for e in entitas:
+        if re.sub(r"\W", "", e.lower()) in sumber_rapat:
+            continue
+        # Kata pendek (di, of, the, GM) terlalu umum untuk jadi bukti.
+        kata_pembeda = [k for k in re.findall(r"\w+", e.lower()) if len(k) >= 4]
+        if kata_pembeda and any(k in sumber for k in kata_pembeda):
+            continue
+        mengarang.append(e)
+    return mengarang
+
+
+def periksa_ringkasan(
+    hasil: HasilRingkasan, judul: str, teks_sumber: str = ""
+) -> str | None:
+    """Kembalikan alasan kegagalan, atau None bila output wajar."""
+    ring = hasil.ringkasan_inti.strip()
+
+    if not ring:
+        return "ringkasan_inti kosong"
+
+    if len(ring) < PANJANG_MIN_RINGKASAN:
+        return (
+            f"ringkasan_inti terlalu pendek ({len(ring)} karakter, "
+            f"minimal {PANJANG_MIN_RINGKASAN})"
+        )
+
+    n_ring, n_judul = _normalkan(ring), _normalkan(judul)
+    if n_ring == n_judul or (n_judul and n_ring in n_judul):
+        return "ringkasan_inti hanya mengulang judul, bukan meringkas isi"
+
+    if teks_sumber:
+        palsu = entitas_mengarang(hasil.entitas_alutsista, teks_sumber)
+        if palsu:
+            return (
+                "entitas_alutsista memuat nama yang tidak ada di teks sumber: "
+                + ", ".join(palsu)
+            )
+
+    return None
+
+
+def periksa_fakta(fakta: Fakta) -> str | None:
+    """Kembalikan alasan kegagalan, atau None bila ekstraksi wajar."""
+    cacat = [
+        nama
+        for nama, nilai in fakta.model_dump().items()
+        if _normalkan(str(nilai)) in _LABEL_GENERIK
+    ]
+    if cacat:
+        return (
+            f"unsur {', '.join(cacat)} berisi label generik, bukan isi sebenarnya"
+        )
+    return None

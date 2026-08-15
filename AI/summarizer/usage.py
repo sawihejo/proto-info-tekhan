@@ -9,7 +9,8 @@ from __future__ import annotations
 import csv
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+
+from .penyedia import Balasan
 
 
 @dataclass
@@ -28,15 +29,23 @@ class PelacakUsage:
 
     catatan: list[CatatanUsage] = field(default_factory=list)
 
-    def catat(self, file_artikel: str, tahap: str, model: str, usage: Any) -> None:
+    def catat(
+        self, file_artikel: str, tahap: str, model: str, balasan: Balasan
+    ) -> None:
+        """Catat pemakaian satu panggilan.
+
+        Menerima `Balasan` (sudah dinormalkan di penyedia.py), bukan objek usage
+        mentah milik SDK — nama field-nya berbeda tiap penyedia, dan penormalan
+        itu bukan urusan modul pencatatan.
+        """
         self.catatan.append(
             CatatanUsage(
                 file_artikel=file_artikel,
                 tahap=tahap,
                 model=model,
-                input_tokens=usage.total_input_tokens,
-                output_tokens=usage.total_output_tokens,
-                total_tokens=usage.total_tokens,
+                input_tokens=balasan.input_tokens,
+                output_tokens=balasan.output_tokens,
+                total_tokens=balasan.total_tokens,
             )
         )
 

@@ -21,7 +21,9 @@ Copy-Item .env.example .env
 docker compose up -d           # Postgres di host port 5433 (bukan 5432)
 ```
 
-`GEMINI_API_KEY` tidak perlu diisi di sini — dibaca dari `AI/.env`.
+Konfigurasi AI (penyedia, host, model) tidak diisi di sini — dibaca dari
+`AI/.env`. Sejak Agustus 2026 penyedianya **Ollama**, jadi fase `ai` butuh
+server Ollama hidup, bukan API key. Lihat `AI/README.md`.
 
 Port host sengaja 5433: mesin dev ini sudah punya PostgreSQL lokal di 5432,
 dan Windows membiarkan dua proses bind ke port sama tanpa error sehingga

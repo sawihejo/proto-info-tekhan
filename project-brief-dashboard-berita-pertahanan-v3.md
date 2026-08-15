@@ -70,10 +70,30 @@ beredar sepanjang 2025-2026. Perlu divalidasi ulang saat crawler mulai berjalan.
 - (Fase lanjut, opsional) **pgvector** — pencarian semantik antar berita
 
 ### AI/NLP
-- **Claude API** — ekstraksi fakta kunci + penyusunan ringkasan inti berita
-- Model murah (Haiku-tier) untuk filter relevansi & klasifikasi awal
-- Model lebih kuat (Sonnet-tier) untuk ringkasan final
+
+> **Direvisi Agustus 2026.** Brief awal menyebut Claude API. Implementasinya
+> berpindah dua kali: Claude → Gemini API → **Ollama (model open-weight,
+> dijalankan sendiri)**. Struktur dua tier tetap sama seperti rencana awal;
+> yang berubah hanya penyedianya. Riwayat lengkap ada di `AI/README.md`.
+
+- **Ollama** — runtime model open-weight yang dijalankan di infrastruktur sendiri
+- Model kecil (`qwen3:4b`) untuk filter relevansi & klasifikasi awal
+- Model lebih besar (`qwen3:8b`) untuk ekstraksi fakta & ringkasan final
 - `langdetect`/`fasttext` (opsional) — deteksi bahasa sumber
+
+**Alasan berpindah dari API berbayar/free-tier:**
+
+| Pertimbangan | Konsekuensi |
+|---|---|
+| Kuota | Free tier Gemini (RPD 20 di tier kuat) hanya memuat ~10 artikel/hari — di bawah kebutuhan crawler harian sejak Iterasi 2 |
+| Biaya | Tidak ada tagihan per token; biaya berpindah ke perangkat keras yang memang harus disediakan instansi |
+| Kedaulatan data | Teks berita tidak dikirim ke server pihak ketiga — relevan untuk sistem OSINT pertahanan |
+| Ketergantungan | Tidak bergantung pada kebijakan akun/ToS perusahaan luar yang bisa berubah |
+
+**Implikasi untuk serah terima ke instansi:** kode tidak perlu diubah saat
+pindah dari mesin pengembangan ke server instansi — cukup mengarahkan
+`OLLAMA_HOST` ke alamat server. Kebutuhan perangkat keras minimum
+didokumentasikan di `AI/README.md` untuk keperluan pengajuan.
 
 ### Crawling/Ingestion
 - `feedparser` — RSS feed resmi
@@ -226,7 +246,7 @@ sesuai prinsip Agile — bukan komitmen kaku dari awal proyek.
 ## 13. Target Langkah Berikutnya
 
 Memulai **Iterasi 1**: script Python yang mengambil 1 artikel berita pertahanan
-(input manual/link), mengirimkannya ke Claude API dengan prompt dua tahap
+(input manual/link), mengirimkannya ke model AI dengan prompt dua tahap
 (ekstraksi fakta internal → ringkasan inti), menghasilkan output JSON berisi field
 fakta individual + `ringkasan_inti` (1-2 paragraf) + klasifikasi matra (4 kategori).
 

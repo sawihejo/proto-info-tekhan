@@ -10,9 +10,14 @@ httpx>=0.27
 python-jose[cryptography]>=3.3
 passlib[bcrypt]>=1.7
 
-# Dibutuhkan karena crawler/pipeline_harian.py meng-import AI/summarizer
-# sebagai library in-process (bukan lewat HTTP ke service terpisah), sehingga
-# dependensi AI/ ikut jadi dependensi backend. Kalau nanti AI dipisah jadi
-# service sendiri, baris ini bisa dihapus.
+# crawler/pipeline_harian.py meng-import AI/summarizer sebagai library
+# in-process (bukan lewat HTTP ke service terpisah), sehingga dependensi AI/
+# ikut jadi dependensi backend. Kalau nanti AI dipisah jadi service sendiri,
+# bagian ini bisa dihapus.
+#
+# Penyedia default (Ollama) hanya butuh `httpx`, yang sudah ada di atas.
+# Baris di bawah hanya diperlukan bila PENYEDIA=gemini dipakai untuk
+# membandingkan hasil terhadap baseline lama; import-nya lazy, jadi aman
+# tidak dipasang saat memakai Ollama.
 google-genai>=1.0
 

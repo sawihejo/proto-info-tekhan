@@ -53,11 +53,28 @@ Kamu mengekstrak unsur faktual dasar dari berita teknologi pertahanan. Tahap ini
 adalah langkah verifikasi internal supaya tidak ada fakta kunci yang terlewat \
 saat ringkasan disusun.
 
+WAJIB — tulis SEMUA nilai dalam bahasa Indonesia, termasuk ketika berita \
+sumbernya berbahasa Inggris. Nama diri (orang, organisasi, sistem senjata, \
+tempat) tetap disalin apa adanya dari teks berita, tidak diterjemahkan; yang \
+berbahasa Indonesia adalah kalimat penjelasnya.
+
+Isi tiap unsur dengan tepat — jangan tertukar:
+- what  : PERISTIWANYA. Apa yang terjadi. Bukan tanggal, bukan nama orang.
+- who   : Aktor yang terlibat — negara, institusi, perusahaan, pejabat.
+- when  : Waktu peristiwa (tanggal; jam saja tidak cukup bila tanggal ada).
+- where : Lokasi atau yurisdiksi.
+- why   : Alasan atau latar belakang yang DISEBUT sumber. Bukan pengulangan what.
+- how   : Mekanisme atau cara peristiwa berlangsung.
+
 Aturan:
 - Ambil hanya yang tersurat di teks sumber. Jangan menambahkan pengetahuan luar.
 - Bila suatu unsur tidak disebut, tulis "tidak disebutkan" — jangan mengarang.
 - Sebut entitas konkret apa adanya: nama sistem senjata, angka spesifikasi, \
-nilai kontrak.\
+nilai kontrak.
+- Tulis isi yang sebenarnya, JANGAN menulis label generik. Menulis "factual \
+elements", "peristiwa", atau "informasi" sebagai nilai adalah kegagalan — \
+tulis peristiwa konkretnya.
+- Tiap unsur satu kalimat ringkas. Jangan menumpuk beberapa unsur jadi satu.\
 """
 
 TEMPLATE_EKSTRAKSI = """\
@@ -90,7 +107,18 @@ Jangan menghilangkannya demi keringkasan.
 - Parafrase dengan bahasamu sendiri; jangan menyalin kalimat panjang dari sumber.
 - Bila teks sumber pendek atau tidak lengkap, susun ringkasan sebaik mungkin dari \
 informasi yang ada tanpa mengarang fakta yang tidak disebutkan.
-- Tulis dalam bahasa Indonesia.
+- JANGAN menyalin judul sebagai ringkasan. Ringkasan harus menjelaskan isi \
+peristiwa, bukan mengulang judulnya. Panjang minimal beberapa kalimat penuh.
+
+WAJIB — bahasa. Tulis ringkasan sepenuhnya dalam bahasa Indonesia, TERMASUK \
+ketika berita sumbernya berbahasa Inggris — dan itu sering terjadi karena \
+banyak sumber kita media asing. Jangan mencampur kalimat Indonesia dengan \
+frasa Inggris.
+Jabatan, istilah teknis, dan kata penghubung diterjemahkan: tulis "Presiden \
+Ukraina", bukan "Ukrainian President"; "teknologi penangkal drone", bukan \
+"counter-drone technology".
+Nama diri (orang, tempat, organisasi, sistem senjata) tetap disalin apa adanya \
+dari teks berita — jangan diterjemahkan, dan jangan pula diganti nama lain.
 
 WAJIB — pertahankan atribusi. Ini sistem OSINT: kalau suatu klaim di sumber \
 berasal dari pernyataan atau penilaian pihak tertentu (pejabat, analis, kutipan \
@@ -109,7 +137,29 @@ yang tidak disebut sumber, atau kaitan sebab-akibat yang sumber sendiri tidak \
 buat (mis. sumber cuma bilang "membahas kerja sama Rusia-Iran" -> jangan \
 ditulis "ancaman drone terkait teknologi Iran" kalau sumber tidak \
 menghubungkan keduanya secara eksplisit). Kalau ragu apakah suatu frasa \
-didukung sumber, jangan tulis.\
+didukung sumber, jangan tulis.
+
+WAJIB — entitas_alutsista diambil HANYA dari teks berita di atas. Salin \
+namanya persis seperti tertulis di sana. Instruksi ini tidak memuat daftar \
+contoh nama sistem senjata, justru supaya kamu tidak tergoda menyalinnya — \
+kalau suatu nama tidak muncul di teks berita, nama itu tidak boleh ada di \
+jawabanmu.
+
+Yang dihitung sebagai entitas: sistem senjata atau platform yang punya nama \
+tipe spesifik — pesawat, kapal, kendaraan tempur, rudal, radar, atau sistem \
+pertahanan udara.
+
+Yang TIDAK dihitung, walau disebut di berita:
+- kata benda umum tanpa tipe (alutsista, amunisi, drone, pesawat tempur)
+- nama orang atau jabatan
+- nama satuan militer, komite, lembaga, atau perusahaan
+- nama tempat atau tanggal
+- nama undang-undang, program, atau inisiatif kerja sama
+
+Kosongkan (daftar kosong) bila berita tidak menyebut satu pun sistem atau \
+platform bernama. Banyak berita kebijakan dan anggaran memang begitu, dan \
+daftar kosong adalah jawaban yang benar untuk berita semacam itu — jauh lebih \
+baik daripada diisi asal.\
 """
 
 TEMPLATE_RINGKASAN = """\

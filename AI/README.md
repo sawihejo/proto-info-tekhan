@@ -13,10 +13,24 @@ cd e:\proto_info_tekhan\AI
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env    # lalu isi GEMINI_API_KEY di .env
+Copy-Item .env.example .env
 ```
 
-API key diambil gratis di <https://aistudio.google.com/apikey>.
+Penyedia default adalah **Ollama**, jadi tidak ada API key yang perlu diisi.
+Yang dibutuhkan cuma server Ollama hidup dan modelnya sudah diunduh:
+
+```powershell
+ollama serve                  # biasanya sudah otomatis jalan setelah instalasi
+ollama pull qwen3:4b          # model klasifikasi
+ollama pull qwen3:8b          # model ringkasan
+```
+
+Kalau ruang drive sistem terbatas, arahkan penyimpanan model ke drive lain
+**sebelum** `ollama pull` (model berukuran GB-an):
+
+```powershell
+[Environment]::SetEnvironmentVariable("OLLAMA_MODELS", "E:\ollama-models", "User")
+```
 
 ## Menjalankan
 
@@ -42,14 +56,19 @@ dan siapkan/perbarui `data/eval/hasil_evaluasi.csv` untuk diisi manual sesuai
 kolom skor selalu dikosongkan ulang karena skor lama tidak relevan untuk output
 prompt yang baru.
 
+> **Perhatian:** karena kolom skor selalu dikosongkan, salin dulu lembar skor
+> yang sudah diisi sebelum menjalankan ulang. Skor era Gemini sudah diamankan
+> di `data/eval/hasil_evaluasi_baseline_gemini.csv` sebagai pembanding.
+
 ## Struktur
 
 | Path | Isi |
 |---|---|
-| `summarizer/config.py` | API key, pilihan model, path direktori |
+| `summarizer/config.py` | Pilihan penyedia & model, host, path direktori |
+| `summarizer/penyedia.py` | **Satu-satunya yang menyentuh SDK/HTTP penyedia.** Ollama + Gemini |
 | `summarizer/schema.py` | Skema output (Pydantic) — bentuknya mengikuti tabel DB nanti |
 | `summarizer/prompts.py` | **Semua teks prompt.** File yang paling sering diubah |
-| `summarizer/pipeline.py` | Pemanggilan Gemini API per tahap |
+| `summarizer/pipeline.py` | Urutan tahap. Tidak tahu penyedia mana yang aktif |
 | `run.py` | CLI untuk memproses satu file artikel |
 | `notebooks/` | Eksplorasi & penyetelan prompt |
 | `data/input/` | Artikel uji (.txt: baris 1 = judul, sisanya = isi) |
@@ -59,27 +78,63 @@ prompt yang baru.
 
 ```
 teks artikel
-   ├─ Tahap 0  flash-lite → relevan? + matra + confidence
-   ├─ Tahap 1  flash      → fakta (what/who/when/where/why/how)  [internal]
-   └─ Tahap 2  flash      → ringkasan_inti + entitas_alutsista   [ke user]
+   ├─ Tahap 0  model kecil → relevan? + matra + confidence
+   ├─ Tahap 1  model besar → fakta (what/who/when/where/why/how)  [internal]
+   └─ Tahap 2  model besar → ringkasan_inti + entitas_alutsista   [ke user]
 ```
 
 Tahap 1 bukan untuk ditampilkan — fungsinya sebagai langkah verifikasi supaya
 fakta kunci tidak terlewat saat Tahap 2 menulis, dan sebagai dasar evaluasi
 rubrik akurasi.
 
-## Pilihan model
+## Pilihan penyedia & model
 
-Provider: **Gemini API** (`google-genai`), dipilih karena tersedia free tier —
-brief awal menyebut Claude API, tetapi strukturnya sama: tier murah untuk
-klasifikasi, tier kuat untuk ringkasan.
+Penyedia aktif: **Ollama** — model open-weight yang dijalankan sendiri.
+Diganti dari Gemini pada Agustus 2026 karena tiga alasan:
+
+1. **Kuota.** Free tier Gemini hanya memuat ~10 artikel/hari di tier kuat
+   (angka lengkap di bawah). Iterasi 2 (crawler harian) melewati batas itu
+   sejak hari pertama.
+2. **Biaya.** Tidak ada tagihan per token; biayanya perangkat keras yang
+   memang harus disediakan instansi.
+3. **Kedaulatan data.** Teks berita tidak keluar dari mesin sendiri —
+   pertimbangan yang wajar untuk sistem OSINT pertahanan.
 
 | Tahap | Model | Alasan |
 |---|---|---|
-| Klasifikasi matra & filter | `gemini-3.5-flash-lite` | Volume tinggi, tugas sederhana |
-| Ekstraksi fakta + ringkasan | `gemini-3.6-flash` | Butuh pemahaman konteks & kualitas tulisan |
+| Klasifikasi matra & filter | `qwen3:4b` | Volume tinggi (semua hasil crawl), tugas sederhana, harus cepat |
+| Ekstraksi fakta + ringkasan | `qwen3:8b` | Hanya untuk artikel yang lolos filter; butuh pemahaman konteks & kualitas tulisan Indonesia |
 
-Keduanya masuk free tier. Bisa di-override lewat `.env` tanpa mengubah kode.
+Pemisahan dua tier dipertahankan walau di Ollama keduanya sama-sama gratis:
+yang jadi biaya sekarang bukan uang, melainkan **waktu inferensi**.
+
+Bisa di-override lewat `.env` tanpa mengubah kode.
+
+### Kebutuhan perangkat keras
+
+Untuk pengajuan ke instansi — angka dari mesin pengembangan saat ini:
+
+| Komponen | Mesin pengembangan | Catatan untuk server |
+|---|---|---|
+| GPU | RTX 4050 Laptop, 6 GB VRAM | Model 8B kuantisasi Q4 butuh ~5 GB; 16 GB VRAM membuka model 20-30B |
+| RAM | 24 GB | Cukup; layer yang tidak muat di VRAM di-offload ke sini (lebih lambat) |
+| Disk | ~5 GB untuk dua model | Model besar bisa 15-40 GB |
+
+Perpindahan ke server instansi **tidak mengubah kode** — cukup ganti
+`OLLAMA_HOST` di `.env` ke alamat server (lihat "Kalau nanti pindah
+penyedia/host" di bawah).
+
+### Penyedia lama (Gemini) — dipertahankan untuk pembanding
+
+Set `PENYEDIA=gemini` di `.env` untuk menjalankannya kembali. Baseline skor
+rubrik yang ada dihasilkan olehnya
+(`data/eval/hasil_evaluasi_baseline_gemini.csv`), jadi kemampuan menjalankan
+ulang masih diperlukan untuk perbandingan yang adil.
+
+| Tahap | Model lama |
+|---|---|
+| Klasifikasi | `gemini-3.5-flash-lite` |
+| Ekstraksi + ringkasan | `gemini-3.6-flash` |
 
 **Batas free tier terkonfirmasi lewat dashboard resmi** (ai.dev/rate-limit,
 dicek 12 Agustus 2026 — bukan estimasi/tebakan dari error message lagi):
@@ -112,15 +167,22 @@ terverifikasi mendukung structured output di pipeline ini.
 Catatan teknis: SDK memakai **Interactions API** (`client.interactions.create`),
 bukan `generate_content` seperti pada tutorial Gemini yang lebih lama.
 
-## Kalau nanti pindah provider lagi
+## Kalau nanti pindah penyedia/host
 
-Batas ke provider sengaja dibuat sempit. Yang perlu diubah hanya:
+Seluruh kode yang menyentuh SDK/HTTP penyedia terkurung di
+`summarizer/penyedia.py`. Ada tiga tingkat perpindahan, dari yang paling murah:
 
-- `summarizer/config.py` — nama env var + ID model
-- `summarizer/pipeline.py` — fungsi `_minta_json` (satu-satunya yang menyentuh SDK)
+| Skenario | Yang diubah |
+|---|---|
+| Pindah ke server instansi (Ollama juga) | `OLLAMA_HOST` di `.env`. **Kode tidak disentuh.** |
+| Ganti model | `MODEL_KLASIFIKASI` / `MODEL_RINGKASAN` di `.env` |
+| Ganti runtime (mis. vLLM/TGI) atau kembali ke API berbayar | Tambah satu kelas di `penyedia.py` + daftarkan di `buat_penyedia()` |
 
-`prompts.py` dan `schema.py` tidak tersentuh, jadi hasil penyetelan prompt dan
-struktur data tidak hilang saat berganti provider.
+`prompts.py` dan `schema.py` tidak tersentuh di ketiga skenario, jadi hasil
+penyetelan prompt dan struktur data tidak hilang saat berganti penyedia. Ini
+bukan abstraksi spekulatif — proyek ini sudah berpindah dua kali
+(Claude → Gemini → Ollama) dan direncanakan berpindah host sekali lagi saat
+diserahkan ke instansi.
 
 ## Catatan
 

@@ -1,5 +1,6 @@
 """Modul AI summarizer berita teknologi pertahanan (Iterasi 1 — Proof of Concept)."""
 
+from .penyedia import Balasan, Penyedia, buat_penyedia
 from .pipeline import analisis, buat_client, ekstrak_fakta, klasifikasi, susun_ringkasan
 from .schema import (
     MATRA_VALUES,
@@ -25,4 +26,7 @@ __all__ = [
     "MATRA_VALUES",
     "CatatanUsage",
     "PelacakUsage",
+    "Balasan",
+    "Penyedia",
+    "buat_penyedia",
 ]

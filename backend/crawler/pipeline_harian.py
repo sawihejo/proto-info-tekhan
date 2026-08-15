@@ -153,7 +153,8 @@ def _muat_summarizer():
     """Import modul AI/ secara lazy.
 
     AI/ bukan package pip, jadi disambung lewat sys.path. Dibuat lazy supaya
-    fase ingest tetap bisa jalan di mesin yang belum punya GEMINI_API_KEY.
+    fase ingest tetap bisa jalan di mesin yang belum menyiapkan penyedia AI
+    (dulu: belum punya GEMINI_API_KEY; sekarang: Ollama belum terpasang).
     """
     ai_dir = Path(__file__).resolve().parent.parent.parent / "AI"
     if str(ai_dir) not in sys.path:
@@ -163,19 +164,30 @@ def _muat_summarizer():
     return analisis, buat_client
 
 
-# Penanda kegagalan yang bersifat sementara (kuota/jaringan), bukan cacat data.
+# Penanda kegagalan yang bersifat sementara (kuota/jaringan/konfigurasi),
+# bukan cacat pada data beritanya.
 _PENANDA_SEMENTARA = (
+    # Era Gemini: kuota habis.
     "429",
     "rate limit",
     "ratelimit",
     "resource_exhausted",
     "quota",
     "too_many_requests",
+    "503",
+    "unavailable",
+    # Jaringan, berlaku untuk penyedia mana pun.
     "timeout",
     "timed out",
     "connection",
-    "503",
-    "unavailable",
+    "connect",
+    # Era Ollama: server belum hidup atau model belum di-pull. Ini kesalahan
+    # KONFIGURASI, bukan cacat data — kalau ditandai 'gagal' permanen, artikel
+    # tidak akan pernah dicoba lagi walau modelnya diunduh sepuluh menit
+    # kemudian. Perlakukan sebagai sementara supaya otomatis masuk antrean lagi.
+    "belum diunduh",
+    "model not found",
+    "no such model",
 )
 
 

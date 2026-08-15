@@ -3,9 +3,10 @@
 Tiap tahap dibuat sebagai fungsi terpisah supaya bisa dipanggil sendiri-sendiri
 dari notebook saat menyetel prompt, tanpa harus menjalankan seluruh rantai.
 
-Provider: Gemini API (google-genai) lewat Interactions API. Seluruh detail
-pemanggilan API terkurung di fungsi `_minta_json` di bawah — kalau suatu saat
-pindah provider lagi, hanya fungsi itu dan config.py yang perlu diubah.
+Modul ini TIDAK tahu penyedia mana yang dipakai. Seluruh detail SDK/HTTP ada
+di penyedia.py; di sini yang ada hanya urutan tahap, prompt, dan skema. Itu
+yang membuat perpindahan penyedia (dan nanti perpindahan ke server instansi)
+tidak menyentuh logika bisnis.
 
 Parameter `pelacak` (PelacakUsage) bersifat opsional di semua fungsi — kalau
 tidak diisi, token usage tidak dicatat. Dipakai oleh evaluasi.py untuk
@@ -14,30 +15,47 @@ membangun data biaya riil per artikel.
 
 from __future__ import annotations
 
+import sys
+from collections.abc import Callable
 from datetime import datetime
 from typing import TypeVar
 
-from google import genai
 from pydantic import BaseModel, ValidationError
 
-from . import config, prompts
+from . import config, prompts, validasi
+from .penyedia import Penyedia, buat_penyedia
 from .schema import Fakta, HasilAnalisis, HasilKlasifikasi, HasilRingkasan
 from .usage import PelacakUsage
 
 T = TypeVar("T", bound=BaseModel)
 
+# Berapa kali satu tahap diulang bila outputnya gagal pemeriksaan kewarasan.
+# 2 percobaan tambahan sudah cukup: kegagalan yang teramati bersifat acak dan
+# tidak berulang pada percobaan berikutnya (lihat validasi.py). Kalau tiga-
+# tiganya gagal, kemungkinan besar masalahnya bukan keberuntungan sampling —
+# lebih baik melempar error daripada menyimpan hasil yang meragukan.
+PERCOBAAN_MAKS = 3
 
-def buat_client() -> genai.Client:
-    # Timeout eksplisit (ms) — tanpa ini, request yang macet di sisi jaringan/API
-    # bisa menggantung tanpa batas waktu (pernah kejadian saat testing).
-    return genai.Client(
-        api_key=config.get_api_key(),
-        http_options={"timeout": 120_000},
+
+def buat_client() -> Penyedia:
+    """Bangun penyedia sesuai config.PENYEDIA.
+
+    Namanya dipertahankan ("client", bukan "penyedia") karena sudah dipanggil
+    dari evaluasi.py, backend/crawler/pipeline_harian.py, dan notebook —
+    mengganti nama hanya menambah kerja tanpa manfaat.
+    """
+    if config.PENYEDIA == "gemini":
+        return buat_penyedia("gemini", api_key=config.get_api_key())
+    return buat_penyedia(
+        config.PENYEDIA,
+        host=config.OLLAMA_HOST,
+        num_ctx=config.OLLAMA_NUM_CTX,
+        think=config.OLLAMA_THINK,
     )
 
 
 def _minta_json(
-    client: genai.Client,
+    client: Penyedia,
     model: str,
     system_instruction: str,
     prompt: str,
@@ -47,39 +65,74 @@ def _minta_json(
     file_artikel: str = "",
     tahap: str = "",
 ) -> T:
-    """Panggil model dan paksa outputnya sesuai `schema`.
-
-    Satu-satunya titik di modul ini yang menyentuh SDK provider.
-    """
-    interaction = client.interactions.create(
+    """Panggil model dan paksa outputnya sesuai `schema`."""
+    balasan = client.minta_json(
         model=model,
         system_instruction=system_instruction,
-        input=prompt,
-        response_format={
-            "type": "text",
-            "mime_type": "application/json",
-            "schema": schema.model_json_schema(),
-        },
-        generation_config={"temperature": temperature},
+        prompt=prompt,
+        skema_json=schema.model_json_schema(),
+        temperature=temperature,
     )
 
     if pelacak is not None:
-        pelacak.catat(file_artikel, tahap, model, interaction.usage)
+        pelacak.catat(file_artikel, tahap, model, balasan)
 
-    teks = interaction.output_text
+    teks = balasan.teks
     try:
         return schema.model_validate_json(teks)
     except ValidationError as exc:
         # Kalau ini terjadi, biasanya prompt atau schema-nya yang perlu diperbaiki,
         # jadi tampilkan output mentahnya supaya bisa langsung didiagnosis.
         raise RuntimeError(
-            f"Output model tidak sesuai skema {schema.__name__}.\n"
+            f"Output model tidak sesuai skema {schema.__name__} "
+            f"(penyedia={client.nama}, model={model}).\n"
             f"Output mentah:\n{teks[:1000]}"
         ) from exc
 
 
+def _ulang_sampai_wajar(
+    panggil: Callable[[], T],
+    periksa: Callable[[T], str | None],
+    tahap: str,
+    judul: str,
+) -> T:
+    """Jalankan `panggil`, ulangi bila `periksa` menolak hasilnya.
+
+    Percobaan ulang polos (tanpa mengubah prompt) memang yang tepat di sini:
+    kegagalannya berasal dari keacakan sampling, bukan dari prompt yang salah —
+    artikel yang sama menghasilkan output wajar saat diulang. Mengubah prompt
+    di tengah jalan justru akan membuat hasil antar-artikel tidak sebanding.
+
+    Peringatan sengaja ditulis ke stderr, bukan ditelan diam-diam: frekuensi
+    kegagalan adalah data yang perlu diketahui saat menilai kelayakan model.
+    """
+    alasan_terakhir = ""
+    for percobaan in range(1, PERCOBAAN_MAKS + 1):
+        hasil = panggil()
+        alasan = periksa(hasil)
+        if alasan is None:
+            if percobaan > 1:
+                print(
+                    f"  [validasi] '{judul[:45]}' tahap {tahap}: "
+                    f"lolos pada percobaan ke-{percobaan}.",
+                    file=sys.stderr,
+                )
+            return hasil
+        alasan_terakhir = alasan
+        print(
+            f"  [validasi] '{judul[:45]}' tahap {tahap} percobaan {percobaan}"
+            f"/{PERCOBAAN_MAKS} ditolak: {alasan}",
+            file=sys.stderr,
+        )
+
+    raise RuntimeError(
+        f"Tahap {tahap} gagal pemeriksaan kewarasan {PERCOBAAN_MAKS} kali "
+        f"berturut-turut untuk '{judul[:60]}'. Alasan terakhir: {alasan_terakhir}"
+    )
+
+
 def klasifikasi(
-    client: genai.Client,
+    client: Penyedia,
     judul: str,
     teks: str,
     pelacak: PelacakUsage | None = None,
@@ -100,28 +153,33 @@ def klasifikasi(
 
 
 def ekstrak_fakta(
-    client: genai.Client,
+    client: Penyedia,
     judul: str,
     teks: str,
     pelacak: PelacakUsage | None = None,
     file_artikel: str = "",
 ) -> Fakta:
     """Tahap 1 — ekstraksi fakta internal. Tidak ditampilkan ke user."""
-    return _minta_json(
-        client,
-        model=config.MODEL_RINGKASAN,
-        system_instruction=prompts.SYSTEM_EKSTRAKSI,
-        prompt=prompts.TEMPLATE_EKSTRAKSI.format(judul=judul, teks=teks),
-        schema=Fakta,
-        temperature=config.TEMPERATURE_FAKTUAL,
-        pelacak=pelacak,
-        file_artikel=file_artikel,
-        tahap="ekstraksi_fakta",
+    return _ulang_sampai_wajar(
+        lambda: _minta_json(
+            client,
+            model=config.MODEL_RINGKASAN,
+            system_instruction=prompts.SYSTEM_EKSTRAKSI,
+            prompt=prompts.TEMPLATE_EKSTRAKSI.format(judul=judul, teks=teks),
+            schema=Fakta,
+            temperature=config.TEMPERATURE_FAKTUAL,
+            pelacak=pelacak,
+            file_artikel=file_artikel,
+            tahap="ekstraksi_fakta",
+        ),
+        periksa=validasi.periksa_fakta,
+        tahap="ekstraksi fakta",
+        judul=judul,
     )
 
 
 def susun_ringkasan(
-    client: genai.Client,
+    client: Penyedia,
     judul: str,
     teks: str,
     fakta: Fakta,
@@ -129,32 +187,37 @@ def susun_ringkasan(
     file_artikel: str = "",
 ) -> HasilRingkasan:
     """Tahap 2 — ringkasan inti berdasarkan fakta tahap 1."""
-    return _minta_json(
-        client,
-        model=config.MODEL_RINGKASAN,
-        system_instruction=prompts.SYSTEM_RINGKASAN,
-        prompt=prompts.TEMPLATE_RINGKASAN.format(
-            judul=judul,
-            teks=teks,
-            what=fakta.what,
-            who=fakta.who,
-            when=fakta.when,
-            where=fakta.where,
-            why=fakta.why,
-            how=fakta.how,
+    return _ulang_sampai_wajar(
+        lambda: _minta_json(
+            client,
+            model=config.MODEL_RINGKASAN,
+            system_instruction=prompts.SYSTEM_RINGKASAN,
+            prompt=prompts.TEMPLATE_RINGKASAN.format(
+                judul=judul,
+                teks=teks,
+                what=fakta.what,
+                who=fakta.who,
+                when=fakta.when,
+                where=fakta.where,
+                why=fakta.why,
+                how=fakta.how,
+            ),
+            schema=HasilRingkasan,
+            temperature=config.TEMPERATURE_RINGKASAN,
+            pelacak=pelacak,
+            file_artikel=file_artikel,
+            tahap="ringkasan",
         ),
-        schema=HasilRingkasan,
-        temperature=config.TEMPERATURE_RINGKASAN,
-        pelacak=pelacak,
-        file_artikel=file_artikel,
+        periksa=lambda h: validasi.periksa_ringkasan(h, judul, teks),
         tahap="ringkasan",
+        judul=judul,
     )
 
 
 def analisis(
     judul: str,
     teks: str,
-    client: genai.Client | None = None,
+    client: Penyedia | None = None,
     lanjut_meski_tidak_relevan: bool = True,
     pelacak: PelacakUsage | None = None,
     file_artikel: str = "",
@@ -190,6 +253,11 @@ def analisis(
         entitas_alutsista=ringkasan.entitas_alutsista,
         relevan=hasil_klasifikasi.relevan,
         alasan_klasifikasi=hasil_klasifikasi.alasan_singkat,
-        model_versi=f"{config.MODEL_KLASIFIKASI}+{config.MODEL_RINGKASAN}",
+        # Penyedia ikut dicatat, bukan hanya nama model: skor rubrik dari
+        # Ollama dan Gemini akan dibandingkan berdampingan, dan nama model
+        # saja tidak cukup menjelaskan dari mana suatu hasil berasal.
+        model_versi=(
+            f"{client.nama}:{config.MODEL_KLASIFIKASI}+{config.MODEL_RINGKASAN}"
+        ),
         dihasilkan_pada=datetime.now().isoformat(timespec="seconds"),
     )
