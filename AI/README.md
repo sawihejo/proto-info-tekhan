@@ -111,6 +111,28 @@ yang jadi biaya sekarang bukan uang, melainkan **waktu inferensi**.
 
 Bisa di-override lewat `.env` tanpa mengubah kode.
 
+### Kenapa 8B untuk ringkasan, bukan 4B
+
+Diuji berdampingan pada kelemahan yang sudah terukur di 4B:
+
+| | `qwen3:4b` | `qwen3:8b` |
+|---|---|---|
+| Waktu per artikel | ~15 detik | ~63 detik |
+| Campur bahasa (sumber Inggris) | tersisa "president", "landmark" | **bersih** |
+| Aturan entitas dipatuhi | nama program/UU lolos | **patuh** |
+| Angka spesifikasi termuat | 4 dari 8 | 3 dari 8 |
+
+8B menutup dua kelemahan yang paling merusak kualitas ringkasan; 4B unggul
+hanya pada kecepatan. Untuk crawler yang berjalan sekali sehari, 63 detik per
+artikel bukan kendala — 20 artikel selesai dalam ~20 menit.
+
+4B tetap dipakai untuk **klasifikasi**, karena tahap itu dijalankan ke SEMUA
+hasil crawl (bukan hanya yang lolos filter) dan hasilnya terbukti identik
+dengan 8B pada pengujian.
+
+Kelengkapan detail teknis masih lemah di keduanya (hanya 3-4 dari 8 angka
+spesifikasi termuat). Ini pekerjaan prompt berikutnya, bukan soal ukuran model.
+
 ### Temuan pengukuran (bukan asumsi)
 
 Tiga hal yang hanya ketahuan setelah diukur langsung, dan semuanya mengubah
