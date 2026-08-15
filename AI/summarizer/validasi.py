@@ -44,6 +44,25 @@ _LABEL_GENERIK = {
 }
 
 
+# Kosakata milik INSTRUKSI, bukan milik berita pertahanan. Model kecil kadang
+# menjawab dengan menguraikan tugasnya sendiri alih-alih meringkas artikel —
+# teramati nyata: "Ringkasan eksekutif berita teknologi pertahanan yang
+# berfokus pada aspek teknologi, menghindari struktur What/Who/When/Where/Why/
+# How, mempertahankan atribusi, dan memenuhi semua aturan bahasa Indonesia."
+# Panjangnya 228 karakter, jadi lolos pemeriksaan panjang; isinya nol.
+# Frasa di bawah dipilih yang mustahil muncul di ringkasan berita sungguhan.
+_GEMA_INSTRUKSI = (
+    "ringkasan eksekutif",
+    "what/who/when",
+    "mempertahankan atribusi",
+    "aturan bahasa",
+    "sesuai instruksi",
+    "teks sumber",
+    "sesuai aturan",
+    "yang diberikan.",
+)
+
+
 def _normalkan(teks: str) -> str:
     """Turunkan ke bentuk banding: huruf kecil, tanpa tanda baca & spasi ganda."""
     return re.sub(r"[^\w\s]", "", teks.lower()).strip()
@@ -100,6 +119,13 @@ def periksa_ringkasan(
     n_ring, n_judul = _normalkan(ring), _normalkan(judul)
     if n_ring == n_judul or (n_judul and n_ring in n_judul):
         return "ringkasan_inti hanya mengulang judul, bukan meringkas isi"
+
+    gema = [f for f in _GEMA_INSTRUKSI if f in ring.lower()]
+    if gema:
+        return (
+            "ringkasan_inti menguraikan instruksi, bukan isi berita "
+            f"(memuat: {', '.join(gema)})"
+        )
 
     if teks_sumber:
         palsu = entitas_mengarang(hasil.entitas_alutsista, teks_sumber)

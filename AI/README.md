@@ -69,6 +69,7 @@ prompt yang baru.
 | `summarizer/schema.py` | Skema output (Pydantic) — bentuknya mengikuti tabel DB nanti |
 | `summarizer/prompts.py` | **Semua teks prompt.** File yang paling sering diubah |
 | `summarizer/pipeline.py` | Urutan tahap. Tidak tahu penyedia mana yang aktif |
+| `summarizer/validasi.py` | Pemeriksaan kewarasan output + deteksi entitas mengarang |
 | `run.py` | CLI untuk memproses satu file artikel |
 | `notebooks/` | Eksplorasi & penyetelan prompt |
 | `data/input/` | Artikel uji (.txt: baris 1 = judul, sisanya = isi) |
@@ -109,6 +110,41 @@ Pemisahan dua tier dipertahankan walau di Ollama keduanya sama-sama gratis:
 yang jadi biaya sekarang bukan uang, melainkan **waktu inferensi**.
 
 Bisa di-override lewat `.env` tanpa mengubah kode.
+
+### Temuan pengukuran (bukan asumsi)
+
+Tiga hal yang hanya ketahuan setelah diukur langsung, dan semuanya mengubah
+konfigurasi:
+
+**1. Mode thinking justru merugikan.** Qwen3 menulis penalaran panjang sebelum
+menjawab. Diukur pada `qwen3:4b`, artikel Menhan, tugas klasifikasi:
+
+| | `think=True` (bawaan) | `think=False` |
+|---|---|---|
+| Waktu | 32,6 detik | **2,5 detik** |
+| Penalaran dibuang | 6.275 karakter | 0 |
+| Hasil klasifikasi | lintas-matra, 0.95 | lintas-matra, 0.95 (identik) |
+
+Bukan cuma soal kecepatan — dengan thinking menyala, ekstraksi fakta **rusak**:
+`what` terisi tanggal, `when` terisi jam saja, dan seluruh nilai keluar dalam
+bahasa Inggris. Dimatikan lewat `OLLAMA_THINK` (bawaan: mati).
+
+**2. Structured output menjamin bentuk, bukan isi.** Skema Pydantic selalu
+tervalidasi, tetapi model kecil sesekali gagal total secara acak dengan output
+yang *terlihat* sah — satu artikel menghasilkan `ringkasan_inti` berisi judul
+artikel saja (82 karakter). Diulang, artikel yang sama menghasilkan ringkasan
+wajar. Karena itu ada `validasi.py` + pengulangan otomatis.
+
+**3. Contoh di dalam prompt disalin mentah oleh model kecil.** Daftar contoh
+nama alutsista yang ditulis untuk memperjelas maksud justru muncul sebagai
+jawaban: berita RUU AS-Israel dan berita Ukraina-Saudi sama-sama menghasilkan
+`["Dassault Rafale", "Iron Dome", "CN-235"]`, nama yang tidak ada di keduanya.
+Contoh konkret dicabut, dan `validasi.entitas_mengarang()` kini membuktikan
+kepatuhan alih-alih mengharapkannya.
+
+Pelajaran umum untuk model yang dijalankan sendiri: **prompt hanya meminta,
+pemeriksaan yang membuktikan.** Selisih itu tidak terasa dengan model frontier,
+tetapi menentukan dengan model 4-8B.
 
 ### Kebutuhan perangkat keras
 
