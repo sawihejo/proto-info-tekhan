@@ -13,7 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import type { Berita } from "@/lib/types";
-import { MATRA_LIST, negaraByKode } from "@/lib/mock-data";
+import { LABEL_MATRA, MATRA_LIST, negaraByKode } from "@/lib/mock-data";
 
 const AKSEN = "var(--accent)";
 
@@ -145,8 +145,10 @@ export function NegaraChart({
 }
 
 export function MatraChart({ data }: { data: Berita[] }) {
+  // `matra` di sini dipakai sebagai label sumbu, jadi diisi teks yang
+  // enak dibaca; pencocokan datanya tetap memakai nilai aslinya.
   const rows = MATRA_LIST.map((m) => ({
-    matra: m,
+    matra: LABEL_MATRA[m],
     jumlah: data.filter((b) => b.matra === m).length,
   }));
   const maks = Math.max(1, ...rows.map((r) => r.jumlah));

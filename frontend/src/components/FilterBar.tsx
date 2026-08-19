@@ -1,6 +1,6 @@
 "use client";
 
-import { MATRA_LIST, META_DATA, NEGARA } from "@/lib/mock-data";
+import { LABEL_MATRA, MATRA_LIST, META_DATA, NEGARA } from "@/lib/mock-data";
 import type { Filters, Matra } from "@/lib/types";
 import { Pill } from "./ui";
 import Dropdown from "./Dropdown";
@@ -89,7 +89,7 @@ export default function FilterBar({ filters, setFilters, onReset }: Props) {
               active={filters.matra.includes(m)}
               onClick={() => toggleMatra(m)}
             >
-              {m}
+              {LABEL_MATRA[m]}
             </Pill>
           ))}
         </div>

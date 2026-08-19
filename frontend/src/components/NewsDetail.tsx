@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Berita } from "@/lib/types";
+import { LABEL_BENTUK, LABEL_MATRA } from "@/lib/mock-data";
 import { negaraByKode } from "@/lib/mock-data";
 import { BadgeAsal, Tag } from "./ui";
 
@@ -39,8 +40,8 @@ export default function NewsDetail({ berita }: { berita: Berita | null }) {
       <div className="flex flex-wrap items-center gap-1.5">
         <Tag>{negaraByKode(berita.negara_kode).nama}</Tag>
         {mitra.length > 0 && <Tag>↔ {mitra.join(", ")}</Tag>}
-        <Tag>{berita.matra}</Tag>
-        <Tag>{berita.bentuk}</Tag>
+        <Tag>{LABEL_MATRA[berita.matra]}</Tag>
+        <Tag>{LABEL_BENTUK[berita.bentuk]}</Tag>
         <BadgeAsal asal={berita.asal_input} />
       </div>
 
@@ -111,7 +112,7 @@ export default function NewsDetail({ berita }: { berita: Berita | null }) {
         </a>
         <span className="neu-in rounded-full px-3 py-1.5 text-[10px] tabular-nums text-[var(--ink-soft)]">
           {berita.matra_ai && berita.matra_ai !== berita.matra
-            ? `prediksi AI: ${berita.matra_ai} (${berita.confidence.toFixed(2)})`
+            ? `prediksi AI: ${LABEL_MATRA[berita.matra_ai]} (${berita.confidence.toFixed(2)})`
             : `confidence matra ${berita.confidence.toFixed(2)}`}
         </span>
         <p className="text-[10px] leading-relaxed text-[var(--ink-faint)]">

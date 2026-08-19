@@ -1,6 +1,7 @@
 "use client";
 
 import type { Berita } from "@/lib/types";
+import { LABEL_BENTUK, LABEL_MATRA } from "@/lib/mock-data";
 import { negaraByKode } from "@/lib/mock-data";
 import { BadgeAsal, Tag } from "./ui";
 
@@ -58,8 +59,8 @@ export default function NewsList({
                 {b.judul}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <Tag>{b.matra}</Tag>
-                <Tag>{b.bentuk}</Tag>
+                <Tag>{LABEL_MATRA[b.matra]}</Tag>
+                <Tag>{LABEL_BENTUK[b.bentuk]}</Tag>
                 <BadgeAsal asal={b.asal_input} />
                 <span className="ml-auto text-[10px] tabular-nums text-[var(--ink-faint)]">
                   {b.nama_media}
