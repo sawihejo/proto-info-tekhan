@@ -1,48 +1,217 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { MATRA_LIST, NEGARA, negaraByKode } from "@/lib/mock-data";
-import { prosesPipelineAI } from "@/lib/ai-sim";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Card, SectionTitle, Stat, Tag } from "@/components/ui";
+import {
+  ambilAntrean,
+  ambilBeritaSegar,
+  GalatApi,
+  hapusBerita as hapusApi,
+  prosesUlang as prosesUlangApi,
+  statusProses,
+  suntingBerita as suntingApi,
+  tambahBerita as tambahApi,
+  type Antrean,
+} from "@/lib/api-admin";
+import {
+  BENTUK_LIST,
+  LABEL_BENTUK,
+  LABEL_MATRA,
+  MATRA_LIST,
+  NEGARA,
+  negaraByKode,
+} from "@/lib/mock-data";
 import { useToko } from "@/lib/store";
 import type { BentukKerjaSama, Berita, Matra, TierSumber } from "@/lib/types";
-import { BENTUK_LIST } from "@/lib/mock-data";
-import { Card, SectionTitle, Stat, Tag } from "@/components/ui";
 
 const TIER: TierSumber[] = ["Resmi", "Spesialis Pertahanan", "Media Umum"];
+
+/** Jeda polling status pemrosesan AI.
+ *
+ * Satu artikel butuh ~60 detik, jadi 4 detik memberi ~15 kali pemeriksaan —
+ * cukup rapat supaya panel terasa hidup, cukup jarang supaya tidak membanjiri
+ * backend dengan permintaan yang hampir selalu menjawab hal yang sama. */
+const JEDA_POLL_MS = 4000;
 
 const KOSONG = {
   judul: "",
   media: "",
   url: "",
-  tanggal: "2026-08-10",
+  tanggal: new Date().toISOString().slice(0, 10),
   negara: "IDN",
-  matra: "Darat" as Matra,
-  bentuk: "Pengembangan Domestik" as BentukKerjaSama,
+  terlibat: [] as string[],
+  matra: "lintas-matra" as Matra,
+  bentuk: "pengembangan-domestik" as BentukKerjaSama,
   tier: "Media Umum" as TierSumber,
   teks: "",
 };
 
+/** Berita yang sedang ditunggu hasil pemrosesan AI-nya. */
+interface Dipantau {
+  id: number;
+  judul: string;
+  status: string;
+  catatan: string | null;
+  /** Jam saat diantre, SUDAH diformat. Disimpan sebagai teks, bukan angka,
+   *  karena menghitung "sekian detik lalu" pada saat render memanggil
+   *  Date.now() di dalam render — sumber hasil yang berubah-ubah tiap render
+   *  ulang, dan React 19 memang melarangnya. */
+  sejak: string;
+}
+
+const jamSekarang = () =>
+  new Date().toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 export default function AdminPage() {
   const router = useRouter();
-  const { sesi, siap, beritaAdmin, tambahBerita, hapusBerita, perbaruiBerita } =
-    useToko();
+  const { sesi, siap, logout } = useToko();
+
+  const [berita, setBerita] = useState<Berita[]>([]);
+  const [antrean, setAntrean] = useState<Antrean | null>(null);
+  const [memuat, setMemuat] = useState(true);
+  const [galat, setGalat] = useState<string | null>(null);
 
   const [form, setForm] = useState(KOSONG);
-  const [proses, setProses] = useState(false);
-  const [hasil, setHasil] = useState<Berita | null>(null);
+  const [mengirim, setMengirim] = useState(false);
+  const [dipantau, setDipantau] = useState<Dipantau[]>([]);
+
+  const [cari, setCari] = useState("");
+  const [hanyaAdmin, setHanyaAdmin] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [sibuk, setSibuk] = useState<string | null>(null);
+
+  const token = sesi?.token ?? null;
 
   useEffect(() => {
     if (siap && !sesi) router.replace("/admin/login");
   }, [siap, sesi, router]);
 
+  /* Pemuatan data punya SATU jalur saja: efek di bawah. Menyegarkan
+   * dilakukan dengan menaikkan `versi`, bukan dengan memanggil fungsi
+   * pengambil data dari tempat lain.
+   *
+   * Bentuk ini dipilih setelah pola yang lebih lugas (satu useCallback
+   * pengambil data yang dipanggil dari efek maupun tombol) ditolak aturan
+   * lint `react-hooks/set-state-in-effect` — memanggil setState langsung di
+   * badan efek memicu render berantai. Dengan penanda versi, efeknya tetap
+   * satu-satunya yang menulis state, dan pemanggil cuma menaikkan angka. */
+  const [versi, setVersi] = useState(0);
+  const segarkan = useCallback(() => setVersi((v) => v + 1), []);
+
+  useEffect(() => {
+    if (!token) return;
+    let batal = false;
+
+    const jalan = async () => {
+      try {
+        const [daftar, antre] = await Promise.all([
+          ambilBeritaSegar(),
+          ambilAntrean(token),
+        ]);
+        if (batal) return;
+        setBerita(daftar);
+        setAntrean(antre);
+        setGalat(null);
+      } catch (e) {
+        if (batal) return;
+        if (e instanceof GalatApi && e.status === 401) {
+          logout();
+          return;
+        }
+        setGalat(e instanceof Error ? e.message : String(e));
+      } finally {
+        if (!batal) setMemuat(false);
+      }
+    };
+
+    void jalan();
+    return () => {
+      batal = true;
+    };
+  }, [token, versi, logout]);
+
+  /* ------------------------------------------------------------------ */
+  /* Polling status pemrosesan AI                                        */
+  /*                                                                     */
+  /* Dijalankan lewat satu interval untuk SEMUA berita yang dipantau,    */
+  /* bukan satu interval per berita: admin bisa mengantre beberapa       */
+  /* sekaligus, dan interval bertumpuk membuat jumlah permintaan naik    */
+  /* berlipat tanpa disadari.                                            */
+  /* ------------------------------------------------------------------ */
+  // Kunci dependensi berupa DAFTAR ID yang masih menunggu, bukan seluruh
+  // array `dipantau`. Kalau memakai arraynya, interval dibongkar-pasang tiap
+  // kali polling menulis state — jadi jeda 4 detiknya tidak pernah benar-benar
+  // utuh. Dengan kunci ini, interval hanya dibuat ulang saat himpunan yang
+  // ditunggu memang berubah.
+  const idMenunggu = dipantau
+    .filter((d) => d.status === "menunggu")
+    .map((d) => d.id)
+    .join(",");
+
+  useEffect(() => {
+    if (!token || !idMenunggu) return;
+    const ids = idMenunggu.split(",").map(Number);
+
+    const timer = setInterval(async () => {
+      const hasil = await Promise.all(
+        ids.map(async (id) => {
+          try {
+            return await statusProses(token, id);
+          } catch {
+            return null;
+          }
+        }),
+      );
+
+      let adaYangSelesai = false;
+      setDipantau((sebelum) =>
+        sebelum.map((d) => {
+          const h = hasil.find((x) => x?.id === d.id);
+          if (!h || h.status_ai === d.status) return d;
+          if (h.selesai) adaYangSelesai = true;
+          return { ...d, status: h.status_ai, catatan: h.catatan_status };
+        }),
+      );
+
+      // Daftar & antrean baru ditarik ulang ketika ada yang benar-benar
+      // selesai, bukan tiap detak — memuat 300 berita tiap 4 detik hanya untuk
+      // menemukan tidak ada yang berubah adalah pemborosan yang terasa di
+      // perangkat lambat.
+      if (adaYangSelesai) segarkan();
+    }, JEDA_POLL_MS);
+
+    return () => clearInterval(timer);
+  }, [token, idMenunggu, segarkan]);
+
   const statistik = useMemo(() => {
-    const perMatra = new Map<string, number>();
-    for (const b of beritaAdmin)
-      perMatra.set(b.matra, (perMatra.get(b.matra) ?? 0) + 1);
-    return { total: beritaAdmin.length, matra: perMatra.size };
-  }, [beritaAdmin]);
+    const dariAdmin = berita.filter((b) => b.asal_input === "admin_input");
+    const dikoreksi = berita.filter(
+      (b) => b.matra_ai && b.matra_ai !== b.matra,
+    );
+    return {
+      total: berita.length,
+      admin: dariAdmin.length,
+      menunggu: antrean?.per_status.menunggu ?? 0,
+      gagal: antrean?.per_status.gagal ?? 0,
+      dikoreksi: dikoreksi.length,
+    };
+  }, [berita, antrean]);
+
+  const tampil = useMemo(() => {
+    const q = cari.trim().toLowerCase();
+    return berita
+      .filter((b) => (hanyaAdmin ? b.asal_input === "admin_input" : true))
+      .filter(
+        (b) =>
+          !q ||
+          b.judul.toLowerCase().includes(q) ||
+          b.nama_media.toLowerCase().includes(q),
+      );
+  }, [berita, cari, hanyaAdmin]);
 
   if (!siap || !sesi) {
     return (
@@ -52,76 +221,134 @@ export default function AdminPage() {
     );
   }
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setProses(true);
-    setHasil(null);
-
-    const olahan = await prosesPipelineAI({
-      judul: form.judul,
-      teks: form.teks,
-      negara_nama: negaraByKode(form.negara).nama,
-      tanggal: form.tanggal,
-    });
-
-    const baru: Berita = {
-      id: `adm-${Date.now().toString(36)}`,
-      judul: form.judul,
-      url: form.url.trim() || "#",
-      nama_media: form.media || "Input manual",
-      tier: form.tier,
-      tanggal_terbit: form.tanggal,
-      tanggal_crawl: new Date().toISOString().slice(0, 10),
-      bahasa: "id",
-      negara_kode: form.negara,
-      negara_terlibat: form.negara === "IDN" ? [] : ["IDN"],
-      role: "pelaku",
-      // Label admin dipakai sebagai nilai final; prediksi AI disimpan
-      // berdampingan sebagai bahan evaluasi confusion matrix.
-      matra: form.matra,
-      matra_ai: olahan.matra,
-      bentuk: form.bentuk,
-      confidence: olahan.confidence,
-      entitas: olahan.entitas,
-      asal_input: "admin_input",
-      ditambahkan_oleh: sesi.username,
-      ringkasan: olahan.ringkasan,
-    };
-
-    tambahBerita(baru);
-    setHasil(baru);
-    setForm({ ...KOSONG, tanggal: form.tanggal });
-    setProses(false);
-  };
-
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
 
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setMengirim(true);
+    setGalat(null);
+    try {
+      const hasil = await tambahApi(token, {
+        judul: form.judul,
+        teks: form.teks,
+        nama_media: form.media,
+        tier: form.tier,
+        url: form.url.trim() || null,
+        tanggal_terbit: form.tanggal || null,
+        negara_kode: form.negara,
+        negara_terlibat: form.terlibat,
+        matra: form.matra,
+        bentuk: form.bentuk,
+      });
+      setDipantau((d) => [
+        {
+          id: hasil.id,
+          judul: form.judul,
+          status: hasil.status_ai,
+          catatan: hasil.catatan_status,
+          sejak: jamSekarang(),
+        },
+        ...d,
+      ]);
+      setForm({ ...KOSONG, tanggal: form.tanggal });
+      segarkan();
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : String(e));
+    } finally {
+      setMengirim(false);
+    }
+  };
+
+  const aksi = async (id: string, fn: () => Promise<unknown>) => {
+    setSibuk(id);
+    setGalat(null);
+    try {
+      await fn();
+      segarkan();
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSibuk(null);
+    }
+  };
+
+  const prosesUlang = (id: number | string, judul: string) =>
+    aksi(String(id), async () => {
+      const h = await prosesUlangApi(token!, id);
+      setDipantau((d) => [
+        {
+          id: h.id,
+          judul,
+          status: h.status_ai,
+          catatan: h.catatan_status,
+          sejak: jamSekarang(),
+        },
+        ...d.filter((x) => x.id !== h.id),
+      ]);
+    });
+
   return (
-    <main className="flex flex-col gap-6">
-      <div className="neu flex flex-wrap items-center gap-4 p-5">
-        <div>
+    <main className="flex flex-col gap-4 sm:gap-6">
+      {/* Kepala panel */}
+      <div className="neu flex flex-wrap items-center gap-4 p-4 sm:p-5">
+        <div className="min-w-0">
           <p className="label-xs">Panel Admin</p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight">
-            Kelola Berita Manual
+            Kelola Berita &amp; Antrean AI
           </h1>
           <p className="mt-1 text-xs text-[var(--ink-soft)]">
             Masuk sebagai <strong>{sesi.username}</strong> · sesi dimulai{" "}
             {new Date(sesi.masuk_pada).toLocaleString("id-ID")}
           </p>
         </div>
-        <div className="ml-auto grid grid-cols-2 gap-3">
-          <Stat label="Berita manual" value={statistik.total} />
-          <Stat label="Matra tercakup" value={statistik.matra} sub="dari 5" />
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={segarkan}
+            className="neu-flat neu-press cursor-pointer rounded-full px-4 py-2 text-xs font-medium text-[var(--ink-soft)]"
+          >
+            Muat ulang
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              router.replace("/admin/login");
+            }}
+            className="neu-flat neu-press cursor-pointer rounded-full px-4 py-2 text-xs font-medium text-[#c0392b]"
+          >
+            Keluar
+          </button>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        {/* Form input */}
+      {galat && (
+        <div className="neu-in rounded-xl px-4 py-3 text-xs leading-relaxed text-[#c0392b]">
+          {galat}
+        </div>
+      )}
+
+      {/* Angka ringkas */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3">
+        <Stat label="Berita tampil" value={statistik.total} sub="lolos filter AI" />
+        <Stat label="Input manual" value={statistik.admin} sub="asal_input admin" />
+        <Stat label="Menunggu AI" value={statistik.menunggu} sub="dalam antrean" />
+        <Stat label="Gagal" value={statistik.gagal} sub="perlu ditinjau" />
+        <Stat
+          label="Label dikoreksi"
+          value={statistik.dikoreksi}
+          sub="beda dari prediksi AI"
+        />
+      </div>
+
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        {/* ---------------------------------------------------- Form ---- */}
         <Card>
           <SectionTitle
             title="Tambah berita"
-            hint="Teks pada kolom isi otomatis diproses pipeline AI yang sama dengan alur crawler."
+            hint="Teks yang dimasukkan diproses pipeline AI yang sama dengan crawler — tanpa mode manual terpisah."
           />
           <form onSubmit={submit} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
@@ -130,6 +357,7 @@ export default function AdminPage() {
                 value={form.judul}
                 onChange={(e) => set("judul", e.target.value)}
                 required
+                minLength={5}
                 className="neu-in px-4 py-2.5 text-sm outline-none"
                 placeholder="Judul lengkap berita"
               />
@@ -184,7 +412,7 @@ export default function AdminPage() {
                 />
               </label>
               <label className="flex flex-col gap-1.5">
-                <span className="label-xs">Negara</span>
+                <span className="label-xs">Negara pelaku</span>
                 <select
                   value={form.negara}
                   onChange={(e) => set("negara", e.target.value)}
@@ -199,6 +427,34 @@ export default function AdminPage() {
               </label>
             </div>
 
+            <div className="flex flex-col gap-1.5">
+              <span className="label-xs">Negara lain yang terlibat</span>
+              <div className="neu-in flex flex-wrap gap-1.5 p-2.5">
+                {NEGARA.filter((n) => n.kode !== form.negara).map((n) => {
+                  const aktif = form.terlibat.includes(n.kode);
+                  return (
+                    <button
+                      key={n.kode}
+                      type="button"
+                      title={n.konteks}
+                      data-active={aktif ? "true" : "false"}
+                      onClick={() =>
+                        set(
+                          "terlibat",
+                          aktif
+                            ? form.terlibat.filter((k) => k !== n.kode)
+                            : [...form.terlibat, n.kode],
+                        )
+                      }
+                      className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1 text-[11px] font-medium text-[var(--ink-soft)] data-[active=true]:font-semibold data-[active=true]:text-[var(--accent)]"
+                    >
+                      {n.nama}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5">
                 <span className="label-xs">Matra (label acuan)</span>
@@ -209,7 +465,7 @@ export default function AdminPage() {
                 >
                   {MATRA_LIST.map((m) => (
                     <option key={m} value={m}>
-                      {m}
+                      {LABEL_MATRA[m]}
                     </option>
                   ))}
                 </select>
@@ -225,7 +481,7 @@ export default function AdminPage() {
                 >
                   {BENTUK_LIST.map((b) => (
                     <option key={b} value={b}>
-                      {b}
+                      {LABEL_BENTUK[b]}
                     </option>
                   ))}
                 </select>
@@ -233,173 +489,131 @@ export default function AdminPage() {
             </div>
 
             <label className="flex flex-col gap-1.5">
-              <span className="label-xs">Teks berita / ringkasan mentah</span>
+              <span className="label-xs">
+                Teks berita ({form.teks.length} karakter, minimal 50)
+              </span>
               <textarea
                 value={form.teks}
                 onChange={(e) => set("teks", e.target.value)}
                 required
-                rows={7}
+                minLength={50}
+                rows={8}
                 className="neu-in scroll-slim resize-y px-4 py-3 text-sm leading-relaxed outline-none"
-                placeholder="Tempelkan isi berita di sini. Teks ini yang dikirim ke pipeline AI untuk diekstrak menjadi 5W1H dan ringkasan paragraf."
+                placeholder="Tempelkan isi berita di sini. Teks inilah yang dikirim ke pipeline AI untuk diekstrak menjadi 5W1H, ringkasan inti, dan klasifikasi."
               />
             </label>
 
             <button
               type="submit"
-              disabled={proses}
+              disabled={mengirim}
               className="neu-flat neu-press cursor-pointer rounded-full px-5 py-3 text-sm font-semibold text-[var(--accent)] disabled:opacity-60"
             >
-              {proses
-                ? "Memproses lewat pipeline AI…"
-                : "Simpan & proses dengan AI"}
+              {mengirim ? "Menyimpan…" : "Simpan & antre ke pipeline AI"}
             </button>
 
             <p className="text-[10px] leading-relaxed text-[var(--ink-faint)]">
-              Pipeline di prototipe ini masih simulasi sisi frontend. Pada sistem
-              sebenarnya, teks dikirim ke FastAPI lalu diproses Claude API dengan
-              prompt terstruktur yang identik dengan alur crawler.
+              Berita tersimpan lebih dulu, lalu diproses di latar belakang
+              (~1 menit per artikel). Halaman ini boleh ditutup — prosesnya
+              tetap berjalan di server dan hasilnya muncul saat panel dibuka
+              lagi.
             </p>
           </form>
         </Card>
 
-        {/* Hasil pipeline + daftar */}
-        <div className="flex flex-col gap-6">
-          {hasil && (
+        {/* -------------------------------------- Pemrosesan & antrean ---- */}
+        <div className="flex flex-col gap-4 sm:gap-6">
+          {dipantau.length > 0 && (
             <Card className="rise">
               <SectionTitle
-                title="Hasil pemrosesan"
-                hint="Keluaran pipeline untuk berita yang baru disimpan."
+                title="Sedang diproses"
+                hint="Status ditarik ulang tiap beberapa detik sampai selesai."
+                right={
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDipantau((d) => d.filter((x) => x.status === "menunggu"))
+                    }
+                    className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--ink-soft)]"
+                  >
+                    Bersihkan
+                  </button>
+                }
               />
-              <p className="text-sm font-medium">{hasil.judul}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                <Tag>{negaraByKode(hasil.negara_kode).nama}</Tag>
-                <Tag>label admin: {hasil.matra}</Tag>
-                <Tag>
-                  prediksi AI: {hasil.matra_ai} ({hasil.confidence.toFixed(2)})
-                </Tag>
-              </div>
-              {hasil.matra_ai && hasil.matra_ai !== hasil.matra && (
-                <p className="neu-in mt-3 px-3.5 py-2.5 text-[11px] leading-relaxed text-[#c07a22]">
-                  Label admin dan prediksi AI berbeda. Yang dipakai untuk
-                  tampilan adalah label admin; pasangan keduanya tersimpan
-                  sebagai bahan penyusunan confusion matrix.
-                </p>
-              )}
-              <div className="neu-in mt-4 p-4">
-                <p className="label-xs mb-1.5">Ringkasan paragraf</p>
-                <p className="text-[13px] leading-relaxed">
-                  {hasil.ringkasan.ringkasan_inti}
-                </p>
-              </div>
-              {hasil.entitas.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  <span className="label-xs mr-1 self-center">Entitas</span>
-                  {hasil.entitas.map((e) => (
-                    <Tag key={e}>{e}</Tag>
-                  ))}
-                </div>
-              )}
+              <ul className="flex flex-col gap-2.5">
+                {dipantau.map((d) => (
+                  <li key={d.id} className="neu-flat rounded-[18px] p-3.5">
+                    <p className="text-[13px] leading-snug font-medium">
+                      {d.judul}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <StatusPill status={d.status} />
+                      <Tag>diantre {d.sejak}</Tag>
+                      {d.status === "gagal" && (
+                        <button
+                          type="button"
+                          onClick={() => void prosesUlang(d.id, d.judul)}
+                          disabled={sibuk === String(d.id)}
+                          className="neu-flat neu-press ml-auto cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--accent)] disabled:opacity-60"
+                        >
+                          Coba lagi
+                        </button>
+                      )}
+                    </div>
+                    {d.catatan && (
+                      <p className="neu-in mt-2.5 px-3 py-2 text-[10px] leading-relaxed break-words text-[var(--ink-soft)]">
+                        {d.catatan}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </Card>
           )}
 
           <Card>
             <SectionTitle
-              title="Berita hasil input manual"
-              hint="Tersimpan di peramban ini. Data contoh bawaan bersifat read-only."
+              title="Antrean pemrosesan"
+              hint="Berita yang belum atau gagal diproses AI, beserta sebabnya."
               right={
                 <span className="neu-in rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums">
-                  {beritaAdmin.length}
+                  {antrean?.item.length ?? 0}
                 </span>
               }
             />
-
-            {beritaAdmin.length === 0 ? (
-              <div className="neu-in flex h-32 items-center justify-center px-6 text-center text-xs text-[var(--ink-soft)]">
-                Belum ada berita yang diinput manual.
+            {memuat ? (
+              <div className="neu-in flex h-24 items-center justify-center text-xs text-[var(--ink-soft)]">
+                Memuat…
+              </div>
+            ) : !antrean || antrean.item.length === 0 ? (
+              <div className="neu-in flex h-24 items-center justify-center px-6 text-center text-xs text-[var(--ink-soft)]">
+                Antrean kosong — seluruh berita sudah selesai diproses.
               </div>
             ) : (
-              <ul className="scroll-slim flex max-h-[420px] flex-col gap-3 overflow-y-auto pr-1">
-                {beritaAdmin.map((b) => (
-                  <li key={b.id} className="neu-flat rounded-[18px] p-4">
-                    {editId === b.id ? (
-                      <div className="flex flex-col gap-2">
-                        <input
-                          defaultValue={b.judul}
-                          onBlur={(e) =>
-                            perbaruiBerita(b.id, { judul: e.target.value })
-                          }
-                          className="neu-in w-full px-3 py-2 text-sm outline-none"
-                        />
-                        <div className="flex flex-wrap gap-2">
-                          <select
-                            defaultValue={b.matra}
-                            onChange={(e) =>
-                              perbaruiBerita(b.id, {
-                                matra: e.target.value as Matra,
-                              })
-                            }
-                            className="neu-in px-3 py-2 text-xs outline-none"
-                          >
-                            {MATRA_LIST.map((m) => (
-                              <option key={m} value={m}>
-                                {m}
-                              </option>
-                            ))}
-                          </select>
-                          <select
-                            defaultValue={b.negara_kode}
-                            onChange={(e) =>
-                              perbaruiBerita(b.id, {
-                                negara_kode: e.target.value,
-                              })
-                            }
-                            className="neu-in px-3 py-2 text-xs outline-none"
-                          >
-                            {NEGARA.map((n) => (
-                              <option key={n.kode} value={n.kode}>
-                                {n.nama}
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            type="button"
-                            onClick={() => setEditId(null)}
-                            className="neu-flat neu-press ml-auto cursor-pointer rounded-full px-4 py-2 text-xs font-semibold text-[var(--accent)]"
-                          >
-                            Selesai
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <p className="text-sm leading-snug font-medium">
-                          {b.judul}
-                        </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                          <Tag>{negaraByKode(b.negara_kode).nama}</Tag>
-                          <Tag>{b.matra}</Tag>
-                          <Tag>{b.tanggal_terbit}</Tag>
-                          <div className="ml-auto flex gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setEditId(b.id)}
-                              className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--ink-soft)]"
-                            >
-                              Sunting
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (confirm(`Hapus berita "${b.judul}"?`))
-                                  hapusBerita(b.id);
-                              }}
-                              className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[#c0392b]"
-                            >
-                              Hapus
-                            </button>
-                          </div>
-                        </div>
-                      </>
+              <ul className="flex flex-col gap-2.5">
+                {antrean.item.map((it) => (
+                  <li key={it.id} className="neu-flat rounded-[18px] p-3.5">
+                    <p className="text-[13px] leading-snug font-medium">
+                      {it.judul}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <StatusPill status={it.status_ai} />
+                      {it.nama_media && <Tag>{it.nama_media}</Tag>}
+                      <Tag>
+                        {it.asal_input === "admin_input" ? "input admin" : "crawler"}
+                      </Tag>
+                      <button
+                        type="button"
+                        onClick={() => void prosesUlang(it.id, it.judul)}
+                        disabled={sibuk === String(it.id)}
+                        className="neu-flat neu-press ml-auto cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--accent)] disabled:opacity-60"
+                      >
+                        {sibuk === String(it.id) ? "…" : "Proses ulang"}
+                      </button>
+                    </div>
+                    {it.catatan_status && (
+                      <p className="neu-in mt-2.5 px-3 py-2 text-[10px] leading-relaxed break-words text-[var(--ink-soft)]">
+                        {it.catatan_status}
+                      </p>
                     )}
                   </li>
                 ))}
@@ -408,6 +622,268 @@ export default function AdminPage() {
           </Card>
         </div>
       </div>
+
+      {/* -------------------------------------------- Kelola berita ---- */}
+      <Card>
+        <SectionTitle
+          title="Kelola berita"
+          hint="Koreksi label matra berlaku untuk berita crawler juga — prediksi AI tetap tersimpan sebagai pembanding."
+          right={
+            <span className="neu-in rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums">
+              {tampil.length}
+            </span>
+          }
+        />
+
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <input
+            value={cari}
+            onChange={(e) => setCari(e.target.value)}
+            placeholder="Cari judul atau media…"
+            className="neu-in min-w-0 flex-1 px-4 py-2 text-sm outline-none"
+          />
+          <button
+            type="button"
+            data-active={hanyaAdmin ? "true" : "false"}
+            onClick={() => setHanyaAdmin((v) => !v)}
+            className="neu-flat neu-press cursor-pointer rounded-full px-3.5 py-2 text-xs font-medium text-[var(--ink-soft)] data-[active=true]:font-semibold data-[active=true]:text-[var(--accent)]"
+          >
+            Hanya input admin
+          </button>
+        </div>
+
+        {memuat ? (
+          <div className="neu-in flex h-32 items-center justify-center text-xs text-[var(--ink-soft)]">
+            Memuat berita…
+          </div>
+        ) : tampil.length === 0 ? (
+          <div className="neu-in flex h-32 items-center justify-center px-6 text-center text-xs text-[var(--ink-soft)]">
+            Tidak ada berita yang cocok.
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {tampil.map((b) => (
+              <BarisBerita
+                key={b.id}
+                berita={b}
+                sedangDisunting={editId === b.id}
+                sibuk={sibuk === b.id}
+                onSunting={() => setEditId(editId === b.id ? null : b.id)}
+                onSimpan={(patch) =>
+                  aksi(b.id, async () => {
+                    await suntingApi(token!, b.id, patch);
+                    setEditId(null);
+                  })
+                }
+                onHapus={() =>
+                  aksi(b.id, () => hapusApi(token!, b.id))
+                }
+                onProsesUlang={() => void prosesUlang(b.id, b.judul)}
+              />
+            ))}
+          </ul>
+        )}
+      </Card>
     </main>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+
+function StatusPill({ status }: { status: string }) {
+  const warna =
+    status === "gagal"
+      ? "#c0392b"
+      : status === "selesai"
+        ? "var(--accent)"
+        : "#c07a22";
+  return (
+    <span
+      className="neu-in inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold"
+      style={{ color: warna }}
+    >
+      <span
+        className="h-1.5 w-1.5 rounded-full"
+        style={{ background: warna }}
+      />
+      {status}
+    </span>
+  );
+}
+
+interface BarisProps {
+  berita: Berita;
+  sedangDisunting: boolean;
+  sibuk: boolean;
+  onSunting: () => void;
+  onSimpan: (patch: {
+    judul?: string;
+    matra?: string;
+    bentuk?: string;
+    negara_kode?: string;
+  }) => void;
+  onHapus: () => void;
+  onProsesUlang: () => void;
+}
+
+function BarisBerita({
+  berita: b,
+  sedangDisunting,
+  sibuk,
+  onSunting,
+  onSimpan,
+  onHapus,
+  onProsesUlang,
+}: BarisProps) {
+  // State form penyuntingan dipegang lokal per baris, lalu dikirim sekali saat
+  // "Simpan" ditekan. Versi sebelumnya menyimpan tiap perubahan pada onBlur/
+  // onChange — dengan backend sungguhan itu berarti satu permintaan PATCH tiap
+  // kali fokus berpindah, dan tidak ada cara membatalkan perubahan.
+  const [draf, setDraf] = useState({
+    judul: b.judul,
+    matra: b.matra as string,
+    bentuk: b.bentuk as string,
+    negara_kode: b.negara_kode,
+  });
+
+  const adminInput = b.asal_input === "admin_input";
+  const dikoreksi = b.matra_ai && b.matra_ai !== b.matra;
+
+  if (sedangDisunting) {
+    return (
+      <li className="neu-flat rounded-[18px] p-4">
+        <div className="flex flex-col gap-3">
+          <label className="flex flex-col gap-1.5">
+            <span className="label-xs">Judul</span>
+            <input
+              value={draf.judul}
+              onChange={(e) => setDraf({ ...draf, judul: e.target.value })}
+              className="neu-in w-full px-3 py-2 text-sm outline-none"
+            />
+          </label>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="flex flex-col gap-1.5">
+              <span className="label-xs">Matra</span>
+              <select
+                value={draf.matra}
+                onChange={(e) => setDraf({ ...draf, matra: e.target.value })}
+                className="neu-in px-3 py-2 text-xs outline-none"
+              >
+                {MATRA_LIST.map((m) => (
+                  <option key={m} value={m}>
+                    {LABEL_MATRA[m]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="label-xs">Bentuk</span>
+              <select
+                value={draf.bentuk}
+                onChange={(e) => setDraf({ ...draf, bentuk: e.target.value })}
+                className="neu-in px-3 py-2 text-xs outline-none"
+              >
+                {BENTUK_LIST.map((x) => (
+                  <option key={x} value={x}>
+                    {LABEL_BENTUK[x]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="label-xs">Negara pelaku</span>
+              <select
+                value={draf.negara_kode}
+                onChange={(e) =>
+                  setDraf({ ...draf, negara_kode: e.target.value })
+                }
+                className="neu-in px-3 py-2 text-xs outline-none"
+              >
+                {NEGARA.map((n) => (
+                  <option key={n.kode} value={n.kode}>
+                    {n.nama}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={sibuk}
+              onClick={() => onSimpan(draf)}
+              className="neu-flat neu-press cursor-pointer rounded-full px-4 py-2 text-xs font-semibold text-[var(--accent)] disabled:opacity-60"
+            >
+              {sibuk ? "Menyimpan…" : "Simpan perubahan"}
+            </button>
+            <button
+              type="button"
+              onClick={onSunting}
+              className="neu-flat neu-press cursor-pointer rounded-full px-4 py-2 text-xs font-medium text-[var(--ink-soft)]"
+            >
+              Batal
+            </button>
+          </div>
+        </div>
+      </li>
+    );
+  }
+
+  return (
+    <li className="neu-flat rounded-[18px] p-4">
+      <p className="text-sm leading-snug font-medium">{b.judul}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <Tag>{negaraByKode(b.negara_kode).nama}</Tag>
+        <Tag>{LABEL_MATRA[b.matra]}</Tag>
+        <Tag>{LABEL_BENTUK[b.bentuk]}</Tag>
+        <Tag>{b.nama_media}</Tag>
+        <Tag>{b.tanggal_terbit}</Tag>
+        {adminInput && (
+          <span className="neu-in rounded-full px-2.5 py-1 text-[10px] font-semibold text-[#c07a22]">
+            input admin
+          </span>
+        )}
+        {dikoreksi && (
+          <span
+            title="Label ini berbeda dari prediksi AI; pasangannya dipakai menyusun confusion matrix."
+            className="neu-in rounded-full px-2.5 py-1 text-[10px] font-semibold text-[var(--accent)]"
+          >
+            AI menduga {LABEL_MATRA[b.matra_ai!]}
+          </span>
+        )}
+
+        <div className="ml-auto flex gap-2">
+          <button
+            type="button"
+            onClick={onProsesUlang}
+            disabled={sibuk}
+            className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--ink-soft)] disabled:opacity-60"
+          >
+            Proses ulang
+          </button>
+          <button
+            type="button"
+            onClick={onSunting}
+            className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--ink-soft)]"
+          >
+            Sunting
+          </button>
+          {adminInput && (
+            <button
+              type="button"
+              disabled={sibuk}
+              onClick={() => {
+                if (confirm(`Hapus berita "${b.judul}"?`)) onHapus();
+              }}
+              className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[#c0392b] disabled:opacity-60"
+            >
+              Hapus
+            </button>
+          )}
+        </div>
+      </div>
+    </li>
   );
 }

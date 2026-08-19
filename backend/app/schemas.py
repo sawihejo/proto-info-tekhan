@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class NegaraOut(BaseModel):
@@ -83,7 +83,14 @@ class BeritaRingkasOut(BaseModel):
     confidence: float | None = None
     relevan: bool | None = None
 
+    # Prediksi AI asli, dikirim berdampingan dengan `matra` supaya halaman
+    # detail bisa menampilkan "label admin X, prediksi AI Y" saat keduanya
+    # berbeda. Frontend sudah punya tampilannya; sebelum ini field-nya selalu
+    # kosong karena API tidak pernah mengirimkannya.
+    matra_ai: str | None = None
+
     asal_input: str
+    ditambahkan_oleh: str | None = None
     entitas: list[str] = []
     ringkasan: RingkasanOut | None = None
 
@@ -127,3 +134,94 @@ class MetaDataOut(BaseModel):
     per_status_ai: dict[str, int]
     per_asal_input: dict[str, int]
     model_versi_terpakai: list[str]
+
+
+# ---------------------------------------------------------------------------
+# Admin (brief bagian 8-9) — endpoint tulis, semuanya butuh token
+# ---------------------------------------------------------------------------
+
+
+class LoginIn(BaseModel):
+    username: str
+    password: str
+
+
+class TokenOut(BaseModel):
+    """Token dikirim di body, bukan cookie.
+
+    Alasannya praktis: frontend Next.js memanggil API dari origin berbeda, dan
+    cookie lintas-origin memerlukan SameSite=None + HTTPS — syarat yang tidak
+    dipenuhi lingkungan pengembangan lokal (http://localhost).
+    """
+
+    token: str
+    kedaluwarsa: datetime
+    username: str
+    role: str
+
+
+class BeritaMasukIn(BaseModel):
+    """Form tambah berita manual (brief bagian 8).
+
+    `matra` dan `bentuk` di sini adalah label ACUAN dari admin, bukan hasil
+    akhir: teks tetap dikirim ke pipeline AI yang sama dengan crawler. Kalau
+    keduanya berbeda, label admin yang dipakai untuk tampilan dan prediksi AI
+    disimpan berdampingan sebagai bahan confusion matrix.
+    """
+
+    judul: str = Field(min_length=5)
+    teks: str = Field(min_length=50, description="Teks berita yang dikirim ke AI")
+    nama_media: str = Field(min_length=2)
+    tier: str
+    url: str | None = None
+    tanggal_terbit: date | None = None
+    negara_kode: str = Field(min_length=3, max_length=3)
+    negara_terlibat: list[str] = []
+    matra: str
+    bentuk: str
+
+
+class BeritaSuntingIn(BaseModel):
+    """Perubahan parsial. Field yang tidak dikirim tidak diubah.
+
+    Dibedakan dari BeritaMasukIn karena menyunting TIDAK boleh mengubah teks
+    mentah: teks itulah masukan yang menghasilkan ringkasan yang sudah ada, dan
+    mengubahnya diam-diam membuat ringkasan tidak lagi mencerminkan sumbernya.
+    Untuk mengganti teks, hapus lalu masukkan ulang.
+    """
+
+    judul: str | None = None
+    nama_media: str | None = None
+    tier: str | None = None
+    url: str | None = None
+    tanggal_terbit: date | None = None
+    negara_kode: str | None = None
+    matra: str | None = None
+    bentuk: str | None = None
+
+
+class AntreanItemOut(BaseModel):
+    """Satu baris pada panel antrean — berita yang belum/gagal diproses."""
+
+    id: int
+    judul: str
+    status_ai: str
+    catatan_status: str | None = None
+    asal_input: str
+    nama_media: str | None = None
+    tanggal_crawl: datetime
+
+
+class AntreanOut(BaseModel):
+    per_status: dict[str, int]
+    item: list[AntreanItemOut]
+
+
+class StatusProsesOut(BaseModel):
+    """Balasan polling saat menunggu pipeline AI selesai."""
+
+    id: int
+    status_ai: str
+    catatan_status: str | None = None
+    selesai: bool
+    berita: BeritaDetailOut | None = None

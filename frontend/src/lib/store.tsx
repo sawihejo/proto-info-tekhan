@@ -10,28 +10,21 @@ import {
   type ReactNode,
 } from "react";
 import type { MetaApi } from "./api";
+import { GalatApi, login as loginApi, periksaSesi } from "./api-admin";
 import type { Berita, SesiAdmin } from "./types";
 
-const KUNCI_BERITA = "dashboard.berita_admin";
 const KUNCI_SESI = "dashboard.sesi_admin";
 
-/**
- * Kredensial demo prototipe. Pada sistem sebenarnya, verifikasi dilakukan di
- * backend FastAPI (bcrypt + JWT) — bukan di sisi klien seperti ini.
- */
-export const KREDENSIAL_DEMO = { username: "admin", password: "pussiber2026" };
-
 interface Toko {
-  /** berita dari backend + berita hasil input admin */
+  /** berita dari backend (crawler + input admin, keduanya dari database) */
   berita: Berita[];
   /** angka nyata isi database — null bila backend tidak terjangkau */
   meta: MetaApi | null;
-  beritaAdmin: Berita[];
-  tambahBerita: (b: Berita) => void;
-  perbaruiBerita: (id: string, patch: Partial<Berita>) => void;
-  hapusBerita: (id: string) => void;
   sesi: SesiAdmin | null;
-  login: (username: string, password: string) => { ok: boolean; pesan?: string };
+  login: (
+    username: string,
+    password: string,
+  ) => Promise<{ ok: boolean; pesan?: string }>;
   logout: () => void;
   /** true setelah localStorage terbaca — cegah flicker/hydration mismatch */
   siap: boolean;
@@ -44,6 +37,13 @@ const Ctx = createContext<Toko | null>(null);
  * prop — bukan di-fetch di dalam efek. Selain mengikuti panduan Next.js 16,
  * ini menghindari useEffect+setState yang dilarang aturan lint
  * `react-hooks/set-state-in-effect` (lihat lib/api.ts).
+ *
+ * Berita hasil input admin TIDAK lagi disimpan terpisah di localStorage.
+ * Dulu begitu karena backend belum ada, dan akibatnya berita yang diinput
+ * hanya terlihat di peramban yang menginputnya — tidak berguna untuk sistem
+ * yang dipakai lebih dari satu orang. Sekarang semuanya tersimpan di database
+ * dan datang lewat jalur yang sama dengan berita crawler; yang dibedakan
+ * hanyalah `asal_input`, persis seperti yang diminta brief bagian 4.
  */
 export function PenyediaData({
   children,
@@ -54,67 +54,80 @@ export function PenyediaData({
   beritaDasar?: Berita[];
   meta?: MetaApi | null;
 }) {
-  const [beritaAdmin, setBeritaAdmin] = useState<Berita[]>([]);
   const [sesi, setSesi] = useState<SesiAdmin | null>(null);
   const [siap, setSiap] = useState(false);
 
   useEffect(() => {
-    try {
-      const b = localStorage.getItem(KUNCI_BERITA);
-      if (b) setBeritaAdmin(JSON.parse(b) as Berita[]);
-      const s = localStorage.getItem(KUNCI_SESI);
-      if (s) setSesi(JSON.parse(s) as SesiAdmin);
-    } catch {
-      /* abaikan data lama yang tidak terbaca */
-    }
-    setSiap(true);
-  }, []);
+    let batal = false;
 
-  const simpan = useCallback((next: Berita[]) => {
-    setBeritaAdmin(next);
-    try {
-      localStorage.setItem(KUNCI_BERITA, JSON.stringify(next));
-    } catch {
-      /* penyimpanan penuh / mode privat */
-    }
-  }, []);
+    const muat = async () => {
+      let tersimpan: SesiAdmin | null = null;
+      try {
+        const s = localStorage.getItem(KUNCI_SESI);
+        if (s) tersimpan = JSON.parse(s) as SesiAdmin;
+      } catch {
+        /* data lama yang tidak terbaca */
+      }
 
-  const tambahBerita = useCallback(
-    (b: Berita) => simpan([b, ...beritaAdmin]),
-    [beritaAdmin, simpan],
-  );
+      // Token diverifikasi ke backend, bukan sekadar dipercaya karena ada di
+      // localStorage. Token bisa saja sudah kedaluwarsa sejak kunjungan
+      // terakhir — dan menampilkan panel admin lebih dulu lalu gagal pada aksi
+      // pertama jauh lebih membingungkan daripada langsung diminta masuk lagi.
+      if (tersimpan?.token) {
+        try {
+          const segar = await periksaSesi(tersimpan.token);
+          tersimpan = {
+            username: segar.username,
+            role: "admin",
+            token: segar.token,
+            masuk_pada: tersimpan.masuk_pada,
+          };
+          localStorage.setItem(KUNCI_SESI, JSON.stringify(tersimpan));
+        } catch (e) {
+          // Hanya 401 yang berarti sesinya memang tidak berlaku. Backend mati
+          // (status 0) tidak boleh ikut menghapus sesi — kalau iya, admin
+          // terlempar keluar tiap kali API sedang di-restart.
+          if (e instanceof GalatApi && e.status === 401) {
+            localStorage.removeItem(KUNCI_SESI);
+            tersimpan = null;
+          }
+        }
+      }
 
-  const perbaruiBerita = useCallback(
-    (id: string, patch: Partial<Berita>) =>
-      simpan(beritaAdmin.map((b) => (b.id === id ? { ...b, ...patch } : b))),
-    [beritaAdmin, simpan],
-  );
-
-  const hapusBerita = useCallback(
-    (id: string) => simpan(beritaAdmin.filter((b) => b.id !== id)),
-    [beritaAdmin, simpan],
-  );
-
-  const login = useCallback((username: string, password: string) => {
-    if (
-      username.trim() !== KREDENSIAL_DEMO.username ||
-      password !== KREDENSIAL_DEMO.password
-    ) {
-      return { ok: false, pesan: "Username atau password salah." };
-    }
-    const s: SesiAdmin = {
-      username: KREDENSIAL_DEMO.username,
-      role: "admin",
-      token: `demo.${btoa(`${username}:${Date.now()}`)}.token`,
-      masuk_pada: new Date().toISOString(),
+      if (!batal) {
+        setSesi(tersimpan);
+        setSiap(true);
+      }
     };
-    setSesi(s);
+
+    void muat();
+    return () => {
+      batal = true;
+    };
+  }, []);
+
+  const login = useCallback(async (username: string, password: string) => {
     try {
-      localStorage.setItem(KUNCI_SESI, JSON.stringify(s));
-    } catch {
-      /* abaikan */
+      const hasil = await loginApi(username.trim(), password);
+      const s: SesiAdmin = {
+        username: hasil.username,
+        role: "admin",
+        token: hasil.token,
+        masuk_pada: new Date().toISOString(),
+      };
+      setSesi(s);
+      try {
+        localStorage.setItem(KUNCI_SESI, JSON.stringify(s));
+      } catch {
+        /* penyimpanan penuh / mode privat */
+      }
+      return { ok: true };
+    } catch (e) {
+      return {
+        ok: false,
+        pesan: e instanceof Error ? e.message : "Gagal masuk.",
+      };
     }
-    return { ok: true };
   }, []);
 
   const logout = useCallback(() => {
@@ -128,37 +141,15 @@ export function PenyediaData({
 
   const berita = useMemo(
     () =>
-      [...beritaDasar, ...beritaAdmin].sort((a, b) =>
+      [...beritaDasar].sort((a, b) =>
         b.tanggal_terbit.localeCompare(a.tanggal_terbit),
       ),
-    [beritaDasar, beritaAdmin],
+    [beritaDasar],
   );
 
   const nilai = useMemo(
-    () => ({
-      berita,
-      meta,
-      beritaAdmin,
-      tambahBerita,
-      perbaruiBerita,
-      hapusBerita,
-      sesi,
-      login,
-      logout,
-      siap,
-    }),
-    [
-      berita,
-      meta,
-      beritaAdmin,
-      tambahBerita,
-      perbaruiBerita,
-      hapusBerita,
-      sesi,
-      login,
-      logout,
-      siap,
-    ],
+    () => ({ berita, meta, sesi, login, logout, siap }),
+    [berita, meta, sesi, login, logout, siap],
   );
 
   return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;

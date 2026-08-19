@@ -36,7 +36,9 @@ interface BeritaApi {
   bentuk: string | null;
   confidence: number | null;
   relevan: boolean | null;
+  matra_ai: string | null;
   asal_input: string;
+  ditambahkan_oleh: string | null;
   entitas: string[];
   catatan_filter?: string | null;
   ringkasan?: {
@@ -85,7 +87,16 @@ async function ambil<T>(jalur: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** Ubah bentuk API menjadi tipe domain frontend. */
+/** Ubah bentuk API menjadi tipe domain frontend.
+ *
+ * Diekspor (dengan nama lebih panjang) karena lib/api-admin.ts memanggil
+ * endpoint yang sama tanpa cache dan harus menghasilkan bentuk yang persis
+ * sama — dua pemeta terpisah akan berbeda diam-diam begitu API berubah.
+ */
+export function keBeritaDariApi(b: unknown): Berita {
+  return keBerita(b as BeritaApi);
+}
+
 function keBerita(b: BeritaApi): Berita {
   return {
     id: String(b.id),
@@ -104,11 +115,12 @@ function keBerita(b: BeritaApi): Berita {
     negara_terlibat: b.negara_terlibat,
     role: "pelaku",
     matra: (b.matra as Matra) ?? "lintas-matra",
+    matra_ai: (b.matra_ai as Matra) ?? undefined,
     bentuk: (b.bentuk as Berita["bentuk"]) ?? "lainnya",
     confidence: b.confidence ?? 0,
     entitas: b.entitas,
     asal_input: b.asal_input as AsalInput,
-    ditambahkan_oleh: null,
+    ditambahkan_oleh: b.ditambahkan_oleh ?? null,
     ringkasan: {
       what: b.ringkasan?.what ?? "",
       who: b.ringkasan?.who ?? "",

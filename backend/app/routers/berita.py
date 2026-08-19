@@ -26,6 +26,7 @@ from ..models import (
     Klasifikasi,
     Negara,
     Sumber,
+    User,
 )
 from ..schemas import (
     BeritaDetailOut,
@@ -114,6 +115,18 @@ def _rakit_ringkas(db: Session, baris: list[Berita]) -> list[BeritaRingkasOut]:
     ):
         peta_negara[berita_id].setdefault(peran, []).append(kode)
 
+    # Username penginput, sekali query untuk seluruh batch. Ditampilkan sebagai
+    # transparansi asal berita (brief bagian 4): pembaca berhak tahu berita ini
+    # dimasukkan manusia, dan siapa.
+    peta_user: dict[int, str] = {
+        uid: nama
+        for uid, nama in db.execute(
+            select(User.id, User.username).where(
+                User.id.in_([b.ditambahkan_oleh for b in baris if b.ditambahkan_oleh])
+            )
+        )
+    }
+
     peta_entitas: dict[int, list[str]] = {i: [] for i in ids}
     for berita_id, nama in db.execute(
         select(BeritaEntitas.berita_id, EntitasAlutsista.nama)
@@ -143,7 +156,9 @@ def _rakit_ringkas(db: Session, baris: list[Berita]) -> list[BeritaRingkasOut]:
                 bentuk=k.bentuk if k else None,
                 confidence=k.confidence_score if k else None,
                 relevan=k.relevan if k else None,
+                matra_ai=k.matra_ai if k else None,
                 asal_input=b.asal_input,
+                ditambahkan_oleh=peta_user.get(b.ditambahkan_oleh or -1),
                 entitas=peta_entitas.get(b.id, []),
                 ringkasan=_ke_ringkasan(b.ringkasan),
             )

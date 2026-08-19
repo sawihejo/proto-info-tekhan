@@ -22,7 +22,7 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -286,6 +286,106 @@ def _simpan_entitas(db: Session, berita_id: int, nama_entitas: list[str]) -> Non
             db.add(BeritaEntitas(berita_id=berita_id, entitas_id=entitas.id))
 
 
+def simpan_hasil_ai(db: Session, berita: Berita, hasil) -> None:
+    """Tulis keluaran AI satu berita ke ringkasan/klasifikasi/entitas.
+
+    Dipisah dari loop batch karena panel admin memproses SATU berita di luar
+    jadwal harian, dan menyalin blok penyimpanan ini ke sana berarti dua
+    tempat yang harus diubah bersamaan setiap kali skema hasil AI berubah.
+
+    Baris lama dihapus lebih dulu supaya fungsi ini aman dipanggil ulang atas
+    berita yang pernah diproses (mis. admin menjalankan ulang yang gagal);
+    tanpa itu, INSERT kedua langsung menabrak primary key.
+    """
+    # Label yang pernah ditetapkan manusia dipertahankan menembus pemrosesan
+    # ulang. Ini bukan kenyamanan, tapi syarat kebenaran data: berita input
+    # admin datang bersama label acuannya, dan berita crawler bisa saja sudah
+    # dikoreksi admin. Kalau keluaran AI menimpanya, koreksi manusia lenyap
+    # tiap kali antrean diproses ulang — dan confusion matrix kehilangan justru
+    # baris yang paling informatif, yaitu yang AI-nya salah.
+    lama_klas = db.get(Klasifikasi, berita.id)
+    koreksi = None
+    if lama_klas is not None and lama_klas.dikoreksi_oleh is not None:
+        koreksi = (
+            lama_klas.matra,
+            lama_klas.bentuk,
+            lama_klas.dikoreksi_oleh,
+            lama_klas.dikoreksi_pada,
+        )
+
+    db.execute(delete(RingkasanBerita).where(RingkasanBerita.berita_id == berita.id))
+    db.execute(delete(Klasifikasi).where(Klasifikasi.berita_id == berita.id))
+    db.execute(delete(BeritaEntitas).where(BeritaEntitas.berita_id == berita.id))
+    db.flush()
+
+    db.add(
+        RingkasanBerita(
+            berita_id=berita.id,
+            what=hasil.fakta.what,
+            who=hasil.fakta.who,
+            when=hasil.fakta.when,
+            where=hasil.fakta.where,
+            why=hasil.fakta.why,
+            how=hasil.fakta.how,
+            ringkasan_inti=hasil.ringkasan_inti,
+            dihasilkan_pada=datetime.fromisoformat(hasil.dihasilkan_pada),
+            model_versi=hasil.model_versi,
+        )
+    )
+    klas = Klasifikasi(
+        berita_id=berita.id,
+        matra=hasil.klasifikasi_matra,
+        # matra_ai diisi sama dengan matra saat ini juga, bukan hanya ketika
+        # admin mengoreksi — supaya pasangan (label, prediksi) selalu lengkap
+        # untuk confusion matrix, termasuk pada berita yang tidak pernah
+        # disentuh admin.
+        matra_ai=hasil.klasifikasi_matra,
+        bentuk=hasil.bentuk_kerja_sama,
+        confidence_score=hasil.confidence_score,
+        relevan=hasil.relevan,
+        alasan_klasifikasi=hasil.alasan_klasifikasi,
+    )
+    if koreksi is not None:
+        klas.matra, klas.bentuk, klas.dikoreksi_oleh, klas.dikoreksi_pada = koreksi
+    db.add(klas)
+    _simpan_entitas(db, berita.id, hasil.entitas_alutsista)
+
+
+def proses_satu(db: Session, berita_id: int) -> tuple[str, str | None]:
+    """Proses AI untuk satu berita. Mengembalikan (status_ai, catatan).
+
+    Dipakai panel admin lewat BackgroundTasks. Klasifikasi sementara/permanen
+    memakai _kegagalan_sementara() yang sama dengan batch harian, jadi berita
+    yang gagal karena Ollama sedang memuat model tetap kembali ke antrean
+    alih-alih ditandai cacat permanen.
+    """
+    berita = db.get(Berita, berita_id)
+    if berita is None:
+        return "gagal", "berita tidak ditemukan"
+
+    analisis, buat_client = _muat_summarizer()
+    try:
+        hasil = analisis(
+            judul=berita.judul, teks=berita.teks_mentah, client=buat_client()
+        )
+    except Exception as exc:  # noqa: BLE001
+        pesan = f"{type(exc).__name__}: {str(exc)[:400]}"
+        if _kegagalan_sementara(exc):
+            berita.catatan_status = f"ditunda — {pesan}"
+            # status tetap 'menunggu': batch harian akan mencobanya lagi.
+        else:
+            berita.status_ai = "gagal"
+            berita.catatan_status = pesan
+        db.commit()
+        return berita.status_ai, berita.catatan_status
+
+    simpan_hasil_ai(db, berita, hasil)
+    berita.status_ai = "selesai"
+    berita.catatan_status = None
+    db.commit()
+    return "selesai", None
+
+
 def proses_ai(db: Session, batas: int = BATAS_AI_PER_RUN, verbose: bool = True) -> dict[str, int]:
     """Proses antrean berita yang belum diringkas, sampai batas kuota."""
     analisis, buat_client = _muat_summarizer()
@@ -331,31 +431,7 @@ def proses_ai(db: Session, batas: int = BATAS_AI_PER_RUN, verbose: bool = True) 
             # akan menabrak limit yang sama berulang kali.
             break
 
-        db.add(
-            RingkasanBerita(
-                berita_id=berita.id,
-                what=hasil.fakta.what,
-                who=hasil.fakta.who,
-                when=hasil.fakta.when,
-                where=hasil.fakta.where,
-                why=hasil.fakta.why,
-                how=hasil.fakta.how,
-                ringkasan_inti=hasil.ringkasan_inti,
-                dihasilkan_pada=datetime.fromisoformat(hasil.dihasilkan_pada),
-                model_versi=hasil.model_versi,
-            )
-        )
-        db.add(
-            Klasifikasi(
-                berita_id=berita.id,
-                matra=hasil.klasifikasi_matra,
-                bentuk=hasil.bentuk_kerja_sama,
-                confidence_score=hasil.confidence_score,
-                relevan=hasil.relevan,
-                alasan_klasifikasi=hasil.alasan_klasifikasi,
-            )
-        )
-        _simpan_entitas(db, berita.id, hasil.entitas_alutsista)
+        simpan_hasil_ai(db, berita, hasil)
         berita.status_ai = "selesai"
         berita.catatan_status = None
         db.commit()

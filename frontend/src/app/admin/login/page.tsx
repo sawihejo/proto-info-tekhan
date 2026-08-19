@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { KREDENSIAL_DEMO, useToko } from "@/lib/store";
+import { useToko } from "@/lib/store";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,11 +16,11 @@ export default function LoginPage() {
     if (siap && sesi) router.replace("/admin");
   }, [siap, sesi, router]);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setProses(true);
     setGalat(null);
-    const hasil = login(username, password);
+    const hasil = await login(username, password);
     if (hasil.ok) {
       router.push("/admin");
     } else {
@@ -38,7 +38,7 @@ export default function LoginPage() {
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-[var(--ink-soft)]">
           Dashboard publik dapat diakses tanpa akun. Login hanya diperlukan
-          untuk menambah dan menyunting berita secara manual.
+          untuk menambah, menyunting, dan memproses ulang berita.
         </p>
 
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
@@ -68,7 +68,7 @@ export default function LoginPage() {
           </label>
 
           {galat && (
-            <p className="neu-in px-4 py-2.5 text-xs font-medium text-[#c0392b]">
+            <p className="neu-in px-4 py-2.5 text-xs leading-relaxed font-medium text-[#c0392b]">
               {galat}
             </p>
           )}
@@ -83,14 +83,16 @@ export default function LoginPage() {
         </form>
 
         <div className="neu-in mt-6 p-4">
-          <p className="label-xs">Kredensial demo prototipe</p>
-          <p className="mt-1.5 font-mono text-xs">
-            {KREDENSIAL_DEMO.username} / {KREDENSIAL_DEMO.password}
+          <p className="label-xs">Verifikasi</p>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--ink-soft)]">
+            Kredensial diperiksa FastAPI terhadap hash bcrypt di database, dan
+            sesi dipegang lewat JWT berumur 12 jam. Tidak ada password yang
+            tersimpan di peramban — hanya tokennya.
           </p>
           <p className="mt-2 text-[10px] leading-relaxed text-[var(--ink-faint)]">
-            Verifikasi masih dilakukan di sisi klien karena backend belum
-            terhubung. Pada sistem sebenarnya kredensial diperiksa FastAPI
-            dengan hash bcrypt dan sesi dipegang lewat JWT.
+            Akun dibuat lewat baris perintah di sisi server
+            (<code>python -m app.seed_admin</code>); tidak ada pendaftaran
+            mandiri lewat halaman ini.
           </p>
         </div>
       </div>

@@ -13,12 +13,13 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routers import berita
+from .routers import admin, auth, berita
 
 app = FastAPI(
     title="API Dashboard Berita Teknologi Pertahanan",
     description=(
-        "API read-only untuk dashboard OSINT berita teknologi pertahanan. "
+        "API dashboard OSINT berita teknologi pertahanan. Endpoint publik "
+        "bersifat read-only; endpoint /api/admin butuh token admin. "
         "Seluruh ringkasan dihasilkan AI dan harus diperlakukan sebagai "
         "bantuan telaah, bukan pengganti sumber aslinya."
     ),
@@ -41,11 +42,17 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ORIGIN_DIIZINKAN,
     allow_credentials=True,
-    allow_methods=["GET"],
+    # PATCH & DELETE ikut dibuka karena panel admin menyunting dan menghapus
+    # berita input manual. Tanpa keduanya, browser memblokir permintaan pada
+    # tahap preflight dan yang terlihat di frontend hanya "gagal terhubung" —
+    # pesan yang menyesatkan, karena backendnya sendiri sebenarnya sehat.
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
 app.include_router(berita.router)
+app.include_router(auth.router)
+app.include_router(admin.router)
 
 
 @app.get("/health", tags=["sistem"])

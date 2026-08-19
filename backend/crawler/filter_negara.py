@@ -137,6 +137,82 @@ PROFIL: list[ProfilNegara] = [
         ],
         negara=["united states", "u.s.", "us military", "american", "washington"],
     ),
+    # -----------------------------------------------------------------------
+    # Negara cakupan brief bagian 3 yang BELUM punya kata kunci crawler.
+    #
+    # Sengaja terdaftar tanpa platform/entitas/negara: dengan daftar kosong,
+    # cocok_negara() tidak akan pernah memilihnya, jadi crawler berperilaku
+    # persis seperti sebelumnya dan presisi filter tidak berubah sedikit pun.
+    #
+    # Kenapa tetap didaftarkan: entri ini yang membuat barisnya ada di tabel
+    # `negara`, sehingga (a) globe bisa menggambar seluruh negara cakupan, dan
+    # (b) admin bisa memasukkan berita manual tentang Jepang/India/Australia
+    # tanpa lebih dulu menunggu kata kuncinya diverifikasi. Tanpa ini, panel
+    # admin hanya bisa mengaitkan berita ke 5 negara — pembatasan yang datang
+    # dari kesiapan crawler, bukan dari cakupan proyeknya.
+    #
+    # Kata kunci menyusul per negara setelah diverifikasi terhadap feed nyata,
+    # dengan cara yang sama seperti lima negara di atas.
+    # -----------------------------------------------------------------------
+    ProfilNegara(
+        kode_iso="RUS",
+        nama="Rusia",
+        lat=61.5,
+        lng=90.0,
+        konteks=(
+            "Potensi akuisisi Su-57 dan sistem hanud S-400, kerja sama "
+            "historis sejak era Soviet."
+        ),
+    ),
+    ProfilNegara(
+        kode_iso="IND",
+        nama="India",
+        lat=22.4,
+        lng=78.9,
+        konteks=(
+            "Pengadaan rudal BrahMos sebagai bagian sistem penangkalan "
+            "berlapis Indonesia."
+        ),
+    ),
+    ProfilNegara(
+        kode_iso="QAT",
+        nama="Qatar",
+        lat=25.3,
+        lng=51.2,
+        konteks=(
+            "Perjanjian kerja sama strategis dengan Barzan Holdings, joint "
+            "venture industri pertahanan."
+        ),
+    ),
+    ProfilNegara(
+        kode_iso="ITA",
+        nama="Italia",
+        lat=42.8,
+        lng=12.6,
+        konteks=(
+            "Kapal patroli/tempur PPA (Fincantieri), pengalihan kapal induk "
+            "Giuseppe Garibaldi."
+        ),
+    ),
+    ProfilNegara(
+        kode_iso="CHN",
+        nama="Tiongkok",
+        lat=35.9,
+        lng=104.2,
+        konteks=(
+            "Mitra kerja sama pertahanan aktif di tengah dinamika Indo-Pasifik."
+        ),
+    ),
+    ProfilNegara(
+        kode_iso="AUS",
+        nama="Australia",
+        lat=-25.3,
+        lng=133.8,
+        konteks=(
+            "Latihan militer bersama rutin dan kerangka keamanan Lombok "
+            "Treaty / DCA."
+        ),
+    ),
 ]
 
 PETA_PROFIL: dict[str, ProfilNegara] = {p.kode_iso: p for p in PROFIL}

@@ -29,6 +29,30 @@ Port host sengaja 5433: mesin dev ini sudah punya PostgreSQL lokal di 5432,
 dan Windows membiarkan dua proses bind ke port sama tanpa error sehingga
 koneksi diam-diam nyasar ke server yang salah.
 
+### Akun admin
+
+Isi `JWT_SECRET` di `.env` dengan nilai acak, lalu buat akunnya:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"   # tempel ke .env
+python -m app.seed_admin                                        # admin / pussiber2026
+python -m app.seed_admin --username satrio --password "..."     # atau akun sendiri
+```
+
+Backend **menolak jalan** kalau `JWT_SECRET` masih nilai contoh. Itu disengaja:
+kunci penanda tangan yang bisa ditebak berarti token buatan siapa pun diterima,
+dan tidak ada yang akan menyadarinya sampai sistem dipakai sungguhan.
+
+Tidak ada endpoint registrasi — akun hanya dibuat lewat perintah di atas
+(brief bagian 9). Menjalankannya ulang atas username yang sama akan mengganti
+passwordnya; itu sekaligus jalur reset password prototipe ini.
+
+## Menjalankan API
+
+```powershell
+uvicorn app.main:app --reload      # http://localhost:8000/docs
+```
+
 ## Menjalankan crawler
 
 ```powershell
@@ -45,14 +69,18 @@ kuota akan membuang berita yang sudah berhasil diambil.
 
 ```
 backend/
-├── app/                  # FastAPI (API publik + panel admin nanti)
+├── app/                  # FastAPI (API publik + endpoint admin)
 │   ├── main.py           # entry point
 │   ├── config.py         # env, DB URL
 │   ├── database.py       # engine + session SQLAlchemy
 │   ├── models.py         # ORM — persis skema brief bagian 7
 │   ├── schemas.py        # Pydantic request/response API
+│   ├── auth.py           # bcrypt + JWT, dependency admin_saat_ini
+│   ├── seed_admin.py     # buat/ubah akun admin (CLI, bukan endpoint)
 │   └── routers/
-│       └── berita.py     # GET /berita, GET /berita/{id}
+│       ├── berita.py     # publik, read-only
+│       ├── auth.py       # POST /api/auth/login
+│       └── admin.py      # tulis: tambah/sunting/hapus/proses-ulang
 ├── crawler/               # deterministik, TANPA AI
 │   ├── sumber_pilot.py    # daftar sumber Prancis/udara (diverifikasi manual)
 │   ├── fetcher_rss.py     # feedparser
@@ -97,13 +125,16 @@ Sudah jalan & teruji (lihat `CATATAN-ITERASI-2.md` untuk bukti pengujian):
 - ✅ `app/database.py`, `app/models.py` — 9 tabel + CHECK constraint di Postgres
 - ✅ `crawler/sumber_pilot.py` — 5 sumber terverifikasi robots.txt
 - ✅ `crawler/fetcher_rss.py`, `filter_negara.py`, `dedup.py`
-- ✅ `crawler/pipeline_harian.py` — fase `ingest()` penuh, `proses_ai()` siap
-  tapi terhalang kuota
+- ✅ `crawler/pipeline_harian.py` — `ingest()` + `proses_ai()` + `proses_satu()`
+- ✅ `app/routers/berita.py` + `app/main.py` — 5 endpoint publik read-only
+- ✅ `app/auth.py` + `routers/auth.py` + `routers/admin.py` — login JWT dan
+  6 endpoint tulis untuk panel admin, diuji ujung-ke-ujung lewat peramban
 
 Belum dikerjakan (masih kerangka + TODO):
 
 1. `crawler/fetcher_gdelt.py` — **prioritas berikutnya**, RSS saja tidak cukup
    untuk mengumpulkan 20-30 berita (feed cuma memuat 10-25 entri terbaru).
-2. `app/routers/berita.py` + `app/main.py` — endpoint API.
-3. `crawler/scheduler.py` — APScheduler, paling akhir setelah alur manual stabil.
-4. Fetch halaman artikel untuk feed tanpa teks penuh (Opex360 dkk).
+2. `crawler/scheduler.py` — APScheduler, paling akhir setelah alur manual stabil.
+3. Fetch halaman artikel untuk feed tanpa teks penuh (Opex360 dkk).
+4. Kata kunci filter untuk 6 negara cakupan yang baru terdaftar tanpa kata
+   kunci (RUS, IND, QAT, ITA, CHN, AUS) — lihat `crawler/filter_negara.py`.

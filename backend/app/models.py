@@ -1,7 +1,7 @@
 """Model ORM — mengikuti skema brief bagian 7.
 
-TIGA PENYIMPANGAN DARI BRIEF, semuanya berdasarkan temuan nyata di Iterasi 1
-(bukan improvisasi). Brief bagian 7 perlu diperbarui menyesuaikan ini:
+EMPAT PENYIMPANGAN DARI BRIEF, semuanya berdasarkan temuan nyata (bukan
+improvisasi). Brief bagian 7 perlu diperbarui menyesuaikan ini:
 
 1. `Klasifikasi.matra` menerima 5 nilai, bukan 4 — ditambah "lintas-matra".
    Alasan: checkpoint evaluasi 5 artikel menemukan model memaksakan salah satu
@@ -20,6 +20,15 @@ TIGA PENYIMPANGAN DARI BRIEF, semuanya berdasarkan temuan nyata di Iterasi 1
    tetap disimpan (tidak dibuang diam-diam) supaya bisa diaudit kenapa suatu
    berita tidak muncul di dashboard. Untuk sistem OSINT, "kenapa ini TIDAK
    ada" sama pentingnya dengan "kenapa ini ada".
+
+4. `Klasifikasi.matra_ai` + `dikoreksi_oleh` + `dikoreksi_pada` — kolom baru.
+   Alasan: brief bagian 10 meminta confusion matrix untuk klasifikasi matra,
+   yang mensyaratkan pasangan (label manusia, prediksi mesin) tersimpan
+   berdampingan. Rancangan awal hanya punya satu kolom `matra`, sehingga
+   begitu admin mengoreksi label yang salah, prediksi yang salah itu — justru
+   data yang ingin diukur — ikut terhapus. Sekarang `matra` adalah label final
+   yang dipakai dashboard, `matra_ai` menyimpan prediksi AI apa adanya, dan
+   dua kolom sisanya mencatat siapa yang mengoreksi serta kapan.
 """
 
 from __future__ import annotations
@@ -209,6 +218,24 @@ class Klasifikasi(Base):
     # ulang berarti membuang hasil AI yang sudah benar hanya demi satu field.
     bentuk: Mapped[str | None] = mapped_column(String(30), nullable=True, index=True)
 
+    # Prediksi matra ASLI dari AI, disimpan berdampingan dengan `matra`.
+    #
+    # `matra` adalah label FINAL yang dipakai dashboard; kalau admin mengoreksi
+    # lewat panel, yang berubah hanya `matra`. Prediksi AI tetap utuh di sini
+    # supaya pasangan (label manusia, prediksi mesin) bisa dipakai menyusun
+    # confusion matrix pada evaluasi (brief bagian 10). Kalau prediksi ditimpa
+    # begitu saja, setiap koreksi admin justru MENGHAPUS bukti kesalahan yang
+    # ingin diukur.
+    #
+    # Nullable karena baris yang diproses sebelum kolom ini ada tidak punya
+    # nilainya; baris lama diisi ulang = matra saat migrasi, karena seluruhnya
+    # memang keluaran AI yang belum pernah dikoreksi.
+    matra_ai: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    dikoreksi_oleh: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True
+    )
+    dikoreksi_pada: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
     confidence_score: Mapped[float] = mapped_column(Float)
 
     # Lihat penyimpangan #3 di docstring modul.
@@ -221,6 +248,11 @@ class Klasifikasi(Base):
         CheckConstraint(
             "matra IN ('darat', 'laut', 'udara', 'siber', 'lintas-matra')",
             name="ck_klasifikasi_matra",
+        ),
+        CheckConstraint(
+            "matra_ai IS NULL OR matra_ai IN ('darat', 'laut', 'udara', "
+            "'siber', 'lintas-matra')",
+            name="ck_klasifikasi_matra_ai",
         ),
         CheckConstraint(
             "bentuk IS NULL OR bentuk IN ('latihan-bersama', "
