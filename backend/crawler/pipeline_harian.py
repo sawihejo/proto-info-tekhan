@@ -22,20 +22,32 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Berita, Klasifikasi, Negara, RingkasanBerita, Sumber
+from app.models import (
+    Berita,
+    BeritaEntitas,
+    BeritaNegara,
+    EntitasAlutsista,
+    Klasifikasi,
+    Negara,
+    RingkasanBerita,
+    Sumber,
+)
 
 from .dedup import hash_dedup
 from .fetcher_rss import EntriBerita, ambil_banyak_feed
-from .filter_negara import NEGARA_PILOT, cocok_negara_pilot
+from .filter_negara import PROFIL, cocok_negara, tentukan_peran
 from .sumber_pilot import DIVERIFIKASI_PADA, SUMBER_PILOT, sumber_siap_crawl
 
-# Berapa artikel maksimum yang diproses AI dalam satu run. Default konservatif
-# karena kuota free tier = 20 request/hari dan tiap artikel butuh 3 request
-# (klasifikasi + ekstraksi + ringkasan).
-BATAS_AI_PER_RUN = 6
+# Berapa artikel maksimum yang diproses AI dalam satu run.
+#
+# Angka ini dulu dibatasi kuota Gemini (20 request/hari, tiap artikel butuh 3).
+# Sejak pindah ke Ollama tidak ada kuota lagi — yang membatasi sekarang WAKTU:
+# ~63 detik/artikel pada mesin pengembangan. 20 artikel ≈ 21 menit, masih wajar
+# untuk sekali jalan per hari.
+BATAS_AI_PER_RUN = 20
 
 
 # ---------------------------------------------------------------------------
@@ -69,18 +81,29 @@ def sinkron_sumber(db: Session) -> dict[str, int]:
     return peta
 
 
-def sinkron_negara_pilot(db: Session) -> int:
-    negara = db.scalar(select(Negara).where(Negara.nama == NEGARA_PILOT))
-    if negara is None:
-        negara = Negara(
-            nama=NEGARA_PILOT,
-            kode_iso="FRA",
-            koordinat_lat=46.6034,
-            koordinat_lng=1.8883,
-        )
-        db.add(negara)
-        db.commit()
-    return negara.id
+def sinkron_negara(db: Session) -> dict[str, int]:
+    """Pastikan semua negara di PROFIL ada di tabel `negara`.
+
+    Mengembalikan pemetaan kode_iso -> id. Sumber kebenarannya PROFIL di
+    filter_negara.py, supaya daftar negara yang dipantau dan kata kunci
+    penyaringnya tidak bisa berbeda diam-diam.
+    """
+    peta: dict[str, int] = {}
+    for profil in PROFIL:
+        negara = db.scalar(select(Negara).where(Negara.kode_iso == profil.kode_iso))
+        if negara is None:
+            negara = Negara(kode_iso=profil.kode_iso)
+            db.add(negara)
+
+        negara.nama = profil.nama
+        negara.koordinat_lat = profil.lat
+        negara.koordinat_lng = profil.lng
+        negara.konteks = profil.konteks
+        db.flush()
+        peta[profil.kode_iso] = negara.id
+
+    db.commit()
+    return peta
 
 
 # ---------------------------------------------------------------------------
@@ -91,7 +114,7 @@ def sinkron_negara_pilot(db: Session) -> int:
 def ingest(db: Session, verbose: bool = True) -> dict[str, int]:
     """RSS -> filter negara -> dedup -> simpan sebagai status_ai='menunggu'."""
     peta_sumber = sinkron_sumber(db)
-    sinkron_negara_pilot(db)
+    peta_negara = sinkron_negara(db)
 
     daftar = sumber_siap_crawl()
     if verbose:
@@ -107,8 +130,8 @@ def ingest(db: Session, verbose: bool = True) -> dict[str, int]:
             print(f"\n{nama_media}: {len(entri_list)} entri")
 
         for entri in entri_list:
-            cocok, pemicu = cocok_negara_pilot(entri.judul, entri.teks)
-            if not cocok:
+            cocokan = cocok_negara(entri.judul, entri.teks)
+            if not cocokan:
                 continue
             stat["lolos_filter"] += 1
 
@@ -120,25 +143,45 @@ def ingest(db: Session, verbose: bool = True) -> dict[str, int]:
                     print(f"  = duplikat: {entri.judul[:65]}")
                 continue
 
-            db.add(
-                Berita(
-                    judul=entri.judul,
-                    url=entri.url,
-                    tanggal_terbit=entri.tanggal_terbit,
-                    tanggal_crawl=datetime.now(),
-                    teks_mentah=entri.teks,
-                    bahasa=entri.bahasa,
-                    sumber_id=peta_sumber.get(nama_media),
-                    hash_dedup=kunci,
-                    asal_input="crawler",
-                    status_ai="menunggu",
-                    catatan_filter=f"filter negara memicu: {', '.join(pemicu)}",
-                )
+            pemicu_semua = [
+                f"{kode}: {', '.join(kata)}" for kode, kata in cocokan.items()
+            ]
+            berita = Berita(
+                judul=entri.judul,
+                url=entri.url,
+                tanggal_terbit=entri.tanggal_terbit,
+                tanggal_crawl=datetime.now(),
+                teks_mentah=entri.teks,
+                bahasa=entri.bahasa,
+                sumber_id=peta_sumber.get(nama_media),
+                hash_dedup=kunci,
+                asal_input="crawler",
+                status_ai="menunggu",
+                catatan_filter="filter negara memicu — " + " | ".join(pemicu_semua),
             )
+            db.add(berita)
+            # flush (bukan commit) supaya berita.id terisi dan bisa dipakai
+            # sebagai FK di baris berita_negara, tetapi keduanya tetap masuk
+            # dalam SATU transaksi — berita tanpa relasi negara akan tampil
+            # sebagai titik hilang di globe, jadi keduanya harus utuh bersama.
+            db.flush()
+
+            peran = tentukan_peran(cocokan, entri.judul)
+            for kode in cocokan:
+                if kode in peta_negara:
+                    db.add(
+                        BeritaNegara(
+                            berita_id=berita.id,
+                            negara_id=peta_negara[kode],
+                            role=peran[kode],
+                        )
+                    )
+
             stat["disimpan"] += 1
             if verbose:
                 print(f"  + {entri.judul[:65]}")
-                print(f"      pemicu: {', '.join(pemicu)}")
+                for kode, kata in cocokan.items():
+                    print(f"      {kode} [{peran[kode]}]: {', '.join(kata[:5])}")
 
     db.commit()
     return stat
@@ -194,6 +237,44 @@ _PENANDA_SEMENTARA = (
 def _kegagalan_sementara(exc: Exception) -> bool:
     jejak = f"{type(exc).__name__} {exc}".lower()
     return any(p in jejak for p in _PENANDA_SEMENTARA)
+
+
+def _simpan_entitas(db: Session, berita_id: int, nama_entitas: list[str]) -> None:
+    """Simpan entitas alutsista hasil AI, dedup lintas berita.
+
+    `entitas_alutsista` adalah katalog global (satu baris per alutsista), dan
+    `berita_entitas` yang menghubungkannya ke berita. Jadi "Rafale" yang muncul
+    di sepuluh berita tetap satu baris katalog — itu yang memungkinkan nanti
+    menjawab "berita mana saja yang menyebut Rafale".
+
+    Pencocokan pakai nama yang sudah dinormalkan (huruf kecil, spasi rapi),
+    karena AI menulis nama yang sama dengan kapitalisasi berbeda antar-artikel
+    ("Dassault Rafale" vs "dassault rafale"). Tanpa normalisasi, katalognya
+    penuh duplikat yang tampak beda padahal sama.
+    """
+    for nama in nama_entitas:
+        bersih = " ".join(nama.split()).strip()
+        if not bersih:
+            continue
+
+        entitas = db.scalar(
+            select(EntitasAlutsista).where(
+                func.lower(EntitasAlutsista.nama) == bersih.lower()
+            )
+        )
+        if entitas is None:
+            entitas = EntitasAlutsista(nama=bersih)
+            db.add(entitas)
+            db.flush()
+
+        sudah = db.scalar(
+            select(BeritaEntitas).where(
+                BeritaEntitas.berita_id == berita_id,
+                BeritaEntitas.entitas_id == entitas.id,
+            )
+        )
+        if sudah is None:
+            db.add(BeritaEntitas(berita_id=berita_id, entitas_id=entitas.id))
 
 
 def proses_ai(db: Session, batas: int = BATAS_AI_PER_RUN, verbose: bool = True) -> dict[str, int]:
@@ -259,11 +340,13 @@ def proses_ai(db: Session, batas: int = BATAS_AI_PER_RUN, verbose: bool = True) 
             Klasifikasi(
                 berita_id=berita.id,
                 matra=hasil.klasifikasi_matra,
+                bentuk=hasil.bentuk_kerja_sama,
                 confidence_score=hasil.confidence_score,
                 relevan=hasil.relevan,
                 alasan_klasifikasi=hasil.alasan_klasifikasi,
             )
         )
+        _simpan_entitas(db, berita.id, hasil.entitas_alutsista)
         berita.status_ai = "selesai"
         berita.catatan_status = None
         db.commit()

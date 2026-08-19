@@ -1,11 +1,316 @@
-"""Endpoint publik untuk daftar/detail berita.
+"""Endpoint publik (read-only) untuk dashboard.
 
-TODO (Opus), minimum untuk Iterasi 2 (belum perlu filter matra/negara/tanggal
-penuh — itu Iterasi 3):
-- GET /berita           -> daftar berita (join ringkasan + klasifikasi)
-- GET /berita/{id}      -> detail satu berita
+Semua endpoint di sini hanya menyajikan berita yang SUDAH selesai diproses AI
+(`status_ai='selesai'`). Berita yang masih mengantre atau gagal tidak bocor ke
+dashboard — tetapi tetap terhitung di /meta, supaya halaman "Tentang Data"
+bisa jujur menyebut ada berapa yang belum terproses (brief bagian 4).
+
+Filter relevansi AI juga dihormati: berita yang dinilai TIDAK relevan tetap
+disimpan (agar bisa diaudit kenapa tidak muncul) tapi tidak ditampilkan.
 """
 
-from fastapi import APIRouter
+from __future__ import annotations
 
-router = APIRouter(prefix="/berita", tags=["berita"])
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
+
+from ..database import get_db
+from ..models import (
+    Berita,
+    BeritaEntitas,
+    BeritaNegara,
+    EntitasAlutsista,
+    Klasifikasi,
+    Negara,
+    Sumber,
+)
+from ..schemas import (
+    BeritaDetailOut,
+    BeritaRingkasOut,
+    HitungNegaraOut,
+    MetaDataOut,
+    NegaraOut,
+    RingkasanOut,
+    StatistikOut,
+)
+
+router = APIRouter(prefix="/api", tags=["berita"])
+
+
+# ---------------------------------------------------------------------------
+# Pembantu
+# ---------------------------------------------------------------------------
+
+
+def _query_tampil():
+    """Basis query berita yang layak tampil di dashboard.
+
+    Dipakai ulang oleh /berita dan /statistik supaya definisi "layak tampil"
+    tidak bercabang — kalau nanti berubah, cukup diubah di satu tempat, dan
+    daftar berita tidak akan pernah berbeda dari angka statistiknya.
+    """
+    return (
+        select(Berita)
+        .join(Klasifikasi, Klasifikasi.berita_id == Berita.id)
+        .where(Berita.status_ai == "selesai", Klasifikasi.relevan.is_(True))
+    )
+
+
+def _terapkan_filter(stmt, dari, sampai, matra, negara, bentuk):
+    if dari:
+        stmt = stmt.where(Berita.tanggal_terbit >= dari)
+    if sampai:
+        stmt = stmt.where(Berita.tanggal_terbit <= sampai)
+    if matra:
+        stmt = stmt.where(Klasifikasi.matra.in_(matra))
+    if bentuk:
+        stmt = stmt.where(Klasifikasi.bentuk.in_(bentuk))
+    if negara:
+        # Cocok bila negara terkait DALAM peran apa pun (pelaku atau terlibat) —
+        # kalau hanya 'pelaku', berita kerja sama Indonesia-Prancis akan hilang
+        # saat pengguna memfilter Indonesia, padahal jelas menyangkut Indonesia.
+        stmt = stmt.where(
+            Berita.id.in_(
+                select(BeritaNegara.berita_id)
+                .join(Negara, Negara.id == BeritaNegara.negara_id)
+                .where(Negara.kode_iso.in_(negara))
+            )
+        )
+    return stmt
+
+
+def _rakit_ringkas(db: Session, baris: list[Berita]) -> list[BeritaRingkasOut]:
+    """Gabungkan relasi jadi bentuk datar yang dipakai frontend.
+
+    Relasi diambil sekali untuk SELURUH batch (bukan per berita) supaya tidak
+    terjadi N+1 query — dengan 30+ berita per halaman, pola per-baris berarti
+    puluhan round-trip ke database untuk satu permintaan.
+    """
+    if not baris:
+        return []
+
+    ids = [b.id for b in baris]
+
+    peta_negara: dict[int, dict[str, list[str]]] = {i: {"pelaku": [], "terlibat": []} for i in ids}
+    for berita_id, kode, peran in db.execute(
+        select(BeritaNegara.berita_id, Negara.kode_iso, BeritaNegara.role)
+        .join(Negara, Negara.id == BeritaNegara.negara_id)
+        .where(BeritaNegara.berita_id.in_(ids))
+    ):
+        peta_negara[berita_id].setdefault(peran, []).append(kode)
+
+    peta_entitas: dict[int, list[str]] = {i: [] for i in ids}
+    for berita_id, nama in db.execute(
+        select(BeritaEntitas.berita_id, EntitasAlutsista.nama)
+        .join(EntitasAlutsista, EntitasAlutsista.id == BeritaEntitas.entitas_id)
+        .where(BeritaEntitas.berita_id.in_(ids))
+    ):
+        peta_entitas[berita_id].append(nama)
+
+    hasil = []
+    for b in baris:
+        k = b.klasifikasi
+        neg = peta_negara.get(b.id, {})
+        pelaku = neg.get("pelaku") or []
+        hasil.append(
+            BeritaRingkasOut(
+                id=b.id,
+                judul=b.judul,
+                url=b.url,
+                tanggal_terbit=b.tanggal_terbit,
+                tanggal_crawl=b.tanggal_crawl,
+                bahasa=b.bahasa,
+                nama_media=b.sumber.nama_media if b.sumber else None,
+                tier=b.sumber.tier_kredibilitas if b.sumber else None,
+                negara_kode=pelaku[0] if pelaku else None,
+                negara_terlibat=neg.get("terlibat") or [],
+                matra=k.matra if k else None,
+                bentuk=k.bentuk if k else None,
+                confidence=k.confidence_score if k else None,
+                relevan=k.relevan if k else None,
+                asal_input=b.asal_input,
+                entitas=peta_entitas.get(b.id, []),
+            )
+        )
+    return hasil
+
+
+# ---------------------------------------------------------------------------
+# Endpoint
+# ---------------------------------------------------------------------------
+
+
+@router.get("/negara", response_model=list[NegaraOut])
+def daftar_negara(db: Session = Depends(get_db)):
+    """Negara yang dipantau, untuk mengisi filter & poligon globe."""
+    return [
+        NegaraOut(
+            kode=n.kode_iso,
+            nama=n.nama,
+            lat=n.koordinat_lat,
+            lng=n.koordinat_lng,
+            konteks=n.konteks,
+        )
+        for n in db.scalars(select(Negara).order_by(Negara.nama))
+    ]
+
+
+@router.get("/berita", response_model=list[BeritaRingkasOut])
+def daftar_berita(
+    db: Session = Depends(get_db),
+    dari: date | None = Query(None, description="Tanggal terbit paling awal"),
+    sampai: date | None = Query(None, description="Tanggal terbit paling akhir"),
+    matra: list[str] | None = Query(None, description="Filter matra (boleh berulang)"),
+    negara: list[str] | None = Query(None, description="Kode ISO-3 (boleh berulang)"),
+    bentuk: list[str] | None = Query(None, description="Bentuk kerja sama"),
+    batas: int = Query(200, le=1000, description="Maksimum baris"),
+):
+    stmt = _terapkan_filter(
+        _query_tampil(), dari, sampai, matra, negara, bentuk
+    ).options(selectinload(Berita.sumber), selectinload(Berita.klasifikasi))
+    stmt = stmt.order_by(Berita.tanggal_terbit.desc().nullslast()).limit(batas)
+    return _rakit_ringkas(db, list(db.scalars(stmt).unique()))
+
+
+@router.get("/berita/{berita_id}", response_model=BeritaDetailOut)
+def detail_berita(berita_id: int, db: Session = Depends(get_db)):
+    b = db.scalar(
+        select(Berita)
+        .where(Berita.id == berita_id)
+        .options(
+            selectinload(Berita.sumber),
+            selectinload(Berita.klasifikasi),
+            selectinload(Berita.ringkasan),
+        )
+    )
+    if b is None:
+        raise HTTPException(status_code=404, detail="Berita tidak ditemukan")
+
+    dasar = _rakit_ringkas(db, [b])[0]
+    r = b.ringkasan
+    return BeritaDetailOut(
+        **dasar.model_dump(),
+        ringkasan=(
+            RingkasanOut(
+                what=r.what, who=r.who, when=r.when, where=r.where,
+                why=r.why, how=r.how,
+                ringkasan_inti=r.ringkasan_inti,
+                model_versi=r.model_versi,
+                dihasilkan_pada=r.dihasilkan_pada,
+            )
+            if r
+            else None
+        ),
+        alasan_klasifikasi=b.klasifikasi.alasan_klasifikasi if b.klasifikasi else None,
+        catatan_filter=b.catatan_filter,
+    )
+
+
+@router.get("/statistik", response_model=StatistikOut)
+def statistik(
+    db: Session = Depends(get_db),
+    dari: date | None = None,
+    sampai: date | None = None,
+    matra: list[str] | None = Query(None),
+    negara: list[str] | None = Query(None),
+    bentuk: list[str] | None = Query(None),
+):
+    """Agregat untuk heatmap globe dan chart — dihitung di DB, bukan di klien.
+
+    Frontend memang bisa menghitung sendiri dari /berita, tapi hanya atas baris
+    yang sempat diunduh. Kalau nanti daftar dipaginasi, angka yang dihitung di
+    klien akan diam-diam menjadi salah.
+    """
+    stmt = _terapkan_filter(_query_tampil(), dari, sampai, matra, negara, bentuk)
+    ids = [row for row in db.scalars(stmt.with_only_columns(Berita.id))]
+
+    if not ids:
+        return StatistikOut(
+            total_berita=0, negara_aktif=0, per_negara=[], per_matra={}, per_bentuk={}
+        )
+
+    per_negara = [
+        HitungNegaraOut(kode=kode, nama=nama, jumlah=jml)
+        for kode, nama, jml in db.execute(
+            select(Negara.kode_iso, Negara.nama, func.count(BeritaNegara.berita_id))
+            .join(BeritaNegara, BeritaNegara.negara_id == Negara.id)
+            .where(
+                BeritaNegara.berita_id.in_(ids),
+                BeritaNegara.role == "pelaku",
+            )
+            .group_by(Negara.kode_iso, Negara.nama)
+            .order_by(func.count(BeritaNegara.berita_id).desc())
+        )
+    ]
+
+    per_matra = {
+        m: n
+        for m, n in db.execute(
+            select(Klasifikasi.matra, func.count())
+            .where(Klasifikasi.berita_id.in_(ids))
+            .group_by(Klasifikasi.matra)
+        )
+    }
+    per_bentuk = {
+        b: n
+        for b, n in db.execute(
+            select(Klasifikasi.bentuk, func.count())
+            .where(Klasifikasi.berita_id.in_(ids), Klasifikasi.bentuk.is_not(None))
+            .group_by(Klasifikasi.bentuk)
+        )
+    }
+
+    return StatistikOut(
+        total_berita=len(ids),
+        negara_aktif=len(per_negara),
+        per_negara=per_negara,
+        per_matra=per_matra,
+        per_bentuk=per_bentuk,
+    )
+
+
+@router.get("/meta", response_model=MetaDataOut)
+def metadata(db: Session = Depends(get_db)):
+    """Angka untuk halaman "Tentang Data" — termasuk yang BELUM terproses.
+
+    Sengaja tidak memakai _query_tampil(): justru berita yang gagal/mengantre
+    yang perlu terlihat di sini. Halaman transparansi yang hanya melaporkan
+    keberhasilan bukan halaman transparansi.
+    """
+    per_status = {
+        s: n
+        for s, n in db.execute(
+            select(Berita.status_ai, func.count()).group_by(Berita.status_ai)
+        )
+    }
+    per_asal = {
+        a: n
+        for a, n in db.execute(
+            select(Berita.asal_input, func.count()).group_by(Berita.asal_input)
+        )
+    }
+    paling_awal, paling_akhir = db.execute(
+        select(func.min(Berita.tanggal_terbit), func.max(Berita.tanggal_terbit))
+    ).one()
+
+    from ..models import RingkasanBerita
+
+    versi = [
+        v
+        for v in db.scalars(
+            select(RingkasanBerita.model_versi).distinct()
+        )
+    ]
+
+    return MetaDataOut(
+        total_berita=db.scalar(select(func.count()).select_from(Berita)) or 0,
+        total_sumber=db.scalar(select(func.count()).select_from(Sumber)) or 0,
+        crawl_terakhir=db.scalar(select(func.max(Berita.tanggal_crawl))),
+        rentang_terbit={"dari": paling_awal, "sampai": paling_akhir},
+        per_status_ai=per_status,
+        per_asal_input=per_asal,
+        model_versi_terpakai=versi,
+    )

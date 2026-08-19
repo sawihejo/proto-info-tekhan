@@ -249,6 +249,7 @@ def analisis(
         fakta=fakta,
         ringkasan_inti=ringkasan.ringkasan_inti,
         klasifikasi_matra=hasil_klasifikasi.matra,
+        bentuk_kerja_sama=hasil_klasifikasi.bentuk,
         confidence_score=hasil_klasifikasi.confidence_score,
         entitas_alutsista=ringkasan.entitas_alutsista,
         relevan=hasil_klasifikasi.relevan,

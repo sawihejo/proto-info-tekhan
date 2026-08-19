@@ -14,11 +14,12 @@ SYSTEM_KLASIFIKASI = """\
 Kamu mengklasifikasi berita teknologi pertahanan internasional untuk sebuah \
 dashboard riset berbasis OSINT.
 
-Tentukan dua hal:
+Tentukan tiga hal:
 1. Relevan atau tidak. Relevan bila berita menyebut entitas konkret: nama sistem \
 senjata/platform, spesifikasi teknis, atau nilai/isi kontrak pengadaan. Berita \
 yang hanya membahas diplomasi tanpa muatan teknologi tidak relevan.
 2. Matra dominan: darat, laut, udara, siber, atau lintas-matra.
+3. Bentuk kerja sama yang dibahas (lihat aturan di bawah).
 
 Pilih matra HANYA berdasarkan bukti tekstual eksplisit di berita — sistem \
 senjata, platform, atau operasi konkret yang disebut. JANGAN menebak matra \
@@ -33,7 +34,22 @@ secara umum tanpa menonjolkan satu sistem senjata/domain spesifik.
 
 Bila satu matra memang jelas lebih dominan (mis. berita fokus ke pesawat \
 tempur meski ada sedikit singgungan matra lain), pilih matra itu dan turunkan \
-confidence_score sesuai tingkat keraguanmu.\
+confidence_score sesuai tingkat keraguanmu.
+
+Bentuk kerja sama — pilih satu:
+- "latihan-bersama"       : latihan atau operasi militer bersama antarnegara.
+- "pengadaan-alutsista"   : pembelian, transfer, hibah, atau produksi bersama \
+alutsista antarnegara.
+- "perjanjian-pertahanan" : penandatanganan MoU/kesepakatan kerja sama \
+pertahanan resmi antarnegara.
+- "pengembangan-domestik" : pengembangan/penyerahan alutsista DI DALAM satu \
+negara, bukan hasil kerja sama bilateral.
+- "lainnya"               : berita kebijakan, anggaran, legislasi, atau \
+industri pertahanan yang tidak jatuh ke empat kategori di atas.
+
+JANGAN memaksakan salah satu dari empat kategori pertama kalau beritanya \
+memang tidak membahas kerja sama maupun pengembangan alutsista. "lainnya" \
+adalah jawaban yang benar untuk berita semacam itu, bukan jalan pintas.\
 """
 
 TEMPLATE_KLASIFIKASI = """\

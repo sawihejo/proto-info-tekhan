@@ -42,6 +42,13 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .database import Base
 
 MATRA_VALID = ("darat", "laut", "udara", "siber", "lintas-matra")
+BENTUK_VALID = (
+    "latihan-bersama",
+    "pengadaan-alutsista",
+    "perjanjian-pertahanan",
+    "pengembangan-domestik",
+    "lainnya",
+)
 TIER_VALID = ("Resmi", "Spesialis Pertahanan", "Media Umum")
 ASAL_INPUT_VALID = ("crawler", "admin_input")
 STATUS_AI_VALID = ("menunggu", "selesai", "gagal", "dilewati")
@@ -64,6 +71,15 @@ class Negara(Base):
     kode_iso: Mapped[str] = mapped_column(String(3), unique=True)
     koordinat_lat: Mapped[float] = mapped_column(Float)
     koordinat_lng: Mapped[float] = mapped_column(Float)
+
+    # Ringkasan konteks kerja sama militer dengan Indonesia — ditampilkan saat
+    # hover negara di globe. Isinya kurasi manusia (brief bagian 3), bukan
+    # keluaran AI, jadi tidak ikut berubah tiap kali pipeline dijalankan.
+    #
+    # Id poligon world-atlas yang dipakai globe SENGAJA tidak disimpan di sini:
+    # itu detail render milik satu pustaka frontend, bukan fakta tentang
+    # negaranya. Frontend memetakannya sendiri dari kode_iso.
+    konteks: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class Sumber(Base):
@@ -187,6 +203,12 @@ class Klasifikasi(Base):
         ForeignKey("berita.id", ondelete="CASCADE"), primary_key=True
     )
     matra: Mapped[str] = mapped_column(String(20), index=True)
+
+    # Bentuk kerja sama (brief bagian 2). Nullable karena baris yang sudah
+    # diproses SEBELUM kolom ini ada tidak punya nilainya — dan memprosesnya
+    # ulang berarti membuang hasil AI yang sudah benar hanya demi satu field.
+    bentuk: Mapped[str | None] = mapped_column(String(30), nullable=True, index=True)
+
     confidence_score: Mapped[float] = mapped_column(Float)
 
     # Lihat penyimpangan #3 di docstring modul.
@@ -199,6 +221,12 @@ class Klasifikasi(Base):
         CheckConstraint(
             "matra IN ('darat', 'laut', 'udara', 'siber', 'lintas-matra')",
             name="ck_klasifikasi_matra",
+        ),
+        CheckConstraint(
+            "bentuk IS NULL OR bentuk IN ('latihan-bersama', "
+            "'pengadaan-alutsista', 'perjanjian-pertahanan', "
+            "'pengembangan-domestik', 'lainnya')",
+            name="ck_klasifikasi_bentuk",
         ),
         CheckConstraint(
             "confidence_score >= 0.0 AND confidence_score <= 1.0",

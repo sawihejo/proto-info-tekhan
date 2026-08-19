@@ -1,10 +1,54 @@
 """Entry point FastAPI.
 
-TODO (Opus):
-- buat instance `FastAPI()`
-- include_router(berita.router)
-- endpoint health check sederhana (GET /health) untuk verifikasi deploy
-
 Jalankan dengan:
     uvicorn app.main:app --reload
+
+Dokumentasi interaktif otomatis di http://localhost:8000/docs
 """
+
+from __future__ import annotations
+
+import os
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .routers import berita
+
+app = FastAPI(
+    title="API Dashboard Berita Teknologi Pertahanan",
+    description=(
+        "API read-only untuk dashboard OSINT berita teknologi pertahanan. "
+        "Seluruh ringkasan dihasilkan AI dan harus diperlakukan sebagai "
+        "bantuan telaah, bukan pengganti sumber aslinya."
+    ),
+    version="0.1.0",
+)
+
+# Frontend berjalan di origin berbeda saat pengembangan (Next.js :3000,
+# API :8000), jadi tanpa CORS browser memblokir seluruh permintaan. Daftar
+# origin dibuat eksplisit, bukan "*", karena nanti akan ada endpoint admin
+# yang membawa kredensial — dan "*" tidak boleh dipakai bersama kredensial.
+ORIGIN_DIIZINKAN = [
+    o.strip()
+    for o in os.getenv(
+        "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+    ).split(",")
+    if o.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ORIGIN_DIIZINKAN,
+    allow_credentials=True,
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
+app.include_router(berita.router)
+
+
+@app.get("/health", tags=["sistem"])
+def health() -> dict[str, str]:
+    """Cek hidup sederhana untuk verifikasi deploy."""
+    return {"status": "ok"}

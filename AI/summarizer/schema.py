@@ -29,6 +29,32 @@ Matra = Literal["darat", "laut", "udara", "siber", "lintas-matra"]
 
 MATRA_VALUES: tuple[str, ...] = ("darat", "laut", "udara", "siber", "lintas-matra")
 
+# Tiga bentuk kerja sama militer yang masuk kriteria inklusi (brief bagian 2),
+# ditambah dua nilai yang TIDAK ada di brief:
+#
+# - "pengembangan-domestik": berita pengembangan alutsista suatu negara yang
+#   bukan hasil kerja sama bilateral. Sudah dipakai frontend sejak awal.
+# - "lainnya": jaring pengaman untuk berita kebijakan/anggaran/industri yang
+#   tidak jatuh ke bentuk mana pun. Ditambahkan mengikuti pelajaran dari
+#   `Matra`: memaksa model memilih dari daftar yang tidak memuat jawaban benar
+#   membuatnya menebak, lalu mengarang alasan yang terdengar meyakinkan.
+#   Lebih baik model bilang "lainnya" daripada memaksakan label yang salah.
+Bentuk = Literal[
+    "latihan-bersama",
+    "pengadaan-alutsista",
+    "perjanjian-pertahanan",
+    "pengembangan-domestik",
+    "lainnya",
+]
+
+BENTUK_VALUES: tuple[str, ...] = (
+    "latihan-bersama",
+    "pengadaan-alutsista",
+    "perjanjian-pertahanan",
+    "pengembangan-domestik",
+    "lainnya",
+)
+
 
 class Fakta(BaseModel):
     """Fakta dasar hasil tahap 1. Disimpan di backend, TIDAK ditampilkan
@@ -50,6 +76,13 @@ class HasilKlasifikasi(BaseModel):
         description="True bila berita menyebut entitas teknologi pertahanan konkret."
     )
     matra: Matra = Field(description="Matra dominan dalam berita.")
+    bentuk: Bentuk = Field(
+        description=(
+            "Bentuk kerja sama militer yang dibahas berita. Pilih 'lainnya' "
+            "bila berita tidak membahas kerja sama maupun pengembangan "
+            "alutsista suatu negara."
+        )
+    )
     confidence_score: float = Field(
         description="Keyakinan klasifikasi matra, rentang 0.0 sampai 1.0."
     )
@@ -85,6 +118,7 @@ class HasilAnalisis(BaseModel):
     fakta: Fakta
     ringkasan_inti: str
     klasifikasi_matra: Matra
+    bentuk_kerja_sama: Bentuk
     confidence_score: float
     entitas_alutsista: list[str]
     relevan: bool
