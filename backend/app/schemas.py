@@ -51,10 +51,18 @@ class RingkasanOut(BaseModel):
 
 
 class BeritaRingkasOut(BaseModel):
-    """Bentuk untuk daftar/peta — tanpa teks ringkasan penuh.
+    """Bentuk untuk daftar/peta.
 
-    Dipisah dari BeritaDetailOut supaya endpoint daftar tidak mengirim ratusan
-    paragraf yang tidak ditampilkan di kartu daftar.
+    Awalnya ringkasan SENGAJA tidak disertakan di sini, dengan alasan endpoint
+    daftar tidak perlu mengirim ratusan paragraf. Alasan itu keliru untuk
+    frontend ini: dashboard menahan seluruh berita di memori dan menampilkan
+    panel detail dari daftar yang sama, tanpa pernah memanggil /berita/{id} —
+    sehingga panel ringkasannya selalu kosong.
+
+    Jadi ringkasan ikut dikirim. Dengan puluhan berita, ongkosnya sepele.
+    Kalau dataset nanti tumbuh sampai ribuan, yang perlu dilakukan adalah
+    memaginasi daftar DAN membuat frontend memanggil endpoint detail saat
+    berita dipilih — bukan sekadar mengosongkan field ini lagi.
     """
 
     id: int
@@ -77,12 +85,12 @@ class BeritaRingkasOut(BaseModel):
 
     asal_input: str
     entitas: list[str] = []
+    ringkasan: RingkasanOut | None = None
 
 
 class BeritaDetailOut(BeritaRingkasOut):
-    """Bentuk untuk halaman detail — menambah ringkasan penuh & jejak audit."""
+    """Bentuk untuk halaman detail — menambah jejak audit klasifikasi."""
 
-    ringkasan: RingkasanOut | None = None
     alasan_klasifikasi: str | None = None
 
     # Jejak kata kunci yang memicu filter negara. Ditampilkan di halaman

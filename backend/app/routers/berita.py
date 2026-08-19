@@ -82,6 +82,18 @@ def _terapkan_filter(stmt, dari, sampai, matra, negara, bentuk):
     return stmt
 
 
+def _ke_ringkasan(r) -> RingkasanOut | None:
+    if r is None:
+        return None
+    return RingkasanOut(
+        what=r.what, who=r.who, when=r.when, where=r.where,
+        why=r.why, how=r.how,
+        ringkasan_inti=r.ringkasan_inti,
+        model_versi=r.model_versi,
+        dihasilkan_pada=r.dihasilkan_pada,
+    )
+
+
 def _rakit_ringkas(db: Session, baris: list[Berita]) -> list[BeritaRingkasOut]:
     """Gabungkan relasi jadi bentuk datar yang dipakai frontend.
 
@@ -133,6 +145,7 @@ def _rakit_ringkas(db: Session, baris: list[Berita]) -> list[BeritaRingkasOut]:
                 relevan=k.relevan if k else None,
                 asal_input=b.asal_input,
                 entitas=peta_entitas.get(b.id, []),
+                ringkasan=_ke_ringkasan(b.ringkasan),
             )
         )
     return hasil
@@ -170,7 +183,11 @@ def daftar_berita(
 ):
     stmt = _terapkan_filter(
         _query_tampil(), dari, sampai, matra, negara, bentuk
-    ).options(selectinload(Berita.sumber), selectinload(Berita.klasifikasi))
+    ).options(
+        selectinload(Berita.sumber),
+        selectinload(Berita.klasifikasi),
+        selectinload(Berita.ringkasan),
+    )
     stmt = stmt.order_by(Berita.tanggal_terbit.desc().nullslast()).limit(batas)
     return _rakit_ringkas(db, list(db.scalars(stmt).unique()))
 
@@ -190,20 +207,8 @@ def detail_berita(berita_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Berita tidak ditemukan")
 
     dasar = _rakit_ringkas(db, [b])[0]
-    r = b.ringkasan
     return BeritaDetailOut(
         **dasar.model_dump(),
-        ringkasan=(
-            RingkasanOut(
-                what=r.what, who=r.who, when=r.when, where=r.where,
-                why=r.why, how=r.how,
-                ringkasan_inti=r.ringkasan_inti,
-                model_versi=r.model_versi,
-                dihasilkan_pada=r.dihasilkan_pada,
-            )
-            if r
-            else None
-        ),
         alasan_klasifikasi=b.klasifikasi.alasan_klasifikasi if b.klasifikasi else None,
         catatan_filter=b.catatan_filter,
     )
