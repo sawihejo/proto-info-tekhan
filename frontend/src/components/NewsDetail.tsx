@@ -61,7 +61,7 @@ export default function NewsDetail({ berita }: { berita: Berita | null }) {
       <div className="neu-in mt-5 p-5">
         <p className="label-xs mb-2">Ringkasan</p>
         <p className="text-[14px] leading-[1.75] text-[var(--ink)]">
-          {berita.ringkasan.ringkasan_paragraf}
+          {berita.ringkasan.ringkasan_inti}
         </p>
       </div>
 

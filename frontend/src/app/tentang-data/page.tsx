@@ -48,7 +48,7 @@ const tgl = (iso: string) =>
   new Date(iso).toLocaleDateString("id-ID", { dateStyle: "long" });
 
 export default function TentangDataPage() {
-  const { berita } = useToko();
+  const { berita, meta } = useToko();
 
   const dariCrawler = berita.filter((b) => b.asal_input === "crawler").length;
   const dariAdmin = berita.filter((b) => b.asal_input === "admin_input").length;
@@ -70,7 +70,9 @@ export default function TentangDataPage() {
           <div className="neu-in p-4">
             <p className="label-xs">Crawl terakhir</p>
             <p className="mt-1 text-sm font-semibold">
-              {new Date(META_DATA.crawl_terakhir).toLocaleString("id-ID")}
+              {meta?.crawl_terakhir
+                ? new Date(meta.crawl_terakhir).toLocaleString("id-ID")
+                : "belum ada"}
             </p>
           </div>
           <div className="neu-in p-4">

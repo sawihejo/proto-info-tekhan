@@ -1,4 +1,17 @@
-export type Matra = "Darat" | "Laut" | "Udara" | "Siber" | "Antariksa";
+/**
+ * Nilai matra mengikuti backend apa adanya (huruf kecil), BUKAN label tampilan.
+ *
+ * Dua perbedaan dari versi awal frontend, keduanya disengaja:
+ * - "Antariksa" DIBUANG — brief §2 mengeluarkannya dari cakupan sejak awal;
+ *   keberadaannya di sini adalah sisa yang tidak pernah dipakai backend.
+ * - "lintas-matra" DITAMBAHKAN — checkpoint evaluasi Iterasi 1 menemukan model
+ *   memaksakan salah satu dari 4 matra untuk berita lintas-domain, lalu
+ *   mengarang alasannya. Lihat AI/summarizer/schema.py.
+ *
+ * Label yang enak dibaca ada di LABEL_MATRA (mock-data.ts) — dipisah supaya
+ * nilai yang dikirim/diterima API tidak pernah tercampur dengan teks tampilan.
+ */
+export type Matra = "darat" | "laut" | "udara" | "siber" | "lintas-matra";
 
 export type TierSumber = "Resmi" | "Spesialis Pertahanan" | "Media Umum";
 
@@ -11,10 +24,11 @@ export type AsalInput = "crawler" | "admin_input";
  * yang bukan hasil kerja sama bilateral.
  */
 export type BentukKerjaSama =
-  | "Latihan Bersama"
-  | "Pengadaan/Transfer Alutsista"
-  | "Perjanjian Pertahanan"
-  | "Pengembangan Domestik";
+  | "latihan-bersama"
+  | "pengadaan-alutsista"
+  | "perjanjian-pertahanan"
+  | "pengembangan-domestik"
+  | "lainnya";
 
 export interface Negara {
   /** id numerik sesuai world-atlas (dipakai untuk pencocokan poligon globe) */
@@ -36,8 +50,13 @@ export interface Ringkasan {
   where: string;
   why: string;
   how: string;
-  /** TEKS UTAMA yang ditampilkan ke user (1-2 paragraf padu). */
-  ringkasan_paragraf: string;
+  /**
+   * TEKS UTAMA yang ditampilkan ke user (1-2 paragraf padu).
+   * Dulu bernama `ringkasan_paragraf`; brief §6 mengganti namanya menjadi
+   * `ringkasan_inti` untuk menandai pergeseran dari 5W1H mekanis ke ringkasan
+   * yang menjelaskan inti & signifikansi. Backend sudah memakai nama baru.
+   */
+  ringkasan_inti: string;
   model_versi: string;
   dihasilkan_pada: string;
 }
@@ -48,6 +67,8 @@ export interface Berita {
   url: string;
   nama_media: string;
   tier: TierSumber;
+  /** Jejak kata kunci yang memicu filter negara — transparansi (brief §4). */
+  catatan_filter?: string | null;
   tanggal_terbit: string; // ISO date (YYYY-MM-DD)
   tanggal_crawl: string;
   bahasa: string;

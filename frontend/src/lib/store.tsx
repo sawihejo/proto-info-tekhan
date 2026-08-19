@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { BERITA } from "./mock-data";
+import type { MetaApi } from "./api";
 import type { Berita, SesiAdmin } from "./types";
 
 const KUNCI_BERITA = "dashboard.berita_admin";
@@ -22,8 +22,10 @@ const KUNCI_SESI = "dashboard.sesi_admin";
 export const KREDENSIAL_DEMO = { username: "admin", password: "pussiber2026" };
 
 interface Toko {
-  /** data contoh + berita hasil input admin */
+  /** berita dari backend + berita hasil input admin */
   berita: Berita[];
+  /** angka nyata isi database — null bila backend tidak terjangkau */
+  meta: MetaApi | null;
   beritaAdmin: Berita[];
   tambahBerita: (b: Berita) => void;
   perbaruiBerita: (id: string, patch: Partial<Berita>) => void;
@@ -37,7 +39,21 @@ interface Toko {
 
 const Ctx = createContext<Toko | null>(null);
 
-export function PenyediaData({ children }: { children: ReactNode }) {
+/**
+ * `beritaDasar` diambil di Server Component lalu diturunkan ke sini sebagai
+ * prop — bukan di-fetch di dalam efek. Selain mengikuti panduan Next.js 16,
+ * ini menghindari useEffect+setState yang dilarang aturan lint
+ * `react-hooks/set-state-in-effect` (lihat lib/api.ts).
+ */
+export function PenyediaData({
+  children,
+  beritaDasar = [],
+  meta = null,
+}: {
+  children: ReactNode;
+  beritaDasar?: Berita[];
+  meta?: MetaApi | null;
+}) {
   const [beritaAdmin, setBeritaAdmin] = useState<Berita[]>([]);
   const [sesi, setSesi] = useState<SesiAdmin | null>(null);
   const [siap, setSiap] = useState(false);
@@ -112,15 +128,16 @@ export function PenyediaData({ children }: { children: ReactNode }) {
 
   const berita = useMemo(
     () =>
-      [...BERITA, ...beritaAdmin].sort((a, b) =>
+      [...beritaDasar, ...beritaAdmin].sort((a, b) =>
         b.tanggal_terbit.localeCompare(a.tanggal_terbit),
       ),
-    [beritaAdmin],
+    [beritaDasar, beritaAdmin],
   );
 
   const nilai = useMemo(
     () => ({
       berita,
+      meta,
       beritaAdmin,
       tambahBerita,
       perbaruiBerita,
@@ -132,6 +149,7 @@ export function PenyediaData({ children }: { children: ReactNode }) {
     }),
     [
       berita,
+      meta,
       beritaAdmin,
       tambahBerita,
       perbaruiBerita,

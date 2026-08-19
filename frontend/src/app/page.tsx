@@ -79,7 +79,7 @@ export default function DashboardPage() {
   );
 
   const jumlahKerjaSama = terfilter.filter(
-    (b) => b.bentuk !== "Pengembangan Domestik",
+    (b) => b.bentuk !== "pengembangan-domestik",
   ).length;
 
   return (

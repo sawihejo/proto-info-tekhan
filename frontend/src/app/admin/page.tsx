@@ -288,7 +288,7 @@ export default function AdminPage() {
               <div className="neu-in mt-4 p-4">
                 <p className="label-xs mb-1.5">Ringkasan paragraf</p>
                 <p className="text-[13px] leading-relaxed">
-                  {hasil.ringkasan.ringkasan_paragraf}
+                  {hasil.ringkasan.ringkasan_inti}
                 </p>
               </div>
               {hasil.entitas.length > 0 && (

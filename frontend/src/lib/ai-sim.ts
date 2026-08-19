@@ -11,7 +11,7 @@ import { MATRA_LIST } from "./mock-data";
  */
 
 const KATA_KUNCI: Record<Matra, string[]> = {
-  Darat: [
+  darat: [
     "tank",
     "howitzer",
     "artileri",
@@ -21,7 +21,7 @@ const KATA_KUNCI: Record<Matra, string[]> = {
     "meriam",
     "kendaraan taktis",
   ],
-  Laut: [
+  laut: [
     "kapal",
     "fregat",
     "kapal selam",
@@ -31,7 +31,7 @@ const KATA_KUNCI: Record<Matra, string[]> = {
     "armada",
     "rudal antikapal",
   ],
-  Udara: [
+  udara: [
     "jet",
     "pesawat",
     "skadron",
@@ -41,7 +41,7 @@ const KATA_KUNCI: Record<Matra, string[]> = {
     "lanud",
     "helikopter",
   ],
-  Siber: [
+  siber: [
     "siber",
     "cyber",
     "jaringan",
@@ -50,7 +50,7 @@ const KATA_KUNCI: Record<Matra, string[]> = {
     "insiden",
     "malware",
   ],
-  Antariksa: ["satelit", "orbit", "roket", "peluncur", "antariksa", "wahana"],
+  "lintas-matra": ["satelit", "orbit", "roket", "peluncur", "antariksa", "wahana"],
 };
 
 /** Klasifikasi matra sederhana berbasis kecocokan kata kunci. */
@@ -68,7 +68,7 @@ export function klasifikasiMatra(teks: string): {
   })).sort((a, b) => b.n - a.n);
 
   const total = skor.reduce((s, x) => s + x.n, 0);
-  if (total === 0) return { matra: "Darat", confidence: 0.4 };
+  if (total === 0) return { matra: "darat", confidence: 0.4 };
   const conf = 0.55 + (skor[0].n / total) * 0.42;
   return { matra: skor[0].matra, confidence: Math.min(0.98, Number(conf.toFixed(2))) };
 }
@@ -132,7 +132,7 @@ export async function prosesPipelineAI(
       where: input.negara_nama,
       why: ks[2] ?? "Belum teridentifikasi dari teks yang diberikan.",
       how: ks[1] ?? "Belum teridentifikasi dari teks yang diberikan.",
-      ringkasan_paragraf: paragraf,
+      ringkasan_inti: paragraf,
       model_versi: "simulasi-frontend",
       dihasilkan_pada: new Date().toISOString(),
     },
