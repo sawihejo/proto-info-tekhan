@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import FilterBar from "@/components/FilterBar";
 import NewsList from "@/components/NewsList";
 import NewsDetail from "@/components/NewsDetail";
+import SheetRingkasan from "@/components/SheetRingkasan";
 import { MatraChart, NegaraChart, TimelineChart } from "@/components/Charts";
 import { Card, SectionTitle, Stat } from "@/components/ui";
 import { MATRA_LIST, META_DATA, NEGARA, negaraByKode } from "@/lib/mock-data";
@@ -67,8 +68,21 @@ export default function DashboardPage() {
     return Object.entries(m).map(([kode, jumlah]) => ({ kode, jumlah }));
   }, [terfilter]);
 
-  // Sorotan globe (hover) mempersempit daftar tanpa mengubah filter.
-  const fokus = hoverNegara ?? negaraAktif;
+  // Dua konsep yang SENGAJA dipisah — dulu keduanya satu, dan itu sumber
+  // masalah:
+  //
+  // `sorot`  : negara yang ditunjuk kursor. Hanya memengaruhi tampilan globe
+  //            dan kartu "Fokus". Murah, boleh berubah tiap gerakan mouse.
+  // `fokus`  : negara yang DIKUNCI lewat klik. Inilah yang menyaring daftar.
+  //
+  // Sebelumnya hover ikut menyaring daftar, sehingga satu gerakan mouse
+  // memicu penyaringan ulang + render ulang NewsList, chart, dan Stat.
+  // Melintasi Eropa berarti puluhan siklus itu beruntun — itu yang membuat
+  // hover terasa kaku, bukan durasi animasi globe-nya. Sekaligus lebih masuk
+  // akal sebagai antarmuka: daftar yang berubah-ubah mengikuti mouse
+  // menyulitkan pengguna membaca apa pun.
+  const sorot = hoverNegara ?? negaraAktif;
+  const fokus = negaraAktif;
   const tampil = fokus
     ? terfilter.filter((b) => b.negara_kode === fokus)
     : terfilter;
@@ -94,9 +108,9 @@ export default function DashboardPage() {
         }}
       />
 
-      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        {/* Globe */}
-        <Card padded={false} className="overflow-hidden">
+      {/* Globe melebar penuh: peta adalah pusat orientasi, dan lebar penuh
+          memberi ruang gerak rotasi yang jauh lebih enak dipakai. */}
+      <Card padded={false} className="overflow-hidden">
           <div className="flex flex-wrap items-start justify-between gap-4 p-4 pb-0 sm:p-5 sm:pb-0">
             <SectionTitle
               title="Sebaran berita & jaringan kerja sama"
@@ -105,13 +119,16 @@ export default function DashboardPage() {
             <div className="neu-in max-w-xs px-3.5 py-2">
               <p className="label-xs">Fokus</p>
               <p className="text-xs font-semibold">
-                {fokus ? negaraByKode(fokus).nama : "Semua negara"}
+                {sorot ? negaraByKode(sorot).nama : "Semua negara"}
               </p>
-              {fokus && (
+              {sorot && (
                 <p className="mt-1 text-[10px] leading-snug text-[var(--ink-soft)]">
-                  {negaraByKode(fokus).konteks}
+                  {negaraByKode(sorot).konteks}
                 </p>
               )}
+              <p className="mt-1 text-[10px] text-[var(--ink-faint)]">
+                {fokus ? "terkunci — klik lagi untuk lepas" : "klik untuk mengunci"}
+              </p>
             </div>
           </div>
 
@@ -146,10 +163,14 @@ export default function DashboardPage() {
               value={filters.matra.length}
               sub="dari 5 matra"
             />
-          </div>
-        </Card>
+        </div>
+      </Card>
 
-        {/* Daftar berita */}
+      {/* Master-detail: daftar di kiri, ringkasan di kanan. Ditaruh
+          berdampingan supaya memilih berita lain tidak perlu menggulir —
+          sebelumnya ringkasan berada di baris terpisah di bawah, sehingga
+          alurnya jadi klik -> gulir turun -> gulir naik lagi. */}
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
         <Card>
           <SectionTitle
             title="Daftar berita"
@@ -170,16 +191,17 @@ export default function DashboardPage() {
             onPilih={setBeritaAktif}
           />
         </Card>
-      </div>
 
-      {/* Ringkasan berita */}
-      <Card>
-        <SectionTitle
-          title="Ringkasan berita"
-          hint="Paragraf padu hasil ekstraksi 5W1H — rincian per unsur dapat dibuka di bawahnya."
-        />
-        <NewsDetail berita={detail} />
-      </Card>
+        {/* Di layar kecil kolom berdampingan tidak muat, jadi ringkasan
+            tampil sebagai sheet dari bawah (lihat SheetRingkasan). */}
+        <Card className="hidden lg:block lg:sticky lg:top-4 lg:self-start">
+          <SectionTitle
+            title="Ringkasan berita"
+            hint="Paragraf padu hasil ekstraksi 5W1H — rincian per unsur dapat dibuka di bawahnya."
+          />
+          <NewsDetail berita={detail} />
+        </Card>
+      </div>
 
       {/* Chart pendukung */}
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
@@ -209,6 +231,9 @@ export default function DashboardPage() {
           }}
         />
       </Card>
+      {/* Hanya tampil di bawah lg; di layar lebar ringkasan sudah
+          berdampingan dengan daftar. */}
+      <SheetRingkasan berita={detail} onTutup={() => setBeritaAktif(null)} />
     </main>
   );
 }
