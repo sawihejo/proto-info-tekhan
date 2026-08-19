@@ -219,6 +219,15 @@ _PENANDA_SEMENTARA = (
     "too_many_requests",
     "503",
     "unavailable",
+    # Server inferensi sesekali balas 5xx saat memuat/menukar model. Ditemukan
+    # nyata: satu artikel ditandai GAGAL PERMANEN gara-gara 500 dari Ollama,
+    # padahal percobaan berikutnya berhasil. Ditulis lengkap ("500 internal
+    # server error"), bukan sekadar "500", supaya tidak ikut cocok dengan
+    # angka 500 yang kebetulan muncul di pesan error lain.
+    "500 internal server error",
+    "internal server error",
+    "502",
+    "504",
     # Jaringan, berlaku untuk penyedia mana pun.
     "timeout",
     "timed out",
