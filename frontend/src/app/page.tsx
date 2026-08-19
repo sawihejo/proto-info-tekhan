@@ -194,11 +194,17 @@ export default function DashboardPage() {
 
         {/* Di layar kecil kolom berdampingan tidak muat, jadi ringkasan
             tampil sebagai sheet dari bawah (lihat SheetRingkasan). */}
-        {/* max-h + overflow-y: tanpa keduanya, ringkasan panjang membuat kartu
-            melewati tinggi layar dan isinya TIDAK BISA digulir sama sekali —
-            sticky menahannya di tempat sementara sebagian teks terpotong di
-            bawah viewport. */}
-        <Card className="hidden lg:flex lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:flex-col lg:self-start lg:overflow-y-auto">
+        {/* SENGAJA tanpa sticky dan tanpa scroll internal.
+            Percobaan sebelumnya membuat kartu ini sticky setinggi layar dengan
+            overflow sendiri. Akibatnya separuh kanan layar menjadi perangkap
+            gulir: roda mouse menggulir isi kartu, dan halaman baru bergerak
+            setelah isi kartu habis — pengguna merasa layarnya terkunci dan
+            tidak bisa mencapai grafik di bawah.
+            Sekarang kartu mengalir biasa dan seluruh halaman bergulir sebagai
+            satu kesatuan. Konsekuensinya ringkasan tidak lagi ikut terlihat
+            saat menggulir jauh ke bawah — itu harga yang sepadan untuk gulir
+            yang bisa ditebak. */}
+        <Card className="hidden lg:block">
           <SectionTitle
             title="Ringkasan berita"
             hint="Paragraf padu hasil ekstraksi 5W1H — rincian per unsur dapat dibuka di bawahnya."

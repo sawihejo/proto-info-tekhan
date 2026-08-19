@@ -29,8 +29,11 @@ export default function NewsList({
     );
   }
 
+  // Tanpa max-h/overflow: daftar yang bisa digulir sendiri membuat kursor di
+  // atasnya menggulir daftar, bukan halaman — dan bersama panel ringkasan di
+  // sebelahnya, hampir seluruh layar menjadi perangkap gulir.
   return (
-    <ul className="scroll-slim flex max-h-[560px] flex-col gap-3 overflow-y-auto pr-1">
+    <ul className="flex flex-col gap-3">
       {data.map((b) => {
         const aktif = b.id === terpilih;
         return (
