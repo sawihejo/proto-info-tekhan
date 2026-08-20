@@ -1,0 +1,253 @@
+"""Verifikasi filter negara terhadap data nyata, bukan string uji buatan.
+
+Dipakai setiap kali kata kunci di filter_negara.py diubah. Dua lapis:
+
+1. `bandingkan_terhadap_catatan()` — regresi atas berita yang SUDAH tersimpan.
+   Baseline "sebelum"-nya sudah ada tanpa perlu disiapkan: kolom
+   `berita.catatan_filter` membekukan kata pemicu apa adanya saat ingest.
+   Jadi tidak ada salinan PROFIL lama yang harus dirawat, dan baseline-nya
+   mustahil ketinggalan zaman.
+
+2. `kasus_jebakan()` — kasus yang sudah pernah menipu filter ini, ditulis
+   sebagai tes tetap. Isinya bukan karangan: "Thales Australia" adalah false
+   positive nyata dari review manual Iterasi 2, dan Scorpène/PT PAL adalah
+   kasus yang membongkar bug pembobotan `tentukan_peran()`.
+
+Kenapa bukan pytest: proyek ini belum punya test suite sama sekali, dan
+menambah kerangka pengujian di tengah Iterasi 4 berarti dua hal baru yang
+harus dipahami sekaligus. Modul ini dijalankan lewat CLI crawler yang sudah
+ada, sama seperti perintah `status`.
+"""
+
+from __future__ import annotations
+
+import re
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import Berita
+
+from .filter_negara import cocok_negara, tentukan_peran
+
+# Negara yang kata kuncinya sudah diverifikasi pada Iterasi 2. Kalau salah satu
+# dari ini HILANG atau BERUBAH pemicunya setelah kata kunci baru ditambahkan,
+# artinya perubahan itu merusak yang sudah terbukti — perbaiki dulu, jangan
+# diteruskan.
+NEGARA_TERVERIFIKASI = ("IDN", "FRA", "TUR", "KOR", "USA")
+
+# CATATAN PENGUKURAN — kenapa TIDAK ada ambang bukti tambahan.
+#
+# Kata kunci 6 negara baru memunculkan 16 relasi, dan sebagian jelas cuma
+# sebutan latar: "US Army requests 133,000 GMLRS rockets" memicu Rusia lewat
+# kata "russia" dalam konteks perang Ukraina, bukan Rusia sebagai subjek.
+# Godaan yang wajar: tuntut bukti lebih kuat sebelum sebuah negara dicatat.
+#
+# Tiga aturan kandidat diukur terhadap 54 relasi nyata di database, dan
+# ketiganya merusak baseline yang sudah terverifikasi Iterasi 2:
+#
+#   aturan                     relasi lama bertahan   relasi baru bertahan
+#   ada kecocokan platform/entitas    15 dari 38            2 dari 16
+#   kata kunci muncul di judul        12 dari 38            3 dari 16
+#   minimal 2 pemicu                  24 dari 38           10 dari 16
+#
+# Membuang 14-26 relasi yang sudah benar demi menyingkirkan 6 yang lemah
+# adalah pertukaran yang buruk. Jadi seluruh kecocokan dipertahankan, dan
+# pemilahan subjek diserahkan ke tentukan_peran() yang memang sudah menimbang
+# bukti — pada berita-berita itu USA tetap terpilih sebagai pelaku, dan Rusia
+# tercatat sebagai 'terlibat', yang memang benar apa adanya.
+#
+# Diukur 20 Agustus 2026. Kalau nanti ada yang ingin memasang ambang lagi,
+# ulangi pengukurannya dulu terhadap data saat itu.
+
+
+def _pemicu_tersimpan(catatan: str | None) -> dict[str, set[str]]:
+    """Urai kembali `catatan_filter` jadi {kode: {kata pemicu}}.
+
+    Formatnya ditulis oleh ingest(): "filter negara memicu — IDN: a, b | FRA: c"
+    """
+    hasil: dict[str, set[str]] = {}
+    if not catatan:
+        return hasil
+    isi = catatan.split("—", 1)[-1]
+    for bagian in isi.split("|"):
+        if ":" not in bagian:
+            continue
+        kode, kata = bagian.split(":", 1)
+        kode = kode.strip()
+        if re.fullmatch(r"[A-Z]{3}", kode):
+            hasil[kode] = {k.strip() for k in kata.split(",") if k.strip()}
+    return hasil
+
+
+def bandingkan_terhadap_catatan(db: Session, verbose: bool = True) -> dict:
+    """Jalankan filter versi sekarang atas teks berita tersimpan, lalu
+    bandingkan dengan pemicu yang dibekukan saat berita itu masuk."""
+    baris = list(db.scalars(select(Berita)))
+    regresi: list[str] = []
+    baru_per_negara: dict[str, list[tuple[str, list[str]]]] = {}
+
+    for b in baris:
+        sebelum = _pemicu_tersimpan(b.catatan_filter)
+        if not sebelum:
+            continue  # berita input admin tidak lewat filter negara
+
+        sesudah = cocok_negara(b.judul, b.teks_mentah or "")
+
+        for kode in NEGARA_TERVERIFIKASI:
+            if kode not in sebelum:
+                continue
+            if kode not in sesudah:
+                regresi.append(f"HILANG {kode} pada '{b.judul[:60]}'")
+            elif set(sesudah[kode]) != sebelum[kode]:
+                hilang = sebelum[kode] - set(sesudah[kode])
+                if hilang:
+                    regresi.append(
+                        f"BERUBAH {kode} pada '{b.judul[:50]}' "
+                        f"— pemicu hilang: {sorted(hilang)}"
+                    )
+
+        for kode, kata in sesudah.items():
+            if kode not in sebelum:
+                baru_per_negara.setdefault(kode, []).append((b.judul, kata))
+
+    if verbose:
+        print(f"Berita diperiksa: {len(baris)}")
+        print(f"\nRegresi pada {len(NEGARA_TERVERIFIKASI)} negara terverifikasi: "
+              f"{len(regresi)}")
+        for r in regresi:
+            print(f"  ! {r}")
+        if not regresi:
+            print("  (nol — kata kunci lama tidak terganggu)")
+
+        total_baru = sum(len(v) for v in baru_per_negara.values())
+        print(f"\nRelasi negara BARU yang muncul: {total_baru}")
+        for kode in sorted(baru_per_negara, key=lambda k: -len(baru_per_negara[k])):
+            daftar = baru_per_negara[kode]
+            print(f"\n  {kode} — {len(daftar)} berita:")
+            for judul, kata in daftar[:12]:
+                print(f"     '{judul[:62]}'")
+                print(f"        pemicu: {', '.join(kata[:6])}")
+            if len(daftar) > 12:
+                print(f"     … dan {len(daftar) - 12} lagi")
+
+    return {
+        "diperiksa": len(baris),
+        "regresi": regresi,
+        "baru_per_negara": {k: len(v) for k, v in baru_per_negara.items()},
+    }
+
+
+# Judul + teks + harapan. Ditulis dari kasus nyata yang pernah menipu filter,
+# atau dari jebakan yang jelas terlihat saat kata kunci baru disusun.
+JEBAKAN: list[tuple[str, str, str, dict[str, bool]]] = [
+    (
+        "false positive Iterasi 2",
+        "Thales Australia whips together armed UGV",
+        "The Australian Army received the new vehicle from Thales Australia "
+        "for evaluation at Puckapunyal.",
+        {"FRA": False, "AUS": True},
+    ),
+    (
+        # Catatan: artikel ini juga TIDAK memicu USA, dan itu benar apa adanya —
+        # kata kunci USA memuat "us military" tapi bukan "us navy". Celah recall
+        # itu nyata, tapi sengaja TIDAK ditambal di Iterasi 4: USA sudah menjadi
+        # pelaku pada 28 dari 34 berita, dan menambah kata kuncinya justru
+        # memperparah ketimpangan yang ingin diperbaiki iterasi ini.
+        "nama laut, bukan negara",
+        "US Navy destroyer transits South China Sea",
+        "The destroyer conducted a freedom of navigation operation in the "
+        "South China Sea near disputed features.",
+        {"CHN": False},
+    ),
+    (
+        "Tiongkok disebut sungguhan di luar nama laut",
+        "Beijing unveils J-20 upgrade",
+        "China displayed an upgraded J-20 fighter. Analysts watching the "
+        "South China Sea noted the deployment range.",
+        {"CHN": True},
+    ),
+    (
+        "nama samudra, bukan negara",
+        "French carrier group enters Indian Ocean",
+        "The Charles de Gaulle carrier strike group entered the Indian Ocean "
+        "for a scheduled deployment.",
+        {"IND": False, "FRA": True},
+    ),
+    (
+        "maskapai sipil, bukan pertahanan",
+        "Qatar Airways expands widebody fleet",
+        "Qatar Airways signed an order for additional widebody aircraft at "
+        "the airshow.",
+        {"QAT": False},
+    ),
+    (
+        "regresi pembobotan pelaku",
+        "PT PAL Cuts First Steel for Indonesia's Scorpene Evolved Submarine",
+        "Naval Group of France and PT PAL began construction. Indonesia "
+        "previously operated submarines built with South Korea's Hanwha and "
+        "DSME, and South Korea remains a partner.",
+        {"FRA": True, "IDN": True},
+    ),
+    (
+        "FREMM tidak menarik Italia tanpa penyebutan Italia",
+        "French Navy commissions new FREMM frigate",
+        "The FREMM multipurpose frigate was delivered by Naval Group to the "
+        "French Navy at Brest.",
+        {"FRA": True, "ITA": False},
+    ),
+]
+
+
+def kasus_jebakan(verbose: bool = True) -> list[str]:
+    """Jalankan kasus jebakan. Mengembalikan daftar kegagalan (kosong = lulus)."""
+    gagal: list[str] = []
+    for label, judul, teks, harapan in JEBAKAN:
+        hasil = cocok_negara(judul, teks)
+        for kode, harus_ada in harapan.items():
+            ada = kode in hasil
+            if ada != harus_ada:
+                gagal.append(
+                    f"[{label}] {kode} seharusnya "
+                    f"{'ADA' if harus_ada else 'TIDAK ADA'}, "
+                    f"nyatanya {'ada' if ada else 'tidak ada'} "
+                    f"(pemicu: {hasil.get(kode, [])})"
+                )
+        if verbose:
+            tanda = "ok " if not any(g.startswith(f"[{label}]") for g in gagal) else "GAGAL"
+            print(f"  {tanda} {label}: {sorted(hasil)}")
+
+    # Pelaku pada kasus Scorpène harus tetap Prancis (bug pembobotan Iterasi 2).
+    _, judul, teks, _ = JEBAKAN[5]
+    cocokan = cocok_negara(judul, teks)
+    peran = tentukan_peran(cocokan, judul)
+    if peran.get("FRA") != "pelaku":
+        gagal.append(
+            f"[regresi pembobotan pelaku] pelaku seharusnya FRA, nyatanya {peran}"
+        )
+    elif verbose:
+        print(f"  ok  pelaku Scorpène: FRA (peran penuh: {peran})")
+
+    return gagal
+
+
+def jalankan(db: Session) -> int:
+    """Seluruh verifikasi. Mengembalikan kode keluar (0 = lulus)."""
+    print("=" * 62)
+    print("LAPIS 1 — regresi terhadap berita tersimpan")
+    print("=" * 62)
+    hasil = bandingkan_terhadap_catatan(db)
+
+    print("\n" + "=" * 62)
+    print("LAPIS 2 — kasus jebakan")
+    print("=" * 62)
+    gagal = kasus_jebakan()
+
+    print("\n" + "=" * 62)
+    if hasil["regresi"] or gagal:
+        print("HASIL: TIDAK LULUS")
+        for g in gagal:
+            print(f"  ! {g}")
+        return 1
+    print("HASIL: LULUS — kata kunci lama utuh, seluruh jebakan tertangkap")
+    return 0

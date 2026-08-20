@@ -56,14 +56,25 @@ uvicorn app.main:app --reload      # http://localhost:8000/docs
 ## Menjalankan crawler
 
 ```powershell
-python jalankan_crawler.py ingest    # fase 1: RSS -> filter -> dedup -> DB
-python jalankan_crawler.py ai        # fase 2: antrean -> AI -> DB (kena kuota)
-python jalankan_crawler.py status    # ringkasan isi DB
+python jalankan_crawler.py ingest              # RSS + halaman artikel -> filter -> DB
+python jalankan_crawler.py ai                  # antrean -> pipeline AI -> DB
+python jalankan_crawler.py status              # ringkasan isi DB
+python jalankan_crawler.py uji-filter          # regresi kata kunci negara
+python jalankan_crawler.py sinkron-negara      # lengkapi relasi negara berita lama
+python jalankan_crawler.py gdelt               # sapu kandidat dari GDELT
+python jalankan_crawler.py kandidat            # lihat kandidat tersimpan
+python jalankan_crawler.py jadwal              # penjadwal harian (proses terpisah)
 ```
 
-Dua fase sengaja dipisah: kuota AI terbatas (~6 artikel/hari), sedangkan
-ingest tidak terbatas. Kalau menyatu, batch yang terpotong di tengah karena
-kuota akan membuang berita yang sudah berhasil diambil.
+Dua fase sengaja dipisah: `ingest` deterministik dan cepat, `ai` lambat
+(~60 detik/artikel) dan bisa terhenti karena gangguan server inferensi. Kalau
+menyatu, batch yang terpotong di tengah akan membuang berita yang sudah
+berhasil diambil.
+
+**`uji-filter` wajib dijalankan setiap kali kata kunci negara diubah.** Ia
+membandingkan hasil filter versi baru terhadap pemicu yang dibekukan di
+`berita.catatan_filter` saat berita itu masuk, jadi regresi pada negara yang
+sudah terverifikasi langsung ketahuan tanpa perlu jaringan maupun inferensi.
 
 ## Struktur
 
@@ -82,12 +93,17 @@ backend/
 │       ├── auth.py       # POST /api/auth/login
 │       └── admin.py      # tulis: tambah/sunting/hapus/proses-ulang
 ├── crawler/               # deterministik, TANPA AI
-│   ├── sumber_pilot.py    # daftar sumber Prancis/udara (diverifikasi manual)
-│   ├── fetcher_rss.py     # feedparser
-│   ├── fetcher_gdelt.py   # GDELT DOC API 2.0
+│   ├── sumber_pilot.py    # 5 sumber, robots.txt diverifikasi manual
+│   ├── fetcher_rss.py     # feedparser, jeda 3 detik antar-feed
+│   ├── fetcher_artikel.py # teks penuh dari halaman artikel (daftar putih domain)
+│   ├── fetcher_gdelt.py   # GDELT DOC API 2.0, jeda 6 detik (batas laju keras)
+│   ├── kueri_gdelt.py     # katalog kueri per negara
+│   ├── sapu_gdelt.py      # GDELT -> tabel kandidat_berita
+│   ├── filter_negara.py   # 11 negara, skema kata kunci 4 tingkat
+│   ├── uji_filter.py      # regresi filter terhadap data nyata
 │   ├── dedup.py           # hash(judul + tanggal_terbit)
 │   ├── pipeline_harian.py # orkestrator — SATU-SATUNYA titik sambung ke AI/
-│   └── scheduler.py       # APScheduler, job harian
+│   └── scheduler.py       # APScheduler + penjaga batas laju berbasis log_crawl
 └── data/log/               # log crawl (tidak ikut commit)
 ```
 
@@ -104,7 +120,7 @@ Output `HasilAnalisis` dari AI/ dipetakan 1:1 ke tabel `RingkasanBerita` +
 `Klasifikasi` — field-nya memang dirancang sama persis dari awal, lihat
 catatan di `app/models.py`.
 
-## Kendala yang sudah diketahui dari Iterasi 1
+## Kendala dari Iterasi 1 (sebagian sudah tidak berlaku)
 
 - **Kuota Gemini free-tier**: `gemini-3.6-flash` terbukti kena limit 20
   request/hari (lihat `AI/README.md`), setara ~10 artikel/hari (2 panggilan
@@ -130,11 +146,26 @@ Sudah jalan & teruji (lihat `CATATAN-ITERASI-2.md` untuk bukti pengujian):
 - ✅ `app/auth.py` + `routers/auth.py` + `routers/admin.py` — login JWT dan
   6 endpoint tulis untuk panel admin, diuji ujung-ke-ujung lewat peramban
 
-Belum dikerjakan (masih kerangka + TODO):
+Ditambahkan pada Iterasi 4:
 
-1. `crawler/fetcher_gdelt.py` — **prioritas berikutnya**, RSS saja tidak cukup
-   untuk mengumpulkan 20-30 berita (feed cuma memuat 10-25 entri terbaru).
-2. `crawler/scheduler.py` — APScheduler, paling akhir setelah alur manual stabil.
-3. Fetch halaman artikel untuk feed tanpa teks penuh (Opex360 dkk).
-4. Kata kunci filter untuk 6 negara cakupan yang baru terdaftar tanpa kata
-   kunci (RUS, IND, QAT, ITA, CHN, AUS) — lihat `crawler/filter_negara.py`.
+- ✅ `crawler/fetcher_artikel.py` — teks penuh dari halaman artikel. Ini yang
+  menghidupkan Breaking Defense, Opex360, dan Defence Blog; sumber aktif naik
+  dari 2 menjadi 5. Pengujian 10 kandidat feed menemukan **nol** yang memuat
+  teks penuh, jadi kemampuan ini ternyata bukan pelengkap melainkan syarat
+  untuk semua perluasan sumber.
+- ✅ Kata kunci untuk 6 negara sisa (RUS, IND, QAT, ITA, CHN, AUS) beserta
+  tingkat `kecuali` untuk frasa geografis ("South China Sea", "Indian Ocean")
+  dan `crawler/uji_filter.py` sebagai regresinya.
+- ✅ `crawler/fetcher_gdelt.py` + `sapu_gdelt.py` + tabel `kandidat_berita`.
+- ✅ `crawler/scheduler.py` + tabel `log_crawl`.
+
+Belum dikerjakan:
+
+1. **Evaluasi formal** (brief bagian 10): skor rubrik untuk konfigurasi Ollama
+   masih kosong, dan alat penghitung confusion matrix belum ada — walaupun
+   data pasangannya sudah terkumpul lewat `klasifikasi.matra_ai`.
+2. Kata kunci 6 negara baru belum melewati review manual 10 sampel per negara
+   terhadap data nyata; baru lolos regresi dan kasus jebakan.
+3. Promosi kandidat GDELT menjadi berita masih manual lewat panel admin —
+   belum ada tombol khusus di antarmuka.
+4. Belum ada test suite otomatis di mana pun dalam repo ini.

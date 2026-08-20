@@ -1,7 +1,14 @@
 """Modul AI summarizer berita teknologi pertahanan (Iterasi 1 — Proof of Concept)."""
 
 from .penyedia import Balasan, Penyedia, buat_penyedia
-from .pipeline import analisis, buat_client, ekstrak_fakta, klasifikasi, susun_ringkasan
+from .pipeline import (
+    BeritaTidakRelevan,
+    analisis,
+    buat_client,
+    ekstrak_fakta,
+    klasifikasi,
+    susun_ringkasan,
+)
 from .schema import (
     BENTUK_VALUES,
     MATRA_VALUES,
@@ -15,6 +22,7 @@ from .schema import (
 from .usage import CatatanUsage, PelacakUsage
 
 __all__ = [
+    "BeritaTidakRelevan",
     "analisis",
     "buat_client",
     "ekstrak_fakta",

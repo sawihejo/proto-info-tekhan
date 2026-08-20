@@ -278,6 +278,106 @@ class EntitasAlutsista(Base):
     __table_args__ = (UniqueConstraint("nama", name="uq_entitas_nama"),)
 
 
+KANDIDAT_STATUS_VALID = ("baru", "dipromosikan", "ditolak", "duplikat")
+
+
+class KandidatBerita(Base):
+    """Petunjuk berita dari GDELT: judul + tautan, TANPA teks artikel.
+
+    TABEL TERPISAH DARI `berita`, DAN ITU DISENGAJA.
+
+    Godaan yang jelas adalah menyimpannya sebagai baris `berita` ber-status_ai
+    'dilewati' — nilai itu sudah sah di STATUS_AI_VALID dan tidak akan tersentuh
+    proses_ai(). Ditolak karena tiga akibatnya:
+
+    1. Melanggar invarian yang dipegang proyek ini sejak sumber_pilot.py —
+       satu baris di `berita` berarti teks penuhnya ada. Invarian itu dibayar
+       mahal dengan sempat melewatkan tiga feed selama satu iterasi penuh.
+    2. `/api/meta` menghitung total_berita dari SELURUH baris tanpa filter,
+       jadi halaman "Tentang Data" — yang justru ada untuk kejujuran data —
+       akan melaporkan ratusan berita yang teksnya tidak pernah ada.
+    3. `POST /api/admin/berita/{id}/proses-ulang` berlaku untuk status apa pun.
+       Satu klik admin akan menjalankan AI atas teks kosong dan menyimpan
+       ringkasan karangan sebagai data yang sah.
+
+    Kandidat naik jadi `berita` hanya setelah teksnya benar-benar didapat:
+    otomatis lewat fetcher_artikel.py untuk domain yang sudah diverifikasi,
+    atau ditempel manual oleh admin lewat form yang sudah ada.
+    """
+
+    __tablename__ = "kandidat_berita"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    judul: Mapped[str] = mapped_column(Text)
+    url: Mapped[str] = mapped_column(Text)
+
+    # Bentuk URL yang sudah dinormalkan, dipakai untuk dedup. Disimpan
+    # terpisah dari `url` karena yang asli tetap dibutuhkan untuk dibuka
+    # manusia — parameter pelacaknya kadang bagian dari tautan yang sah.
+    url_kanonik: Mapped[str] = mapped_column(String(500), unique=True, index=True)
+    domain: Mapped[str] = mapped_column(String(200), index=True)
+    tanggal_terbit: Mapped[date | None] = mapped_column(Date, nullable=True)
+    bahasa: Mapped[str | None] = mapped_column(String(10), nullable=True)
+
+    # Negara PENERBIT menurut GDELT. Metadata saja — tidak pernah dipakai
+    # sebagai bukti negara subjek. Lihat catatan di fetcher_gdelt.py.
+    negara_sumber: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    # Jejak audit: kueri yang menemukannya, dan negara yang dituju kueri itu.
+    # Padanan `catatan_filter` untuk kandidat — tanpanya tidak ada cara
+    # menjawab "kenapa petunjuk ini ada di sini".
+    kueri: Mapped[str] = mapped_column(Text)
+    kode_negara_diminta: Mapped[str] = mapped_column(String(3), index=True)
+
+    # Hasil cocok_negara() atas JUDUL saja. Selisihnya terhadap
+    # kode_negara_diminta adalah bahan verifikasi kata kunci: petunjuk yang
+    # diminta untuk AUS tapi terkonfirmasi FRA menunjuk dirinya sendiri
+    # sebagai calon false positive.
+    kode_negara_terkonfirmasi: Mapped[str | None] = mapped_column(
+        String(3), nullable=True
+    )
+    pemicu: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    status: Mapped[str] = mapped_column(String(20), default="baru", index=True)
+    berita_id: Mapped[int | None] = mapped_column(
+        ForeignKey("berita.id"), nullable=True
+    )
+    ditemukan_pada: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    catatan: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('baru', 'dipromosikan', 'ditolak', 'duplikat')",
+            name="ck_kandidat_status",
+        ),
+    )
+
+
+class LogCrawl(Base):
+    """Jejak tiap eksekusi job terjadwal. Dua guna sekaligus.
+
+    (a) PENJAGA BATAS LAJU. Jadwal cron tidak menegakkan apa pun: proses yang
+        dijalankan ulang lima kali sehari akan meng-crawl lima kali, dan brief
+        bagian 4 mensyaratkan 1x per hari per sumber. Yang menegakkannya adalah
+        pemeriksaan terhadap tabel ini, bukan jadwalnya.
+    (b) BUKTI KEPATUHAN. Pertanyaan "kapan saja sistem ini menyentuh sumber
+        luar" terjawab dari tabel, bukan dari ingatan.
+
+    Alternatif yang ditolak: menurunkannya dari max(berita.tanggal_crawl).
+    Itu gagal terbuka — sapuan yang tidak menghasilkan berita baru tidak
+    memperbarui apa pun, sehingga penjaganya justru membolehkan crawl kedua.
+    """
+
+    __tablename__ = "log_crawl"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nama_job: Mapped[str] = mapped_column(String(50), index=True)
+    dimulai: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    selesai: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    berhasil: Mapped[bool] = mapped_column(default=False)
+    ringkasan: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
 class BeritaEntitas(Base):
     __tablename__ = "berita_entitas"
 

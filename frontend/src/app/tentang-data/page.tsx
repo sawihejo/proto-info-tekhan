@@ -5,18 +5,6 @@ import { META_DATA, NEGARA } from "@/lib/mock-data";
 import { useToko } from "@/lib/store";
 import { BadgeAsal } from "@/components/ui";
 
-const SUMBER = [
-  { nama: "Kemhan RI & kanal resmi TNI", tier: "Resmi", metode: "RSS resmi" },
-  { nama: "US Department of Defense / Space Force / Cyber Command", tier: "Resmi", metode: "RSS resmi" },
-  { nama: "Australian Department of Defence", tier: "Resmi", metode: "RSS resmi" },
-  { nama: "BSSN & BRIN", tier: "Resmi", metode: "RSS resmi" },
-  { nama: "Janes", tier: "Spesialis Pertahanan", metode: "RSS / GDELT" },
-  { nama: "Defense News", tier: "Spesialis Pertahanan", metode: "RSS" },
-  { nama: "Naval News", tier: "Spesialis Pertahanan", metode: "RSS" },
-  { nama: "The Diplomat", tier: "Media Umum", metode: "RSS" },
-  { nama: "GDELT Project API", tier: "Media Umum", metode: "API agregator" },
-  { nama: "Input manual admin", tier: "—", metode: "Form panel admin" },
-];
 
 const KRITERIA = [
   {
@@ -48,7 +36,7 @@ const tgl = (iso: string) =>
   new Date(iso).toLocaleDateString("id-ID", { dateStyle: "long" });
 
 export default function TentangDataPage() {
-  const { berita, meta } = useToko();
+  const { berita, meta, sumber } = useToko();
 
   const dariCrawler = berita.filter((b) => b.asal_input === "crawler").length;
   const dariAdmin = berita.filter((b) => b.asal_input === "admin_input").length;
@@ -137,8 +125,9 @@ export default function TentangDataPage() {
         </h2>
         <p className="mt-2 text-[13px] leading-relaxed text-[var(--ink-soft)]">
           Indonesia sebagai poros analisis, ditambah 10 negara dengan kerja sama
-          militer aktif. Daftar ini masih perlu divalidasi ulang saat crawler
-          berjalan — negara dengan volume berita terlalu rendah dapat diganti.
+          militer aktif. Seluruhnya kini punya kata kunci penyaring di crawler.
+          Daftar ini masih perlu divalidasi ulang seiring crawler berjalan —
+          negara dengan volume berita terlalu rendah dapat diganti.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {NEGARA.map((n) => (
@@ -188,8 +177,17 @@ export default function TentangDataPage() {
             atas scraping langsung.
           </p>
           <p>
-            Rate limiting crawler: 1× crawl per hari per sumber, dengan jeda 2–3
-            detik antar-request.
+            Rate limiting crawler: jeda 3 detik antar-request RSS dan 6 detik
+            antar-permintaan GDELT, dengan batas 1× crawl per hari per sumber.
+            Batas harian ditegakkan lewat catatan eksekusi di basis data, bukan
+            oleh jadwalnya — penjadwal yang dijalankan ulang manual tetap
+            ditolak selama belum 20 jam sejak eksekusi terakhir.
+          </p>
+          <p>
+            Halaman artikel hanya diambil dari domain yang{" "}
+            <code>robots.txt</code>-nya sudah diperiksa manual dan tidak
+            berkeberatan. Situs yang memblokir perayap AI secara khusus
+            dikecualikan walaupun aturannya mengizinkan agen umum.
           </p>
           <p>
             Setiap berita menyimpan <code>url_asli</code>,{" "}
@@ -201,9 +199,21 @@ export default function TentangDataPage() {
 
         <Blok judul="Disclaimer konten AI">
           <p>
-            Ringkasan paragraf, unsur 5W1H, dan klasifikasi matra pada dashboard
-            ini dihasilkan otomatis oleh model bahasa (Claude API). Hasilnya
-            dapat mengandung kesalahan interpretasi.
+            Ringkasan inti, unsur 5W1H, dan klasifikasi matra pada dashboard ini
+            dihasilkan otomatis oleh model bahasa. Hasilnya dapat mengandung
+            kesalahan interpretasi.
+          </p>
+          <p>
+            Model yang dipakai:{" "}
+            {meta?.model_versi_terpakai?.length ? (
+              <strong className="text-[var(--ink)]">
+                {meta.model_versi_terpakai.join(", ")}
+              </strong>
+            ) : (
+              "belum ada ringkasan tersimpan"
+            )}
+            . Pemrosesan berjalan di server lokal, bukan lewat API berbayar
+            pihak ketiga — teks berita tidak dikirim keluar mesin.
           </p>
           <p>
             Unsur 5W1H disimpan sebagai field individual untuk keperluan evaluasi
@@ -227,9 +237,10 @@ export default function TentangDataPage() {
             berbasis embedding direncanakan pada fase lanjut.
           </p>
           <p className="font-medium text-[var(--ink)]">
-            Seluruh angka pada tampilan ini masih data contoh untuk kebutuhan uji
-            antarmuka. Berita hasil input admin tersimpan di peramban ini saja
-            dan belum dikirim ke basis data.
+            Seluruh angka pada halaman ini dibaca langsung dari basis data,
+            termasuk berita yang belum atau gagal diproses AI. Berita hasil
+            input admin tersimpan di basis data yang sama dengan hasil crawler,
+            dan hanya dibedakan oleh penanda asal input.
           </p>
         </Blok>
       </div>
@@ -238,26 +249,66 @@ export default function TentangDataPage() {
         <h2 className="text-[15px] font-semibold tracking-tight">
           Daftar sumber &amp; tier kredibilitas
         </h2>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-[13px]">
-            <thead>
-              <tr className="label-xs">
-                <th className="pb-3 font-semibold">Sumber</th>
-                <th className="pb-3 font-semibold">Tier</th>
-                <th className="pb-3 font-semibold">Metode</th>
-              </tr>
-            </thead>
-            <tbody>
-              {SUMBER.map((s) => (
-                <tr key={s.nama} className="align-middle">
-                  <td className="py-2 pr-4 font-medium">{s.nama}</td>
-                  <td className="py-2 pr-4 text-[var(--ink-soft)]">{s.tier}</td>
-                  <td className="py-2 text-[var(--ink-soft)]">{s.metode}</td>
+        <p className="mt-2 text-[13px] leading-relaxed text-[var(--ink-soft)]">
+          Dibaca langsung dari basis data, termasuk sumber yang belum
+          menghasilkan berita. Kolom terakhir memuat tanggal pemeriksaan{" "}
+          <code>robots.txt</code> yang dilakukan manual sebelum sumber dipakai.
+        </p>
+        {sumber.length === 0 ? (
+          <div className="neu-in mt-4 flex h-24 items-center justify-center px-6 text-center text-xs text-[var(--ink-soft)]">
+            Daftar sumber belum dapat dimuat dari backend.
+          </div>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-[13px]">
+              <thead>
+                <tr className="label-xs">
+                  <th className="pb-3 font-semibold">Sumber</th>
+                  <th className="pb-3 font-semibold">Tier</th>
+                  <th className="pb-3 font-semibold">Asal</th>
+                  <th className="pb-3 text-right font-semibold">Berita</th>
+                  <th className="pb-3 font-semibold">robots.txt</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {sumber.map((s) => (
+                  <tr key={s.nama_media} className="align-top">
+                    <td className="py-2 pr-4 font-medium">
+                      {s.nama_media}
+                      {s.catatan_kepatuhan && (
+                        <span className="mt-0.5 block text-[10px] leading-relaxed font-normal text-[var(--ink-faint)]">
+                          {s.catatan_kepatuhan}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-2 pr-4 text-[var(--ink-soft)]">
+                      {s.tier_kredibilitas}
+                    </td>
+                    <td className="py-2 pr-4 text-[var(--ink-soft)]">
+                      {s.negara_asal ?? "—"}
+                    </td>
+                    <td className="py-2 pr-4 text-right tabular-nums text-[var(--ink-soft)]">
+                      {s.jumlah_berita}
+                    </td>
+                    <td className="py-2 text-[var(--ink-soft)]">
+                      {s.robots_dicek_pada
+                        ? tgl(s.robots_dicek_pada)
+                        : "belum diperiksa"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="mt-3 text-[11px] leading-relaxed text-[var(--ink-faint)]">
+          Janes tercantum di brief sebagai kandidat sumber, tetapi{" "}
+          <code>robots.txt</code>-nya melarang seluruh perayap, sehingga
+          dikeluarkan. The Diplomat dan IDRW dikecualikan atas dasar etika:
+          keduanya mengizinkan agen umum tetapi memblokir perayap AI secara
+          khusus, sedangkan sistem ini memang memberikan teks artikel ke model
+          bahasa. Isi dari ketiganya hanya dapat masuk lewat input manual admin.
+        </p>
       </section>
     </main>
   );

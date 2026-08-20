@@ -48,10 +48,10 @@ SUMBER_PILOT: list[dict] = [
             "Feed valid, 10 entri, menyertakan teks penuh."
         ),
     },
-    # --- Di bawah ini feed-nya valid & boleh di-crawl, TAPI tidak memuat teks
-    # penuh. Memprosesnya butuh fetch halaman artikel satu per satu, yang
-    # belum diimplementasikan (lihat fetcher_rss.py). Sengaja didaftarkan
-    # sekarang supaya tidak hilang, tapi dilewati oleh crawler increment ini.
+    # --- Di bawah ini feed-nya hanya memuat kutipan, bukan teks penuh.
+    # Sejak fetcher_artikel.py ada, ketiganya AKTIF: halaman artikelnya
+    # diambil terpisah. Semua robots.txt-nya sudah diperiksa dan tidak
+    # berkeberatan terhadap bot AI — lihat DOMAIN_DIIZINKAN di sana.
     {
         "nama_media": "Breaking Defense",
         "negara_asal": "Amerika Serikat",
@@ -84,11 +84,25 @@ SUMBER_PILOT: list[dict] = [
 
 
 def sumber_siap_crawl() -> list[dict]:
-    """Sumber yang bisa diproses increment ini: feed memuat teks penuh.
+    """Seluruh sumber terdaftar. Sejak Iterasi 4, tidak ada lagi yang dilewati.
 
-    Sumber tanpa teks penuh butuh fetch halaman artikel terpisah — belum
-    diimplementasikan, jadi dilewati daripada menghasilkan record dengan
-    teks_mentah berisi potongan ringkasan RSS saja (yang akan merusak
-    kualitas ringkasan AI tanpa ketahuan).
+    Dulu fungsi ini menyaring `teks_penuh_di_feed`, karena teks_mentah yang
+    berisi potongan RSS akan merusak kualitas ringkasan AI tanpa ketahuan.
+    Alasannya masih berlaku — yang berubah adalah cara memenuhinya: sumber
+    tanpa teks penuh kini diambil halaman artikelnya lewat fetcher_artikel.py,
+    dan entri yang tetap tidak dapat teks penuh dibuang di ingest(), bukan
+    disimpan setengah.
+
+    Penyaringan asli terbukti terlalu mahal: pengujian 10 kandidat feed
+    menemukan NOL yang menyertakan teks penuh. Dengan aturan lama, cakupan
+    sumber akan berhenti selamanya di dua feed yang kebetulan murah hati.
     """
-    return [s for s in SUMBER_PILOT if s["teks_penuh_di_feed"]]
+    return list(SUMBER_PILOT)
+
+
+def butuh_ambil_halaman(nama_media: str) -> bool:
+    """Apakah sumber ini perlu pengambilan halaman artikel terpisah?"""
+    for s in SUMBER_PILOT:
+        if s["nama_media"] == nama_media:
+            return not s["teks_penuh_di_feed"]
+    return False

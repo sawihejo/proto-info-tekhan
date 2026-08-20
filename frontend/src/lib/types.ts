@@ -105,7 +105,7 @@ export interface Filters {
 export interface SesiAdmin {
   username: string;
   role: "admin";
-  /** token tiruan — prototipe frontend belum terhubung ke JWT backend */
+  /** JWT dari POST /api/auth/login, berlaku 12 jam */
   token: string;
   masuk_pada: string;
 }

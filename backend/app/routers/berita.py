@@ -35,6 +35,7 @@ from ..schemas import (
     MetaDataOut,
     NegaraOut,
     RingkasanOut,
+    SumberOut,
     StatistikOut,
 )
 
@@ -183,6 +184,53 @@ def daftar_negara(db: Session = Depends(get_db)):
             konteks=n.konteks,
         )
         for n in db.scalars(select(Negara).order_by(Negara.nama))
+    ]
+
+
+@router.get("/sumber", response_model=list[SumberOut])
+def daftar_sumber(db: Session = Depends(get_db)):
+    """Sumber yang dipakai crawler, apa adanya dari database.
+
+    Halaman "Tentang Data" dulu memuat daftar sumber yang diketik tangan di
+    frontend, dan isinya menyimpang jauh dari kenyataan: mencantumkan Janes
+    (justru dikeluarkan karena robots.txt melarang), GDELT sebagai sumber
+    aktif (berkasnya masih kosong saat itu), serta beberapa kanal resmi yang
+    tidak pernah terdaftar sama sekali. Halaman transparansi yang daftar
+    sumbernya karangan adalah cacat yang paling perlu diperbaiki di sana.
+    """
+    baris = db.execute(
+        select(
+            Sumber.nama_media,
+            Sumber.tier_kredibilitas,
+            Sumber.negara_asal,
+            Sumber.url_rss,
+            Sumber.robots_dicek_pada,
+            Sumber.catatan_kepatuhan,
+            func.count(Berita.id),
+        )
+        .outerjoin(Berita, Berita.sumber_id == Sumber.id)
+        .group_by(
+            Sumber.id,
+            Sumber.nama_media,
+            Sumber.tier_kredibilitas,
+            Sumber.negara_asal,
+            Sumber.url_rss,
+            Sumber.robots_dicek_pada,
+            Sumber.catatan_kepatuhan,
+        )
+        .order_by(func.count(Berita.id).desc(), Sumber.nama_media)
+    )
+    return [
+        SumberOut(
+            nama_media=nama,
+            tier_kredibilitas=tier,
+            negara_asal=asal,
+            url_rss=rss,
+            robots_dicek_pada=dicek,
+            catatan_kepatuhan=catatan,
+            jumlah_berita=jml,
+        )
+        for nama, tier, asal, rss, dicek, catatan, jml in baris
     ]
 
 

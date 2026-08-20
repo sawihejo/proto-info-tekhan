@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import TopBar from "@/components/TopBar";
-import { ambilAman, ambilBerita, ambilMeta } from "@/lib/api";
+import { ambilAman, ambilBerita, ambilMeta, ambilSumber } from "@/lib/api";
 import { PenyediaData } from "@/lib/store";
 import { PenyediaTema, SKRIP_ANTI_FLASH } from "@/lib/theme";
 
@@ -19,17 +19,19 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Dashboard Berita Teknologi Pertahanan Internasional",
   description:
-    "Prototipe dashboard OSINT berita teknologi pertahanan (Indonesia, Amerika Serikat, Iran) dengan globe 3D interaktif dan ringkasan 5W1H.",
+    "Prototipe dashboard OSINT berita teknologi pertahanan: Indonesia dan 10 negara mitra kerja sama militer, dengan globe 3D interaktif dan ringkasan inti hasil AI.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Diambil di layout, bukan di tiap halaman: dashboard, halaman detail, dan
   // panel admin memakai kumpulan berita yang sama, dan mengambilnya sekali di
   // sini membuat berpindah halaman tidak memicu pengambilan ulang.
-  const [{ data: berita, galat }, { data: meta }] = await Promise.all([
-    ambilAman(ambilBerita(), []),
-    ambilAman(ambilMeta(), null),
-  ]);
+  const [{ data: berita, galat }, { data: meta }, { data: sumber }] =
+    await Promise.all([
+      ambilAman(ambilBerita(), []),
+      ambilAman(ambilMeta(), null),
+      ambilAman(ambilSumber(), []),
+    ]);
 
   return (
     <html
@@ -43,7 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
         <PenyediaTema>
-          <PenyediaData beritaDasar={berita} meta={meta}>
+          <PenyediaData beritaDasar={berita} meta={meta} sumber={sumber}>
             <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
               <TopBar />
               {galat && (

@@ -62,6 +62,16 @@ export interface NegaraApi {
   konteks: string | null;
 }
 
+export interface SumberApi {
+  nama_media: string;
+  tier_kredibilitas: string;
+  negara_asal: string | null;
+  url_rss: string | null;
+  robots_dicek_pada: string | null;
+  catatan_kepatuhan: string | null;
+  jumlah_berita: number;
+}
+
 export interface MetaApi {
   total_berita: number;
   total_sumber: number;
@@ -146,6 +156,10 @@ export async function ambilDetailBerita(id: string): Promise<Berita> {
 
 export async function ambilNegara(): Promise<NegaraApi[]> {
   return ambil<NegaraApi[]>("/api/negara");
+}
+
+export async function ambilSumber(): Promise<SumberApi[]> {
+  return ambil<SumberApi[]>("/api/sumber");
 }
 
 export async function ambilMeta(): Promise<MetaApi> {

@@ -46,12 +46,29 @@ class ProfilNegara:
     entitas: list[str] = field(default_factory=list)
     negara: list[str] = field(default_factory=list)
 
+    # Frasa yang MEMUAT nama negara tapi tidak membicarakan negaranya.
+    #
+    # Tingkat keempat ini lahir dari masalah yang tidak pernah dihadapi lima
+    # negara pertama: nama geografis. "South China Sea" muncul di hampir tiap
+    # artikel pertahanan Indo-Pasifik; tanpa penjaga ini, kata kunci "china"
+    # akan menyalakan Tiongkok di mana-mana. Ini kasus "Thales Australia"
+    # versi geografis — dan tingkat ENTITAS tidak menolong, karena "china"
+    # berada di tingkat NEGARA yang memang boleh berdiri sendiri.
+    #
+    # Frasa di sini diredaksi dari teks SEBELUM pencocokan negara ini saja,
+    # bukan sebelum pencocokan semua negara: artikel tentang Laut Cina Selatan
+    # bisa saja tetap membahas Tiongkok di kalimat lain, dan redaksi global
+    # akan ikut membuang bukti itu.
+    kecuali: list[str] = field(default_factory=list)
 
-# Cakupan tahap ini: Indonesia (poros analisis) + 4 negara mitra. Sengaja belum
-# 10 negara penuh seperti brief bagian 3 — tiap negara butuh verifikasi kata
-# kunci terhadap feed nyata, dan menambah semuanya sekaligus berarti tidak ada
-# yang sempat diperiksa presisinya. Sisanya menyusul setelah pola kata kuncinya
-# terbukti pada empat ini.
+
+# Cakupan Iterasi 4: seluruh 11 negara brief bagian 3 sudah berkata kunci.
+#
+# Lima yang pertama (IDN, FRA, TUR, KOR, USA) diverifikasi pada Iterasi 2.
+# Enam berikutnya ditambahkan pada Iterasi 4 dengan cara yang sama: didaftar,
+# lalu diuji regresi terhadap berita yang sudah tersimpan sebelum di-commit
+# (lihat crawler/uji_filter.py). Yang tidak lolos diturunkan tingkat atau
+# dibuang, bukan dibiarkan.
 PROFIL: list[ProfilNegara] = [
     ProfilNegara(
         kode_iso="IDN",
@@ -163,6 +180,15 @@ PROFIL: list[ProfilNegara] = [
             "Potensi akuisisi Su-57 dan sistem hanud S-400, kerja sama "
             "historis sejak era Soviet."
         ),
+        platform=[
+            "su-57", "su-35", "su-30", "s-400", "s-300", "kilo-class",
+            "bmp-3", "mi-17", "mi-35", "pantsir", "kalibr", "iskander",
+        ],
+        entitas=[
+            "rosoboronexport", "sukhoi", "almaz-antey", "rostec",
+            "united aircraft corporation",
+        ],
+        negara=["russia", "russian", "moscow", "rusia"],
     ),
     ProfilNegara(
         kode_iso="IND",
@@ -173,6 +199,18 @@ PROFIL: list[ProfilNegara] = [
             "Pengadaan rudal BrahMos sebagai bagian sistem penangkalan "
             "berlapis Indonesia."
         ),
+        platform=[
+            "brahmos", "tejas", "akash missile", "arihant", "pinaka",
+            "dhruv helicopter", "astra missile",
+        ],
+        entitas=[
+            "drdo", "hindustan aeronautics", "bharat electronics",
+            "mazagon dock", "tata advanced systems",
+        ],
+        negara=["india", "indian", "new delhi"],
+        # "Indian Ocean" adalah nama laut, bukan penyebutan India. Frasa ini
+        # muncul di hampir semua berita maritim Indo-Pasifik.
+        kecuali=["indian ocean"],
     ),
     ProfilNegara(
         kode_iso="QAT",
@@ -183,6 +221,12 @@ PROFIL: list[ProfilNegara] = [
             "Perjanjian kerja sama strategis dengan Barzan Holdings, joint "
             "venture industri pertahanan."
         ),
+        platform=["barzan"],
+        entitas=["barzan holdings"],
+        negara=["qatar", "qatari", "doha"],
+        # Qatar Airways maskapai sipil — sering muncul di berita kedirgantaraan
+        # yang tidak ada hubungannya dengan kerja sama pertahanan.
+        kecuali=["qatar airways"],
     ),
     ProfilNegara(
         kode_iso="ITA",
@@ -193,6 +237,23 @@ PROFIL: list[ProfilNegara] = [
             "Kapal patroli/tempur PPA (Fincantieri), pengalihan kapal induk "
             "Giuseppe Garibaldi."
         ),
+        platform=[
+            "ppa class", "pattugliatore polivalente", "giuseppe garibaldi",
+            "u212 nfs", "vulcano", "aster 30 italy",
+        ],
+        # "fremm" SENGAJA di sini, bukan di platform — FREMM adalah program
+        # bersama Prancis-Italia dan sudah terdaftar di FRA.platform. Sebagai
+        # platform di kedua negara, tiap artikel FREMM akan memicu tarik-menarik
+        # penentuan pelaku. Sebagai entitas, Italia baru dihitung kalau
+        # artikelnya benar-benar menyebut Italia — dan perilaku FRA yang sudah
+        # diverifikasi Iterasi 2 tidak berubah sama sekali.
+        #
+        # "leonardo" juga di sini karena bertabrakan dengan nama orang.
+        entitas=[
+            "fincantieri", "leonardo", "iveco defence", "oto melara",
+            "elettronica", "fremm",
+        ],
+        negara=["italy", "italian", "rome", "italia"],
     ),
     ProfilNegara(
         kode_iso="CHN",
@@ -202,6 +263,18 @@ PROFIL: list[ProfilNegara] = [
         konteks=(
             "Mitra kerja sama pertahanan aktif di tengah dinamika Indo-Pasifik."
         ),
+        platform=[
+            "j-10", "j-20", "j-35", "type 052", "type 054", "type 055",
+            "hq-9", "wing loong", "yuan-class", "chengdu jf",
+        ],
+        entitas=[
+            "norinco", "avic", "catic", "china shipbuilding",
+            "poly technologies", "casic",
+        ],
+        negara=["china", "chinese", "beijing", "tiongkok", "pla navy"],
+        # Nama-nama laut. "South China Sea" muncul di hampir tiap artikel
+        # pertahanan Indo-Pasifik tanpa membicarakan Tiongkok sebagai pelaku.
+        kecuali=["south china sea", "east china sea", "china sea"],
     ),
     ProfilNegara(
         kode_iso="AUS",
@@ -212,6 +285,12 @@ PROFIL: list[ProfilNegara] = [
             "Latihan militer bersama rutin dan kerangka keamanan Lombok "
             "Treaty / DCA."
         ),
+        platform=[
+            "bushmaster", "hunter-class", "collins-class", "hawkei",
+            "boxer crv", "ghost bat", "mq-28",
+        ],
+        entitas=["austal", "asc pty", "bae systems australia", "dstg"],
+        negara=["australia", "australian", "canberra"],
     ),
 ]
 
@@ -228,6 +307,20 @@ def _cari(teks: str, daftar: list[str]) -> list[str]:
     return hasil
 
 
+def _redaksi(teks: str, frasa: list[str]) -> str:
+    """Ganti frasa yang menyesatkan dengan spasi sebelum pencocokan.
+
+    Diganti spasi, bukan dihapus, supaya batas kata di sekitarnya tetap utuh —
+    menghapus "china" dari "south china sea" akan menyisakan "southsea" dan
+    bisa menciptakan kecocokan palsu yang baru.
+    """
+    if not frasa:
+        return teks
+    for f in frasa:
+        teks = re.sub(r"(?<!\w)" + re.escape(f) + r"(?!\w)", " ", teks)
+    return teks
+
+
 def cocok_negara(judul: str, teks: str) -> dict[str, list[str]]:
     """Negara mana saja yang disinggung berita ini?
 
@@ -241,9 +334,12 @@ def cocok_negara(judul: str, teks: str) -> dict[str, list[str]]:
     hasil: dict[str, list[str]] = {}
 
     for profil in PROFIL:
-        platform = _cari(gabungan, profil.platform)
-        entitas = _cari(gabungan, profil.entitas)
-        negara = _cari(gabungan, profil.negara)
+        # Redaksi dilakukan per negara — lihat alasannya di ProfilNegara.kecuali.
+        bahan = _redaksi(gabungan, profil.kecuali)
+
+        platform = _cari(bahan, profil.platform)
+        entitas = _cari(bahan, profil.entitas)
+        negara = _cari(bahan, profil.negara)
 
         ditemukan = list(platform)
         if negara:

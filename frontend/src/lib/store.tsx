@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { MetaApi } from "./api";
+import type { MetaApi, SumberApi } from "./api";
 import { GalatApi, login as loginApi, periksaSesi } from "./api-admin";
 import type { Berita, SesiAdmin } from "./types";
 
@@ -20,6 +20,8 @@ interface Toko {
   berita: Berita[];
   /** angka nyata isi database — null bila backend tidak terjangkau */
   meta: MetaApi | null;
+  /** daftar sumber apa adanya dari database, untuk halaman transparansi */
+  sumber: SumberApi[];
   sesi: SesiAdmin | null;
   login: (
     username: string,
@@ -49,10 +51,12 @@ export function PenyediaData({
   children,
   beritaDasar = [],
   meta = null,
+  sumber = [],
 }: {
   children: ReactNode;
   beritaDasar?: Berita[];
   meta?: MetaApi | null;
+  sumber?: SumberApi[];
 }) {
   const [sesi, setSesi] = useState<SesiAdmin | null>(null);
   const [siap, setSiap] = useState(false);
@@ -148,8 +152,8 @@ export function PenyediaData({
   );
 
   const nilai = useMemo(
-    () => ({ berita, meta, sesi, login, logout, siap }),
-    [berita, meta, sesi, login, logout, siap],
+    () => ({ berita, meta, sumber, sesi, login, logout, siap }),
+    [berita, meta, sumber, sesi, login, logout, siap],
   );
 
   return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;

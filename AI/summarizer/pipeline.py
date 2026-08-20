@@ -214,6 +214,25 @@ def susun_ringkasan(
     )
 
 
+class BeritaTidakRelevan(Exception):
+    """Berita ditolak filter relevansi, dan pemanggil minta berhenti di situ.
+
+    Kelas sendiri, bukan ValueError, karena dua alasan yang keduanya nyata:
+
+    1. Ini BUKAN kegagalan. Crawler menandai berita 'gagal' berdasarkan
+       exception, dan berita tidak relevan yang tertandai gagal akan terlihat
+       seolah pipeline-nya rusak — padahal filternya justru bekerja.
+    2. Hasil klasifikasinya ikut dibawa. Tanpa itu pemanggil harus menjalankan
+       ulang tahap klasifikasi hanya untuk tahu alasan penolakannya, dan
+       alasan itulah yang membuat keputusan filter bisa diaudit (brief bagian 4:
+       "kenapa ini TIDAK ada" sama pentingnya dengan "kenapa ini ada").
+    """
+
+    def __init__(self, klasifikasi: HasilKlasifikasi) -> None:
+        super().__init__(f"Berita dinilai tidak relevan: {klasifikasi.alasan_singkat}")
+        self.klasifikasi = klasifikasi
+
+
 def analisis(
     judul: str,
     teks: str,
@@ -235,9 +254,7 @@ def analisis(
         client, judul, teks, pelacak=pelacak, file_artikel=file_artikel
     )
     if not hasil_klasifikasi.relevan and not lanjut_meski_tidak_relevan:
-        raise ValueError(
-            f"Berita dinilai tidak relevan: {hasil_klasifikasi.alasan_singkat}"
-        )
+        raise BeritaTidakRelevan(hasil_klasifikasi)
 
     fakta = ekstrak_fakta(client, judul, teks, pelacak=pelacak, file_artikel=file_artikel)
     ringkasan = susun_ringkasan(

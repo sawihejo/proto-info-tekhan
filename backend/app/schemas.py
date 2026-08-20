@@ -106,6 +106,29 @@ class BeritaDetailOut(BeritaRingkasOut):
     catatan_filter: str | None = None
 
 
+class SumberOut(BaseModel):
+    """Satu sumber berita beserta jejak kepatuhannya.
+
+    `robots_dicek_pada` dan `catatan_kepatuhan` sudah lama ada sebagai kolom
+    (brief bagian 4) tetapi tidak pernah ditampilkan ke siapa pun. Keduanya
+    ikut dikirim di sini karena halaman "Tentang Data" itulah tempat yang
+    seharusnya: jejak kepatuhan yang tidak pernah terbaca tidak menjalankan
+    fungsi transparansi apa pun.
+
+    `jumlah_berita` sengaja ikut, termasuk ketika nilainya nol. Sumber yang
+    terdaftar tapi belum menghasilkan apa pun adalah fakta tentang keadaan
+    sistem, bukan sesuatu yang perlu disembunyikan dari tabel.
+    """
+
+    nama_media: str
+    tier_kredibilitas: str
+    negara_asal: str | None = None
+    url_rss: str | None = None
+    robots_dicek_pada: date | None = None
+    catatan_kepatuhan: str | None = None
+    jumlah_berita: int
+
+
 class HitungNegaraOut(BaseModel):
     """Satu batang heatmap: berapa berita per negara pada filter aktif."""
 
