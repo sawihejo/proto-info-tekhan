@@ -62,7 +62,7 @@ docker compose up -d                 # Postgres di host port 5433
 
 # 2. Backend + akun admin
 pip install -r requirements.txt
-pip install -r ..\AIequirements.txt  # backend memakai modul AI sebagai library
+pip install -r ..\AI/requirements.txt  # backend memakai modul AI sebagai library
 Copy-Item .env.example .env          # isi JWT_SECRET dengan nilai acak
 Copy-Item ..\AI\.env.example ..\AI\.env   # konfigurasi AI (Ollama / Gemini)
 python -m app.seed_admin --username admin --password "PASSWORD-ANDA" --role admin
