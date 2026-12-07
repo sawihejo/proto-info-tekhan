@@ -49,6 +49,9 @@ sub-folder, mis. [`lainnya/CATATAN-SIKLUS-2.md`](lainnya/CATATAN-SIKLUS-2.md).
 
 ## Setup
 
+Prasyarat: Python 3.11+, Node.js 20+, Docker (untuk Postgres), dan
+[Ollama](https://ollama.com) untuk pipeline AI.
+
 Tiap sub-proyek punya README, `.venv`/`node_modules`, dan `.env` sendiri.
 Urutan yang paling lancar:
 
@@ -59,8 +62,10 @@ docker compose up -d                 # Postgres di host port 5433
 
 # 2. Backend + akun admin
 pip install -r requirements.txt
+pip install -r ..\AIequirements.txt  # backend memakai modul AI sebagai library
 Copy-Item .env.example .env          # isi JWT_SECRET dengan nilai acak
-python -m app.seed_admin
+Copy-Item ..\AI\.env.example ..\AI\.env   # konfigurasi AI (Ollama / Gemini)
+python -m app.seed_admin --username admin --password "PASSWORD-ANDA" --role admin
 uvicorn app.main:app --reload        # http://localhost:8000/docs
 
 # 3. Model AI (sekali saja, ~6 GB)
@@ -68,10 +73,16 @@ ollama pull qwen3:4b
 ollama pull qwen3:8b
 
 # 4. Frontend
-cd ..\frontend
+cd ..rontend
 npm install
 npm run dev                          # http://localhost:3000
 ```
 
-Dashboard tetap tampil walau backend mati — halamannya akan menyatakan datanya
+Login dashboard memakai akun yang dibuat di langkah `seed_admin`. Tanpa
+`--username/--password`, skrip memakai kredensial bawaan prototipe yang
+diketahui publik: **jangan dipakai di luar mesin lokal**. Akun peran lain
+(`pengelola`, `pengguna`) dibuat lewat halaman Kelola Akun atau dengan
+`--role` yang sama.
+
+Dashboard tetap tampil walau backend mati: halamannya akan menyatakan datanya
 tidak termuat, bukan menampilkan layar kosong tanpa penjelasan.

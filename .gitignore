@@ -44,3 +44,9 @@ frontend/.claude/settings.local.json
 .playwright/
 frontend/.playwright-cli/
 .impeccable/
+
+# Screenshot dan snapshot pengujian visual lepas
+frontend/*.png
+frontend/*.yml
+full-snap.yml
+*.tsbuildinfo
