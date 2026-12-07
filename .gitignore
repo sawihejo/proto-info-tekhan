@@ -43,3 +43,4 @@ frontend/.claude/settings.local.json
 .playwright-cli/
 .playwright/
 frontend/.playwright-cli/
+.impeccable/
