@@ -37,3 +37,9 @@ yarn-error.log*
 # Konfigurasi Claude Code lokal (spesifik mesin ini, bukan proyek)
 .claude/settings.local.json
 frontend/.claude/settings.local.json
+
+# Log & screenshot lokal alat bantu
+.claude_shots/
+.playwright-cli/
+.playwright/
+frontend/.playwright-cli/

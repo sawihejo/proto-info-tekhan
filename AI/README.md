@@ -1,10 +1,11 @@
 # AI Summarizer — Berita Teknologi Pertahanan
 
-Modul Iterasi 1 (Proof of Concept): menerima teks 1 artikel berita pertahanan,
-menghasilkan JSON berisi fakta internal + `ringkasan_inti` + klasifikasi matra.
-
-Belum ada database, backend, atau frontend di tahap ini — fokusnya validasi
-kualitas output AI.
+Modul AI berdiri sendiri (bisa dijalankan tanpa database/backend/frontend):
+menerima teks satu artikel berita pertahanan, menghasilkan JSON berisi fakta
+internal + `ringkasan_inti` + klasifikasi matra. Dipanggil sebagai modul
+Python langsung oleh `backend/crawler/pipeline_harian.py` (untuk tiap
+artikel) dan `backend/crawler/laporan_mingguan.py` (untuk sintesis mingguan
+per matra) — lihat "Titik integrasi" di `backend/README.md`.
 
 ## Setup
 
@@ -70,6 +71,7 @@ prompt yang baru.
 | `summarizer/prompts.py` | **Semua teks prompt.** File yang paling sering diubah |
 | `summarizer/pipeline.py` | Urutan tahap. Tidak tahu penyedia mana yang aktif |
 | `summarizer/validasi.py` | Pemeriksaan kewarasan output + deteksi entitas mengarang |
+| `summarizer/laporan_mingguan.py` | Sintesis ringkasan+saran per matra lalu roll-up keseluruhan |
 | `run.py` | CLI untuk memproses satu file artikel |
 | `notebooks/` | Eksplorasi & penyetelan prompt |
 | `data/input/` | Artikel uji (.txt: baris 1 = judul, sisanya = isi) |
@@ -90,16 +92,20 @@ rubrik akurasi.
 
 ## Pilihan penyedia & model
 
-Penyedia aktif: **Ollama** — model open-weight yang dijalankan sendiri.
-Diganti dari Gemini pada Agustus 2026 karena tiga alasan:
+Penyedia aktif: **Ollama** — model open-weight yang dijalankan sendiri di
+infrastruktur lokal, bukan API pihak ketiga. Tiga alasan yang berlaku untuk
+konfigurasi ini:
 
-1. **Kuota.** Free tier Gemini hanya memuat ~10 artikel/hari di tier kuat
-   (angka lengkap di bawah). Iterasi 2 (crawler harian) melewati batas itu
-   sejak hari pertama.
+1. **Kuota.** Tidak ada batas request harian — yang membatasi volume
+   pemrosesan hanya waktu inferensi (lihat tabel waktu di bawah).
 2. **Biaya.** Tidak ada tagihan per token; biayanya perangkat keras yang
    memang harus disediakan instansi.
 3. **Kedaulatan data.** Teks berita tidak keluar dari mesin sendiri —
    pertimbangan yang wajar untuk sistem OSINT pertahanan.
+
+(Riwayat lengkap kenapa konfigurasi ini yang dipilih — termasuk penyedia lain
+yang sempat dicoba — ada di bagian "Penyedia alternatif" di bawah dan di
+`lainnya/RIWAYAT-PROYEK.md`.)
 
 | Tahap | Model | Alasan |
 |---|---|---|
@@ -182,20 +188,20 @@ Perpindahan ke server instansi **tidak mengubah kode** — cukup ganti
 `OLLAMA_HOST` di `.env` ke alamat server (lihat "Kalau nanti pindah
 penyedia/host" di bawah).
 
-### Penyedia lama (Gemini) — dipertahankan untuk pembanding
+## Penyedia alternatif (Gemini) — untuk pembanding evaluasi
 
-Set `PENYEDIA=gemini` di `.env` untuk menjalankannya kembali. Baseline skor
-rubrik yang ada dihasilkan olehnya
-(`data/eval/hasil_evaluasi_baseline_gemini.csv`), jadi kemampuan menjalankan
-ulang masih diperlukan untuk perbandingan yang adil.
+Set `PENYEDIA=gemini` di `.env` untuk menjalankannya. Baseline skor rubrik
+yang ada dihasilkan olehnya (`data/eval/hasil_evaluasi_baseline_gemini.csv`),
+jadi kemampuan menjalankan ulang masih diperlukan untuk perbandingan yang
+adil. Bukan konfigurasi yang dipakai produksi — batasannya dicatat di bawah
+supaya tidak diulangi kalau suatu saat dipertimbangkan lagi.
 
 | Tahap | Model lama |
 |---|---|
 | Klasifikasi | `gemini-3.5-flash-lite` |
 | Ekstraksi + ringkasan | `gemini-3.6-flash` |
 
-**Batas free tier terkonfirmasi lewat dashboard resmi** (ai.dev/rate-limit,
-dicek 12 Agustus 2026 — bukan estimasi/tebakan dari error message lagi):
+**Batas free tier** (dikonfirmasi lewat dashboard resmi ai.dev/rate-limit):
 
 | Model | RPM (per menit) | RPD (per hari) | TPM |
 |---|---|---|---|
@@ -205,14 +211,11 @@ dicek 12 Agustus 2026 — bukan estimasi/tebakan dari error message lagi):
 Tier kuat (dipakai `MODEL_RINGKASAN`) **25x lebih ketat** RPD-nya dan **3x**
 lebih ketat RPM-nya dibanding tier lite (dipakai `MODEL_KLASIFIKASI`). Dua
 request/artikel (ekstraksi + ringkasan) di tier kuat → **~10 artikel/hari**
-maksimum. RPM 5 juga berarti pemrosesan tidak boleh terlalu cepat beruntun
-walau RPD masih tersisa. Angka ini dikonfirmasi setelah dashboard
-menunjukkan peak usage 21/20 dan 24/20 (RPD terlewati dua hari berturut-turut,
-11-12 Agustus 2026). Relevan untuk proposal pendanaan: dengan target update
-harian dan jumlah sumber berita lebih dari 10/hari, tier gratis tidak cukup
-begitu Iterasi 2 (crawler otomatis) berjalan penuh — kecuali tahap ringkasan
-juga diturunkan ke varian lite (trade-off kualitas vs kuota, lihat diskusi
-di CATATAN-ITERASI-2.md).
+maksimum, tidak cukup untuk crawler yang jalan tiap hari dengan lebih dari
+10 sumber berita — kecuali tahap ringkasan juga diturunkan ke varian lite
+(trade-off kualitas vs kuota, lihat diskusi di
+`lainnya/CATATAN-SIKLUS-2.md`). RPM 5 juga berarti pemrosesan tidak boleh
+terlalu cepat beruntun walau RPD masih tersisa.
 
 **`gemini-2.5-flash` BUKAN pengganti yang kompatibel** untuk model tier kuat:
 model ini tidak mendukung `response_format` terstruktur lewat Interactions
@@ -237,15 +240,14 @@ Seluruh kode yang menyentuh SDK/HTTP penyedia terkurung di
 | Ganti runtime (mis. vLLM/TGI) atau kembali ke API berbayar | Tambah satu kelas di `penyedia.py` + daftarkan di `buat_penyedia()` |
 
 `prompts.py` dan `schema.py` tidak tersentuh di ketiga skenario, jadi hasil
-penyetelan prompt dan struktur data tidak hilang saat berganti penyedia. Ini
-bukan abstraksi spekulatif — proyek ini sudah berpindah dua kali
-(Claude → Gemini → Ollama) dan direncanakan berpindah host sekali lagi saat
-diserahkan ke instansi.
+penyetelan prompt dan struktur data tidak hilang saat berganti penyedia —
+relevan terutama untuk skenario paling mungkin ke depan: berpindah host saat
+sistem ini diserahkan ke instansi (`OLLAMA_HOST` saja yang berubah).
 
 ## Catatan
 
 - `data/input/contoh-berita.txt` adalah **data uji fiktif**, hanya untuk memastikan
   pipeline berjalan. Ganti dengan artikel asli sebelum evaluasi kualitas.
 - Setiap artikel asli sebaiknya dicatat `url_asli`, `nama_media`, dan
-  `tanggal_akses`-nya sejak sekarang — akan dibutuhkan di Iterasi 2 dan untuk
+  `tanggal_akses`-nya sejak sekarang — akan dibutuhkan di Siklus 2 dan untuk
   halaman "Tentang Data".

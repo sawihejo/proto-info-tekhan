@@ -13,15 +13,16 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routers import admin, auth, berita
+from .routers import admin, akun, auth, berita, mingguan
 
 app = FastAPI(
     title="API Dashboard Berita Teknologi Pertahanan",
     description=(
-        "API dashboard OSINT berita teknologi pertahanan. Endpoint publik "
-        "bersifat read-only; endpoint /api/admin butuh token admin. "
-        "Seluruh ringkasan dihasilkan AI dan harus diperlakukan sebagai "
-        "bantuan telaah, bukan pengganti sumber aslinya."
+        "API dashboard OSINT berita teknologi pertahanan. Login wajib untuk "
+        "seluruh endpoint kecuali /api/auth/login dan /health; endpoint "
+        "/api/admin dan /api/akun mensyaratkan peran tertentu. Seluruh "
+        "ringkasan dihasilkan AI dan harus diperlakukan sebagai bantuan "
+        "telaah, bukan pengganti sumber aslinya."
     ),
     version="0.1.0",
 )
@@ -51,8 +52,10 @@ app.add_middleware(
 )
 
 app.include_router(berita.router)
+app.include_router(mingguan.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(akun.router)
 
 
 @app.get("/health", tags=["sistem"])

@@ -6,7 +6,7 @@ dulu dengan pencocokan kata kunci berarti hanya berita yang lolos filter yang
 tugas AI — yang disaring di sini cuma negaranya.
 
 Kata kunci tiap negara dipecah TIGA tingkat, hasil review manual putaran
-pertama (lihat backend/CATATAN-ITERASI-2.md), bukan diasumsikan dari awal:
+pertama (lihat lainnya/CATATAN-SIKLUS-2.md), bukan diasumsikan dari awal:
 
 - PLATFORM : nama produk/program yang nyaris selalu spesifik negara itu
              (Rafale, KF-21, Bayraktar) — cukup berdiri sendiri.
@@ -62,10 +62,10 @@ class ProfilNegara:
     kecuali: list[str] = field(default_factory=list)
 
 
-# Cakupan Iterasi 4: seluruh 11 negara brief bagian 3 sudah berkata kunci.
+# Cakupan Siklus 4: seluruh 11 negara brief bagian 3 sudah berkata kunci.
 #
-# Lima yang pertama (IDN, FRA, TUR, KOR, USA) diverifikasi pada Iterasi 2.
-# Enam berikutnya ditambahkan pada Iterasi 4 dengan cara yang sama: didaftar,
+# Lima yang pertama (IDN, FRA, TUR, KOR, USA) diverifikasi pada Siklus 2.
+# Enam berikutnya ditambahkan pada Siklus 4 dengan cara yang sama: didaftar,
 # lalu diuji regresi terhadap berita yang sudah tersimpan sebelum di-commit
 # (lihat crawler/uji_filter.py). Yang tidak lolos diturunkan tingkat atau
 # dibuang, bukan dibiarkan.
@@ -152,7 +152,21 @@ PROFIL: list[ProfilNegara] = [
             "lockheed martin", "boeing", "raytheon", "northrop grumman",
             "general dynamics", "pentagon",
         ],
-        negara=["united states", "u.s.", "us military", "american", "washington"],
+        negara=[
+            "united states", "u.s.", "american", "washington",
+            # "US" tanpa titik TIDAK ditambahkan sendirian -- itu juga kata
+            # ganti biasa ("with us", "help us") dan akan memicu false
+            # positive di berita yang sama sekali bukan soal AS. Frasa dua
+            # kata di bawah aman karena selalu spesifik ke militer AS, sama
+            # seperti "us military" yang sudah lebih dulu ada di sini.
+            # Ditambahkan setelah artikel "US Marines roam far and wide from
+            # temporary Darwin base" salah terklasifikasi sebagai Prancis --
+            # judulnya pakai "US" tanpa titik sehingga tidak pernah cocok
+            # dengan kata kunci NEGARA di judul, dan bobot judul yang
+            # seharusnya menang telak tidak pernah aktif.
+            "us military", "us marines", "us marine corps", "us forces",
+            "us troops", "us army", "us navy", "us air force",
+        ],
     ),
     # -----------------------------------------------------------------------
     # Negara cakupan brief bagian 3 yang BELUM punya kata kunci crawler.
@@ -246,7 +260,7 @@ PROFIL: list[ProfilNegara] = [
         # platform di kedua negara, tiap artikel FREMM akan memicu tarik-menarik
         # penentuan pelaku. Sebagai entitas, Italia baru dihitung kalau
         # artikelnya benar-benar menyebut Italia — dan perilaku FRA yang sudah
-        # diverifikasi Iterasi 2 tidak berubah sama sekali.
+        # diverifikasi Siklus 2 tidak berubah sama sekali.
         #
         # "leonardo" juga di sini karena bertabrakan dengan nama orang.
         entitas=[
@@ -387,6 +401,17 @@ def tentukan_peran(cocokan: dict[str, list[str]], judul: str = "") -> dict[str, 
     sudut pandang Indonesia (brief bagian 1), jadi kalau Indonesia disebut
     bersama negara lain, negara MITRA-nya yang jadi pelaku — Indonesia
     dicatat sebagai pihak terlibat.
+
+    SKOR SERI TIDAK DIPAKSA MEMILIH. Versi sebelumnya memakai `max()` polos,
+    yang saat skor seri diam-diam memenangkan kandidat yang lebih dulu
+    terdaftar di `PROFIL` — bukan karena buktinya lebih kuat, cuma kebetulan
+    urutan list. Kasus nyata: artikel "US Marines roam far and wide..." yang
+    cuma menyebut Prancis sekali secara sampingan di badan teks (skor 1) dan
+    AS juga cuma skor 1 (sebelum kata kunci judul AS diperbaiki) — Prancis
+    menang semata karena terdaftar sebelum Amerika Serikat di PROFIL. Kalau
+    skornya masih seri setelah pembobotan, jangan tentukan pelaku sama
+    sekali: semua negara yang cocok dicatat 'terlibat', menunggu tinjauan
+    manual lewat panel admin alih-alih ditebak lewat urutan list.
     """
     if not cocokan:
         return {}
@@ -404,8 +429,14 @@ def tentukan_peran(cocokan: dict[str, list[str]], judul: str = "") -> dict[str, 
         return total
 
     kandidat = [k for k in cocokan if k != "IDN"] or list(cocokan)
-    pelaku = max(kandidat, key=skor)
+    skor_kandidat = {kode: skor(kode) for kode in kandidat}
+    skor_maks = max(skor_kandidat.values())
+    pemenang = [kode for kode, s in skor_kandidat.items() if s == skor_maks]
 
+    if len(pemenang) > 1:
+        return {kode: "terlibat" for kode in cocokan}
+
+    pelaku = pemenang[0]
     return {kode: ("pelaku" if kode == pelaku else "terlibat") for kode in cocokan}
 
 

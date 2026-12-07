@@ -1,0 +1,30 @@
+[
+  {
+    "matra": "darat",
+    "nama": "UGV Pindad-Telkom University/INACOS",
+    "jenis": "Kendaraan darat nirawak (UGV), fungsi logistik dan operasi medan sulit",
+    "status": "prototipe/riset, belum operasional",
+    "catatan": "Pengujian meliputi sistem penggerak, pengereman, kemudi, dan kendali jarak jauh. Belum ada informasi terbuka UGV otonom yang dipakai sebagai alutsista operasional standar TNI."
+  },
+  {
+    "matra": "darat",
+    "nama": "Maung 4x4",
+    "jenis": "Kendaraan taktis ringan, berawak",
+    "status": "operasional, produksi dalam negeri (Pindad)",
+    "catatan": "Bukan kendaraan otonom/nirawak; pembanding tingkat kesiapan industri kendaraan tempur ringan dalam negeri, bukan pembanding kemampuan UGV."
+  },
+  {
+    "matra": "laut",
+    "nama": "Frankenthal Class MHV-60",
+    "jenis": "Mine Countermeasures Vessel (MCMV), kapal pemburu/penyapu ranjau berawak skala penuh",
+    "status": "operasional, TNI AL",
+    "catatan": "Produksi Abeking & Rasmussen (Jerman), lambung baja non-magnetik. Beroperasi di perairan pesisir maupun laut lepas, berbeda kelas dari USV permukaan tanpa awak untuk zona litoral sangat dangkal."
+  },
+  {
+    "matra": "udara",
+    "nama": "Dassault Falcon 8X",
+    "jenis": "Business jet jarak jauh, angkut VIP/VVIP",
+    "status": "operasional, TNI AU (Skadron Udara 17, Lanud Halim Perdanakusuma)",
+    "catatan": "Tiga unit diterima 2022, 2024, dan 2026. Jangkauan sekitar 11.900 km, bukan pesawat tempur, tanpa persenjataan atau radar tempur."
+  }
+]

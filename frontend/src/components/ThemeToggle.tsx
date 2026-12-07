@@ -26,7 +26,7 @@ export default function ThemeToggle() {
           title={o.label}
           onClick={() => setTema(o.nilai)}
           data-active={tema === o.nilai ? "true" : "false"}
-          className="neu-press cursor-pointer rounded-[10px] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] data-[active=true]:bg-[var(--surface)] data-[active=true]:text-[var(--accent)] data-[active=true]:shadow-[2px_2px_6px_var(--shadow-dark),-2px_-2px_6px_var(--shadow-light)]"
+          className="neu-press cursor-pointer rounded-[10px] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] data-[active=true]:bg-[var(--surface)] data-[active=true]:text-[var(--accent-text)] data-[active=true]:shadow-[2px_2px_6px_var(--shadow-dark),-2px_-2px_6px_var(--shadow-light)]"
         >
           <span aria-hidden className="text-sm leading-none">
             {o.ikon}

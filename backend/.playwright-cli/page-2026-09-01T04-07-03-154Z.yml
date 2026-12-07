@@ -1,0 +1,2570 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - link "DT Dashboard Berita Teknologi Pertahanan Prototipe OSINT · Indonesia & 10 negara mitra kerja sama militer" [ref=e4] [cursor=pointer]:
+      - /url: /
+      - generic [ref=e5]: DT
+      - generic [ref=e6]:
+        - heading "Dashboard Berita Teknologi Pertahanan" [level=1] [ref=e7]
+        - paragraph [ref=e8]: Prototipe OSINT · Indonesia & 10 negara mitra kerja sama militer
+    - navigation [ref=e9]:
+      - link "Dashboard" [ref=e10] [cursor=pointer]:
+        - /url: /
+      - link "Tentang Data" [ref=e11] [cursor=pointer]:
+        - /url: /tentang-data
+      - radiogroup "Pilih tema tampilan" [ref=e12]:
+        - radio "Sistem" [checked] [ref=e13] [cursor=pointer]: ◐
+        - radio "Terang" [ref=e15] [cursor=pointer]: ☀
+        - radio "Gelap" [ref=e17] [cursor=pointer]: ☾
+      - link "Masuk Admin" [ref=e19] [cursor=pointer]:
+        - /url: /admin/login
+    - generic [ref=e20]:
+      - paragraph [ref=e21]: Crawl terakhir
+      - paragraph [ref=e22]: 31/8/2026, 10.18.32
+  - main [ref=e23]:
+    - generic [ref=e24]:
+      - generic [ref=e25]:
+        - generic [ref=e27]:
+          - heading "Monitoring Mingguan" [level=2] [ref=e28]
+          - paragraph [ref=e29]: Periode 24 Agu - 30 Agu 2026 · 92 berita relevan
+        - generic [ref=e30]:
+          - button "Keseluruhan" [ref=e31] [cursor=pointer]
+          - button "Darat" [ref=e32] [cursor=pointer]
+          - button "Laut" [ref=e33] [cursor=pointer]
+          - button "Udara" [ref=e34] [cursor=pointer]
+          - button "Siber" [ref=e35] [cursor=pointer]
+          - button "Lintas-matra" [ref=e36] [cursor=pointer]
+        - generic [ref=e37]:
+          - generic [ref=e38]:
+            - paragraph [ref=e39]: Simpulan
+            - paragraph [ref=e40]: Minggu ini, tren pengembangan teknologi pertahanan menunjukkan fokus pada modernisasi sistem yang terintegrasi dan adaptif terhadap ancaman baru, terutama di bidang udara, laut, dan siber. Amerika Serikat tetap menjadi pusat kegiatan utama, dengan pengembangan kendaraan tempur seperti M1E3 Abrams dan XM30 Wolf, serta peningkatan kemampuan radar dan sistem peluncur rudal di laut. Di sisi udara, Turki mencapai milestone dengan penerbangan Hürjet, sementara negara-negara seperti India dan Eropa terus mendorong pengembangan senjata canggih seperti AMCA dan HIMARS. Di bidang siber, upaya modernisasi pertahanan siber dan pengembangan teknologi anti-ballistik menjadi fokus, dengan peningkatan investasi dan kolaborasi antar negara. Meski demikian, beberapa proyek menghadapi tantangan teknis atau finansial, menunjukkan kompleksitas dalam implementasi teknologi pertahanan modern. Pola ini menunjukkan kecenderungan global untuk meningkatkan kesiapan pertahanan melalui inovasi dan kerja sama internasional, dengan penekanan pada kecepatan, akurasi, dan adaptasi terhadap ancaman yang terus berubah.
+            - button "Selengkapnya" [ref=e41] [cursor=pointer]
+          - generic [ref=e42]:
+            - paragraph [ref=e43]: Saran pemantauan
+            - list [ref=e44]:
+              - listitem [ref=e45]:
+                - generic [ref=e46]: ›
+                - text: Pantau lebih dekat proyek pengembangan senjata canggih seperti AMCA dan HIMARS, terutama dalam konteks pengujian dan adopsi oleh negara-negara lain.
+              - listitem [ref=e47]:
+                - generic [ref=e48]: ›
+                - text: Perhatikan perkembangan sistem pertahanan siber dan kecerdasan buatan, terutama dari Amerika Serikat dan perusahaan teknologi global seperti Buntar Aerospace dan X-Bow Systems.
+              - listitem [ref=e49]:
+                - generic [ref=e50]: ›
+                - text: Lanjutkan pemantauan proyek pengembangan kapal otonom dan kapal selam, terutama dari Australia, Tiongkok, dan Pakistan, yang menunjukkan tren investasi dan inovasi di bidang pertahanan laut.
+      - generic [ref=e51]:
+        - generic [ref=e52]:
+          - generic [ref=e53]:
+            - heading "Tren dan Peringkat" [level=2] [ref=e54]
+            - paragraph [ref=e55]: Berita relevan per minggu, 12 minggu terakhir
+          - combobox "Saring tren menurut negara" [ref=e56] [cursor=pointer]:
+            - option "Semua negara" [selected]
+            - option "Amerika Serikat"
+            - option "Australia"
+            - option "India"
+            - option "Italia"
+            - option "Korea Selatan"
+            - option "Prancis"
+            - option "Qatar"
+            - option "Rusia"
+            - option "Tiongkok"
+            - option "Turki"
+        - generic [ref=e57]:
+          - generic [ref=e58]: Semua negara
+          - generic [ref=e64]:
+            - paragraph [ref=e65]: Alutsista paling sering disebut
+            - list [ref=e66]:
+              - listitem [ref=e67]:
+                - generic [ref=e68]: "1"
+                - generic [ref=e69]: XM30
+                - generic [ref=e72]: "2"
+              - listitem [ref=e73]:
+                - generic [ref=e74]: "2"
+                - generic [ref=e75]: SCALP
+                - generic [ref=e78]: "2"
+              - listitem [ref=e79]:
+                - generic [ref=e80]: "3"
+                - generic [ref=e81]: F-15EX
+                - generic [ref=e84]: "2"
+              - listitem [ref=e85]:
+                - generic [ref=e86]: "4"
+                - generic [ref=e87]: Advanced Medium Combat Aircraft (AMCA)
+                - generic [ref=e90]: "2"
+              - listitem [ref=e91]:
+                - generic [ref=e92]: "5"
+                - generic [ref=e93]: HÜRJET
+                - generic [ref=e96]: "2"
+              - listitem [ref=e97]:
+                - generic [ref=e98]: "6"
+                - generic [ref=e99]: XM30 Wolf
+                - generic [ref=e102]: "2"
+    - generic [ref=e104]:
+      - generic [ref=e105]:
+        - generic [ref=e106]: Periode
+        - generic [ref=e107]:
+          - textbox [ref=e108]: 2026-01-01
+          - generic [ref=e109]: "-"
+          - textbox [ref=e110]: 2026-12-31
+        - generic [ref=e111]:
+          - button "2026 (default)" [ref=e112] [cursor=pointer]
+          - button "2025" [ref=e113] [cursor=pointer]
+          - button "Semua data" [ref=e114] [cursor=pointer]
+      - generic [ref=e115]:
+        - generic [ref=e116]: Matra
+        - button "Darat" [ref=e117] [cursor=pointer]
+        - button "Laut" [ref=e118] [cursor=pointer]
+        - button "Udara" [ref=e119] [cursor=pointer]
+        - button "Siber" [ref=e120] [cursor=pointer]
+        - button "Lintas-matra" [ref=e121] [cursor=pointer]
+      - generic [ref=e122]:
+        - generic [ref=e123]: Negara
+        - button "Semua negara" [ref=e125] [cursor=pointer]:
+          - generic [ref=e127]: ▼
+      - button "Atur ulang" [ref=e128] [cursor=pointer]
+    - generic [ref=e129]:
+      - generic [ref=e130]:
+        - generic [ref=e131]:
+          - generic [ref=e133]:
+            - heading "Sebaran berita & jaringan kerja sama" [level=2] [ref=e134]
+            - paragraph [ref=e135]: Arahkan kursor ke negara untuk menyorot; klik untuk mengunci fokus.
+          - generic [ref=e136]:
+            - paragraph [ref=e137]: Fokus
+            - paragraph [ref=e138]: Semua negara
+        - generic [ref=e139]: Memuat globe…
+        - generic [ref=e141]:
+          - generic [ref=e142]:
+            - paragraph [ref=e143]: Total berita
+            - paragraph [ref=e144]: "217"
+          - generic [ref=e145]:
+            - paragraph [ref=e146]: Negara aktif
+            - paragraph [ref=e147]: "11"
+            - paragraph [ref=e148]: dari 11 negara
+          - generic [ref=e149]:
+            - paragraph [ref=e150]: Berita kerja sama
+            - paragraph [ref=e151]: "212"
+            - paragraph [ref=e152]: di luar pengembangan domestik
+          - generic [ref=e153]:
+            - paragraph [ref=e154]: Matra dipilih
+            - paragraph [ref=e155]: "5"
+            - paragraph [ref=e156]: dari 5 matra
+      - generic [ref=e157]:
+        - generic [ref=e158]:
+          - generic [ref=e159]:
+            - heading "Daftar berita" [level=2] [ref=e160]
+            - paragraph [ref=e161]: Seluruh negara pada filter aktif
+          - generic [ref=e162]: "217"
+        - list [ref=e163]:
+          - listitem [ref=e164]:
+            - button "AMERIKA SERIKAT 30 Agu 2026 U.S. Army’s newest tank prototype heads to 1st Cavalry Division Darat Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e165] [cursor=pointer]:
+              - generic [ref=e166]:
+                - generic [ref=e167]: AMERIKA SERIKAT
+                - generic [ref=e168]: 30 Agu 2026
+              - paragraph [ref=e169]: U.S. Army’s newest tank prototype heads to 1st Cavalry Division
+              - generic [ref=e170]:
+                - generic [ref=e171]: Darat
+                - generic [ref=e172]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e173]: Crawler
+                - generic [ref=e175]: Defence Blog
+          - listitem [ref=e176]:
+            - button "TURKI 30 Agu 2026 First serial HÜRJET jet completes maiden flight Udara Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e177] [cursor=pointer]:
+              - generic [ref=e178]:
+                - generic [ref=e179]: TURKI
+                - generic [ref=e180]: 30 Agu 2026
+              - paragraph [ref=e181]: First serial HÜRJET jet completes maiden flight
+              - generic [ref=e182]:
+                - generic [ref=e183]: Udara
+                - generic [ref=e184]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e185]: Crawler
+                - generic [ref=e187]: Defence Blog
+          - listitem [ref=e188]:
+            - button "AMERIKA SERIKAT 30 Agu 2026 Ukrainian drone maker lands $10.4 million funding round Siber Lainnya Crawler Defence Blog" [ref=e189] [cursor=pointer]:
+              - generic [ref=e190]:
+                - generic [ref=e191]: AMERIKA SERIKAT
+                - generic [ref=e192]: 30 Agu 2026
+              - paragraph [ref=e193]: Ukrainian drone maker lands $10.4 million funding round
+              - generic [ref=e194]:
+                - generic [ref=e195]: Siber
+                - generic [ref=e196]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e197]: Crawler
+                - generic [ref=e199]: Defence Blog
+          - listitem [ref=e200]:
+            - button "RUSIA 30 Agu 2026 Rheinmetall and KNDS joint venture in Lithuania readies Leopard 2 tanks damaged in combat for return to Ukraine with German funding Lintas-matra Latihan Bersama Crawler Defence Industry Europe" [ref=e201] [cursor=pointer]:
+              - generic [ref=e202]:
+                - generic [ref=e203]: RUSIA
+                - generic [ref=e204]: 30 Agu 2026
+              - paragraph [ref=e205]: Rheinmetall and KNDS joint venture in Lithuania readies Leopard 2 tanks damaged in combat for return to Ukraine with German funding
+              - generic [ref=e206]:
+                - generic [ref=e207]: Lintas-matra
+                - generic [ref=e208]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e209]: Crawler
+                - generic [ref=e211]: Defence Industry Europe
+          - listitem [ref=e212]:
+            - button "AMERIKA SERIKAT 30 Agu 2026 RTX CEO says air and missile defense demand is reshaping Raytheon growth as Patriot, AMRAAM and LTAMDS orders drive capacity expansion Lintas-matra Pengadaan/Transfer Alutsista Crawler Defence Industry Europe" [ref=e213] [cursor=pointer]:
+              - generic [ref=e214]:
+                - generic [ref=e215]: AMERIKA SERIKAT
+                - generic [ref=e216]: 30 Agu 2026
+              - paragraph [ref=e217]: RTX CEO says air and missile defense demand is reshaping Raytheon growth as Patriot, AMRAAM and LTAMDS orders drive capacity expansion
+              - generic [ref=e218]:
+                - generic [ref=e219]: Lintas-matra
+                - generic [ref=e220]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e221]: Crawler
+                - generic [ref=e223]: Defence Industry Europe
+          - listitem [ref=e224]:
+            - button "AMERIKA SERIKAT 30 Agu 2026 General Dynamics delivers XM30 Wolf prototype for U.S. Army field trials at Fort Hood under $45 billion Bradley replacement program Darat Pengadaan/Transfer Alutsista Crawler Defence Industry Europe" [ref=e225] [cursor=pointer]:
+              - generic [ref=e226]:
+                - generic [ref=e227]: AMERIKA SERIKAT
+                - generic [ref=e228]: 30 Agu 2026
+              - paragraph [ref=e229]: General Dynamics delivers XM30 Wolf prototype for U.S. Army field trials at Fort Hood under $45 billion Bradley replacement program
+              - generic [ref=e230]:
+                - generic [ref=e231]: Darat
+                - generic [ref=e232]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e233]: Crawler
+                - generic [ref=e235]: Defence Industry Europe
+          - listitem [ref=e236]:
+            - button "AMERIKA SERIKAT 30 Agu 2026 Robin Radar Systems opens larger U.S. center in Northern Virginia after IRIS drone radar sales jump 75% amid growing counter-drone demand Lintas-matra Lainnya Crawler Defence Industry Europe" [ref=e237] [cursor=pointer]:
+              - generic [ref=e238]:
+                - generic [ref=e239]: AMERIKA SERIKAT
+                - generic [ref=e240]: 30 Agu 2026
+              - paragraph [ref=e241]: Robin Radar Systems opens larger U.S. center in Northern Virginia after IRIS drone radar sales jump 75% amid growing counter-drone demand
+              - generic [ref=e242]:
+                - generic [ref=e243]: Lintas-matra
+                - generic [ref=e244]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e245]: Crawler
+                - generic [ref=e247]: Defence Industry Europe
+          - listitem [ref=e248]:
+            - button "AMERIKA SERIKAT 30 Agu 2026 L3Harris says mission-networking demonstration connected dispersed U.S. Army formations for threat sensing, data sharing and response Lintas-matra Lainnya Crawler Defence Industry Europe" [ref=e249] [cursor=pointer]:
+              - generic [ref=e250]:
+                - generic [ref=e251]: AMERIKA SERIKAT
+                - generic [ref=e252]: 30 Agu 2026
+              - paragraph [ref=e253]: L3Harris says mission-networking demonstration connected dispersed U.S. Army formations for threat sensing, data sharing and response
+              - generic [ref=e254]:
+                - generic [ref=e255]: Lintas-matra
+                - generic [ref=e256]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e257]: Crawler
+                - generic [ref=e259]: Defence Industry Europe
+          - listitem [ref=e260]:
+            - button "AMERIKA SERIKAT 30 Agu 2026 U.S. Navy says SPY-6-equipped Arleigh Burke-class Flight III destroyer USS Ted Stevens will strengthen fleet air and missile defense Laut Lainnya Crawler Defence Industry Europe" [ref=e261] [cursor=pointer]:
+              - generic [ref=e262]:
+                - generic [ref=e263]: AMERIKA SERIKAT
+                - generic [ref=e264]: 30 Agu 2026
+              - paragraph [ref=e265]: U.S. Navy says SPY-6-equipped Arleigh Burke-class Flight III destroyer USS Ted Stevens will strengthen fleet air and missile defense
+              - generic [ref=e266]:
+                - generic [ref=e267]: Laut
+                - generic [ref=e268]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e269]: Crawler
+                - generic [ref=e271]: Defence Industry Europe
+          - listitem [ref=e272]:
+            - button "AUSTRALIA 30 Agu 2026 HMAS Stuart joins 2026 Regional Presence Deployment program Lintas-matra Latihan Bersama Crawler Asia Pacific Defence Reporter" [ref=e273] [cursor=pointer]:
+              - generic [ref=e274]:
+                - generic [ref=e275]: AUSTRALIA
+                - generic [ref=e276]: 30 Agu 2026
+              - paragraph [ref=e277]: HMAS Stuart joins 2026 Regional Presence Deployment program
+              - generic [ref=e278]:
+                - generic [ref=e279]: Lintas-matra
+                - generic [ref=e280]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e281]: Crawler
+                - generic [ref=e283]: Asia Pacific Defence Reporter
+          - listitem [ref=e284]:
+            - button "AUSTRALIA 30 Agu 2026 Q-CTRL demos maritime GPS-free quantum gravimetric navigation Lintas-matra Lainnya Crawler Asia Pacific Defence Reporter" [ref=e285] [cursor=pointer]:
+              - generic [ref=e286]:
+                - generic [ref=e287]: AUSTRALIA
+                - generic [ref=e288]: 30 Agu 2026
+              - paragraph [ref=e289]: Q-CTRL demos maritime GPS-free quantum gravimetric navigation
+              - generic [ref=e290]:
+                - generic [ref=e291]: Lintas-matra
+                - generic [ref=e292]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e293]: Crawler
+                - generic [ref=e295]: Asia Pacific Defence Reporter
+          - listitem [ref=e296]:
+            - button "AMERIKA SERIKAT 30 Agu 2026 Lockheed Martin tests new JR3 rocket for HIMARS Lintas-matra Lainnya Crawler Defence Blog" [ref=e297] [cursor=pointer]:
+              - generic [ref=e298]:
+                - generic [ref=e299]: AMERIKA SERIKAT
+                - generic [ref=e300]: 30 Agu 2026
+              - paragraph [ref=e301]: Lockheed Martin tests new JR3 rocket for HIMARS
+              - generic [ref=e302]:
+                - generic [ref=e303]: Lintas-matra
+                - generic [ref=e304]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e305]: Crawler
+                - generic [ref=e307]: Defence Blog
+          - listitem [ref=e308]:
+            - 'button "PRANCIS 30 Agu 2026 Hangors in the Bay: Pakistan’s Submarine Strategy Unfolds Laut Latihan Bersama Crawler Bharat Shakti" [ref=e309] [cursor=pointer]':
+              - generic [ref=e310]:
+                - generic [ref=e311]: PRANCIS
+                - generic [ref=e312]: 30 Agu 2026
+              - paragraph [ref=e313]: "Hangors in the Bay: Pakistan’s Submarine Strategy Unfolds"
+              - generic [ref=e314]:
+                - generic [ref=e315]: Laut
+                - generic [ref=e316]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e317]: Crawler
+                - generic [ref=e319]: Bharat Shakti
+          - listitem [ref=e320]:
+            - button "TURKI 30 Agu 2026 1st Hürjet to be delivered to Turkish Air Force completes flight Udara Latihan Bersama Crawler Daily Sabah (Pertahanan)" [ref=e321] [cursor=pointer]:
+              - generic [ref=e322]:
+                - generic [ref=e323]: TURKI
+                - generic [ref=e324]: 30 Agu 2026
+              - paragraph [ref=e325]: 1st Hürjet to be delivered to Turkish Air Force completes flight
+              - generic [ref=e326]:
+                - generic [ref=e327]: Udara
+                - generic [ref=e328]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e329]: Crawler
+                - generic [ref=e331]: Daily Sabah (Pertahanan)
+          - listitem [ref=e332]:
+            - button "AMERIKA SERIKAT 30 Agu 2026 U.S. Navy returns fully modernized USS North Dakota attack submarine to fleet early after major Block III overhaul at Portsmouth Laut Pengadaan/Transfer Alutsista Crawler Defence Industry Europe" [ref=e333] [cursor=pointer]:
+              - generic [ref=e334]:
+                - generic [ref=e335]: AMERIKA SERIKAT
+                - generic [ref=e336]: 30 Agu 2026
+              - paragraph [ref=e337]: U.S. Navy returns fully modernized USS North Dakota attack submarine to fleet early after major Block III overhaul at Portsmouth
+              - generic [ref=e338]:
+                - generic [ref=e339]: Laut
+                - generic [ref=e340]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e341]: Crawler
+                - generic [ref=e343]: Defence Industry Europe
+          - listitem [ref=e344]:
+            - button "TURKI 30 Agu 2026 Türkiye’s Second I-class Frigate Begins Sea Trials With Enlarged VLS Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e345] [cursor=pointer]:
+              - generic [ref=e346]:
+                - generic [ref=e347]: TURKI
+                - generic [ref=e348]: 30 Agu 2026
+              - paragraph [ref=e349]: Türkiye’s Second I-class Frigate Begins Sea Trials With Enlarged VLS
+              - generic [ref=e350]:
+                - generic [ref=e351]: Laut
+                - generic [ref=e352]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e353]: Crawler
+                - generic [ref=e355]: Naval News
+          - listitem [ref=e356]:
+            - button "TIONGKOK 30 Agu 2026 Uzbekistan confirms delivery of Chinese J-10 fighter jets Udara Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e357] [cursor=pointer]:
+              - generic [ref=e358]:
+                - generic [ref=e359]: TIONGKOK
+                - generic [ref=e360]: 30 Agu 2026
+              - paragraph [ref=e361]: Uzbekistan confirms delivery of Chinese J-10 fighter jets
+              - generic [ref=e362]:
+                - generic [ref=e363]: Udara
+                - generic [ref=e364]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e365]: Crawler
+                - generic [ref=e367]: Defence Blog
+          - listitem [ref=e368]:
+            - button "AMERIKA SERIKAT 30 Agu 2026 U.S. Army tests autonomous 257-foot vessel in Hawaii Lintas-matra Lainnya Crawler Defence Blog" [ref=e369] [cursor=pointer]:
+              - generic [ref=e370]:
+                - generic [ref=e371]: AMERIKA SERIKAT
+                - generic [ref=e372]: 30 Agu 2026
+              - paragraph [ref=e373]: U.S. Army tests autonomous 257-foot vessel in Hawaii
+              - generic [ref=e374]:
+                - generic [ref=e375]: Lintas-matra
+                - generic [ref=e376]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e377]: Crawler
+                - generic [ref=e379]: Defence Blog
+          - listitem [ref=e380]:
+            - button "AMERIKA SERIKAT 29 Agu 2026 GDLS delivers first XM30 Wolf vehicle to U.S. Army Darat Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e381] [cursor=pointer]:
+              - generic [ref=e382]:
+                - generic [ref=e383]: AMERIKA SERIKAT
+                - generic [ref=e384]: 29 Agu 2026
+              - paragraph [ref=e385]: GDLS delivers first XM30 Wolf vehicle to U.S. Army
+              - generic [ref=e386]:
+                - generic [ref=e387]: Darat
+                - generic [ref=e388]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e389]: Crawler
+                - generic [ref=e391]: Defence Blog
+          - listitem [ref=e392]:
+            - button "AMERIKA SERIKAT 29 Agu 2026 Lockheed Martin demos new battle manager suite for Guam Udara Pengadaan/Transfer Alutsista Crawler Asia Pacific Defence Reporter" [ref=e393] [cursor=pointer]:
+              - generic [ref=e394]:
+                - generic [ref=e395]: AMERIKA SERIKAT
+                - generic [ref=e396]: 29 Agu 2026
+              - paragraph [ref=e397]: Lockheed Martin demos new battle manager suite for Guam
+              - generic [ref=e398]:
+                - generic [ref=e399]: Udara
+                - generic [ref=e400]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e401]: Crawler
+                - generic [ref=e403]: Asia Pacific Defence Reporter
+          - listitem [ref=e404]:
+            - button "AUSTRALIA 29 Agu 2026 EGS Australia christens optionally crewed Fremantle 02 Laut Latihan Bersama Crawler Asia Pacific Defence Reporter" [ref=e405] [cursor=pointer]:
+              - generic [ref=e406]:
+                - generic [ref=e407]: AUSTRALIA
+                - generic [ref=e408]: 29 Agu 2026
+              - paragraph [ref=e409]: EGS Australia christens optionally crewed Fremantle 02
+              - generic [ref=e410]:
+                - generic [ref=e411]: Laut
+                - generic [ref=e412]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e413]: Crawler
+                - generic [ref=e415]: Asia Pacific Defence Reporter
+          - listitem [ref=e416]:
+            - button "TURKI terkait Indonesia 29 Agu 2026 Roketsan Tests Ground-Launched ÇAKIR Cruise Missile Against Land, Sea Targets Lintas-matra Latihan Bersama Crawler Naval News" [ref=e417] [cursor=pointer]:
+              - generic [ref=e418]:
+                - generic [ref=e419]: TURKI
+                - generic [ref=e420]: terkait Indonesia
+                - generic [ref=e421]: 29 Agu 2026
+              - paragraph [ref=e422]: Roketsan Tests Ground-Launched ÇAKIR Cruise Missile Against Land, Sea Targets
+              - generic [ref=e423]:
+                - generic [ref=e424]: Lintas-matra
+                - generic [ref=e425]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e426]: Crawler
+                - generic [ref=e428]: Naval News
+          - listitem [ref=e429]:
+            - button "PRANCIS 29 Agu 2026 La France a proposé des Missiles de croisière navals à la Suède Laut Pengadaan/Transfer Alutsista Crawler Opex360" [ref=e430] [cursor=pointer]:
+              - generic [ref=e431]:
+                - generic [ref=e432]: PRANCIS
+                - generic [ref=e433]: 29 Agu 2026
+              - paragraph [ref=e434]: La France a proposé des Missiles de croisière navals à la Suède
+              - generic [ref=e435]:
+                - generic [ref=e436]: Laut
+                - generic [ref=e437]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e438]: Crawler
+                - generic [ref=e440]: Opex360
+          - listitem [ref=e441]:
+            - button "AMERIKA SERIKAT 28 Agu 2026 With AI hackers in mind, Air Forces Cyber develops defensive ‘campaign plan’ Siber Lainnya Crawler Breaking Defense" [ref=e442] [cursor=pointer]:
+              - generic [ref=e443]:
+                - generic [ref=e444]: AMERIKA SERIKAT
+                - generic [ref=e445]: 28 Agu 2026
+              - paragraph [ref=e446]: With AI hackers in mind, Air Forces Cyber develops defensive ‘campaign plan’
+              - generic [ref=e447]:
+                - generic [ref=e448]: Siber
+                - generic [ref=e449]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e450]: Crawler
+                - generic [ref=e452]: Breaking Defense
+          - listitem [ref=e453]:
+            - button "AMERIKA SERIKAT 28 Agu 2026 Military uses AV directed-energy system to ‘defeat’ drones at the border Lintas-matra Latihan Bersama Crawler Breaking Defense" [ref=e454] [cursor=pointer]:
+              - generic [ref=e455]:
+                - generic [ref=e456]: AMERIKA SERIKAT
+                - generic [ref=e457]: 28 Agu 2026
+              - paragraph [ref=e458]: Military uses AV directed-energy system to ‘defeat’ drones at the border
+              - generic [ref=e459]:
+                - generic [ref=e460]: Lintas-matra
+                - generic [ref=e461]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e462]: Crawler
+                - generic [ref=e464]: Breaking Defense
+          - listitem [ref=e465]:
+            - button "TURKI 28 Agu 2026 HAVELSAN Unveils AVISTA, New Underwater Autonomy Project Laut Pengembangan Domestik Crawler Naval News" [ref=e466] [cursor=pointer]:
+              - generic [ref=e467]:
+                - generic [ref=e468]: TURKI
+                - generic [ref=e469]: 28 Agu 2026
+              - paragraph [ref=e470]: HAVELSAN Unveils AVISTA, New Underwater Autonomy Project
+              - generic [ref=e471]:
+                - generic [ref=e472]: Laut
+                - generic [ref=e473]: Pengembangan Domestik
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e474]: Crawler
+                - generic [ref=e476]: Naval News
+          - listitem [ref=e477]:
+            - button "AMERIKA SERIKAT 28 Agu 2026 Taiwan-Bound Harpoon Coastal Defense System Scores Direct Hit in US Navy Test Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e478] [cursor=pointer]:
+              - generic [ref=e479]:
+                - generic [ref=e480]: AMERIKA SERIKAT
+                - generic [ref=e481]: 28 Agu 2026
+              - paragraph [ref=e482]: Taiwan-Bound Harpoon Coastal Defense System Scores Direct Hit in US Navy Test
+              - generic [ref=e483]:
+                - generic [ref=e484]: Laut
+                - generic [ref=e485]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e486]: Crawler
+                - generic [ref=e488]: Naval News
+          - listitem [ref=e489]:
+            - button "AMERIKA SERIKAT terkait Indonesia 28 Agu 2026 Air Force awards Boeing $131 billion ceiling contract for F-15 production, modernization Udara Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e490] [cursor=pointer]:
+              - generic [ref=e491]:
+                - generic [ref=e492]: AMERIKA SERIKAT
+                - generic [ref=e493]: terkait Indonesia
+                - generic [ref=e494]: 28 Agu 2026
+              - paragraph [ref=e495]: Air Force awards Boeing $131 billion ceiling contract for F-15 production, modernization
+              - generic [ref=e496]:
+                - generic [ref=e497]: Udara
+                - generic [ref=e498]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e499]: Crawler
+                - generic [ref=e501]: Defense News
+          - listitem [ref=e502]:
+            - button "AMERIKA SERIKAT 28 Agu 2026 US Welcomes India’s Javelin Deal, Opens Door to Co-Production as Modi Heads for SCO Darat Pengadaan/Transfer Alutsista Crawler Bharat Shakti" [ref=e503] [cursor=pointer]:
+              - generic [ref=e504]:
+                - generic [ref=e505]: AMERIKA SERIKAT
+                - generic [ref=e506]: 28 Agu 2026
+              - paragraph [ref=e507]: US Welcomes India’s Javelin Deal, Opens Door to Co-Production as Modi Heads for SCO
+              - generic [ref=e508]:
+                - generic [ref=e509]: Darat
+                - generic [ref=e510]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e511]: Crawler
+                - generic [ref=e513]: Bharat Shakti
+          - listitem [ref=e514]:
+            - button "TURKI 28 Agu 2026 Türkiye's next-gen cruise missile completes ground-launched tests Darat Pengadaan/Transfer Alutsista Crawler Daily Sabah (Pertahanan)" [ref=e515] [cursor=pointer]:
+              - generic [ref=e516]:
+                - generic [ref=e517]: TURKI
+                - generic [ref=e518]: 28 Agu 2026
+              - paragraph [ref=e519]: Türkiye's next-gen cruise missile completes ground-launched tests
+              - generic [ref=e520]:
+                - generic [ref=e521]: Darat
+                - generic [ref=e522]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e523]: Crawler
+                - generic [ref=e525]: Daily Sabah (Pertahanan)
+          - listitem [ref=e526]:
+            - button "INDIA 28 Agu 2026 India turns to private sector to ramp up missile production Udara Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e527] [cursor=pointer]:
+              - generic [ref=e528]:
+                - generic [ref=e529]: INDIA
+                - generic [ref=e530]: 28 Agu 2026
+              - paragraph [ref=e531]: India turns to private sector to ramp up missile production
+              - generic [ref=e532]:
+                - generic [ref=e533]: Udara
+                - generic [ref=e534]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e535]: Crawler
+                - generic [ref=e537]: Defense News
+          - listitem [ref=e538]:
+            - button "RUSIA 28 Agu 2026 Finland and Sweden team up to boost counter-drone defenses Lintas-matra Latihan Bersama Crawler Breaking Defense" [ref=e539] [cursor=pointer]:
+              - generic [ref=e540]:
+                - generic [ref=e541]: RUSIA
+                - generic [ref=e542]: 28 Agu 2026
+              - paragraph [ref=e543]: Finland and Sweden team up to boost counter-drone defenses
+              - generic [ref=e544]:
+                - generic [ref=e545]: Lintas-matra
+                - generic [ref=e546]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e547]: Crawler
+                - generic [ref=e549]: Breaking Defense
+          - listitem [ref=e550]:
+            - button "AMERIKA SERIKAT 28 Agu 2026 Les forces suédoises confirment leur intention de retirer leurs hélicoptères NH90 TTH du service en 2027 Udara Pengadaan/Transfer Alutsista Crawler Opex360" [ref=e551] [cursor=pointer]:
+              - generic [ref=e552]:
+                - generic [ref=e553]: AMERIKA SERIKAT
+                - generic [ref=e554]: 28 Agu 2026
+              - paragraph [ref=e555]: Les forces suédoises confirment leur intention de retirer leurs hélicoptères NH90 TTH du service en 2027
+              - generic [ref=e556]:
+                - generic [ref=e557]: Udara
+                - generic [ref=e558]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e559]: Crawler
+                - generic [ref=e561]: Opex360
+          - listitem [ref=e562]:
+            - button "AMERIKA SERIKAT 28 Agu 2026 F-35 lifetime price tag dips beneath $2 trillion even as buying costs rise Udara Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e563] [cursor=pointer]:
+              - generic [ref=e564]:
+                - generic [ref=e565]: AMERIKA SERIKAT
+                - generic [ref=e566]: 28 Agu 2026
+              - paragraph [ref=e567]: F-35 lifetime price tag dips beneath $2 trillion even as buying costs rise
+              - generic [ref=e568]:
+                - generic [ref=e569]: Udara
+                - generic [ref=e570]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e571]: Crawler
+                - generic [ref=e573]: Breaking Defense
+          - listitem [ref=e574]:
+            - button "TIONGKOK 27 Agu 2026 Air Force seeks more portable C2, comms approach after studying Epic Fury Udara Latihan Bersama Crawler Breaking Defense" [ref=e575] [cursor=pointer]:
+              - generic [ref=e576]:
+                - generic [ref=e577]: TIONGKOK
+                - generic [ref=e578]: 27 Agu 2026
+              - paragraph [ref=e579]: Air Force seeks more portable C2, comms approach after studying Epic Fury
+              - generic [ref=e580]:
+                - generic [ref=e581]: Udara
+                - generic [ref=e582]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e583]: Crawler
+                - generic [ref=e585]: Breaking Defense
+          - listitem [ref=e586]:
+            - button "PRANCIS 27 Agu 2026 HAL-Safran Sign Contract to Develop 3,500–4,000 Aravalli Helicopter Engines Udara Pengadaan/Transfer Alutsista Crawler Bharat Shakti" [ref=e587] [cursor=pointer]:
+              - generic [ref=e588]:
+                - generic [ref=e589]: PRANCIS
+                - generic [ref=e590]: 27 Agu 2026
+              - paragraph [ref=e591]: HAL-Safran Sign Contract to Develop 3,500–4,000 Aravalli Helicopter Engines
+              - generic [ref=e592]:
+                - generic [ref=e593]: Udara
+                - generic [ref=e594]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e595]: Crawler
+                - generic [ref=e597]: Bharat Shakti
+          - listitem [ref=e598]:
+            - button "INDIA 27 Agu 2026 Rolls-Royce, Safran vie for India’s next-generation fighter engine Lintas-matra Lainnya Crawler Defense News" [ref=e599] [cursor=pointer]:
+              - generic [ref=e600]:
+                - generic [ref=e601]: INDIA
+                - generic [ref=e602]: 27 Agu 2026
+              - paragraph [ref=e603]: Rolls-Royce, Safran vie for India’s next-generation fighter engine
+              - generic [ref=e604]:
+                - generic [ref=e605]: Lintas-matra
+                - generic [ref=e606]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e607]: Crawler
+                - generic [ref=e609]: Defense News
+          - listitem [ref=e610]:
+            - button "AMERIKA SERIKAT 27 Agu 2026 Japan approves mass production of 3D-printed interceptor drones Udara Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e611] [cursor=pointer]:
+              - generic [ref=e612]:
+                - generic [ref=e613]: AMERIKA SERIKAT
+                - generic [ref=e614]: 27 Agu 2026
+              - paragraph [ref=e615]: Japan approves mass production of 3D-printed interceptor drones
+              - generic [ref=e616]:
+                - generic [ref=e617]: Udara
+                - generic [ref=e618]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e619]: Crawler
+                - generic [ref=e621]: Defense News
+          - listitem [ref=e622]:
+            - button "AMERIKA SERIKAT 27 Agu 2026 Marines fielding new laser sights at School of Infantry Darat Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e623] [cursor=pointer]:
+              - generic [ref=e624]:
+                - generic [ref=e625]: AMERIKA SERIKAT
+                - generic [ref=e626]: 27 Agu 2026
+              - paragraph [ref=e627]: Marines fielding new laser sights at School of Infantry
+              - generic [ref=e628]:
+                - generic [ref=e629]: Darat
+                - generic [ref=e630]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e631]: Crawler
+                - generic [ref=e633]: Defense News
+          - listitem [ref=e634]:
+            - button "AMERIKA SERIKAT 27 Agu 2026 Pentagon awards contract in race to field cheaper interceptors, missiles Siber Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e635] [cursor=pointer]:
+              - generic [ref=e636]:
+                - generic [ref=e637]: AMERIKA SERIKAT
+                - generic [ref=e638]: 27 Agu 2026
+              - paragraph [ref=e639]: Pentagon awards contract in race to field cheaper interceptors, missiles
+              - generic [ref=e640]:
+                - generic [ref=e641]: Siber
+                - generic [ref=e642]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e643]: Crawler
+                - generic [ref=e645]: Defense News
+          - listitem [ref=e646]:
+            - button "INDIA 27 Agu 2026 India, UK Deepen Defence Cooperation with Focus on Fighter Engines, Naval Propulsion and Startups Lintas-matra Latihan Bersama Crawler Bharat Shakti" [ref=e647] [cursor=pointer]:
+              - generic [ref=e648]:
+                - generic [ref=e649]: INDIA
+                - generic [ref=e650]: 27 Agu 2026
+              - paragraph [ref=e651]: India, UK Deepen Defence Cooperation with Focus on Fighter Engines, Naval Propulsion and Startups
+              - generic [ref=e652]:
+                - generic [ref=e653]: Lintas-matra
+                - generic [ref=e654]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e655]: Crawler
+                - generic [ref=e657]: Bharat Shakti
+          - listitem [ref=e658]:
+            - button "PRANCIS 26 Agu 2026 Le français Naval Group va-t-il se faire souffler le contrat des sous-marins argentins ? Laut Pengadaan/Transfer Alutsista Crawler Opex360" [ref=e659] [cursor=pointer]:
+              - generic [ref=e660]:
+                - generic [ref=e661]: PRANCIS
+                - generic [ref=e662]: 26 Agu 2026
+              - paragraph [ref=e663]: Le français Naval Group va-t-il se faire souffler le contrat des sous-marins argentins ?
+              - generic [ref=e664]:
+                - generic [ref=e665]: Laut
+                - generic [ref=e666]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e667]: Crawler
+                - generic [ref=e669]: Opex360
+          - listitem [ref=e670]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 With UK military secrets, Ukraine could now build SCALP missiles at home - but it will take time Lintas-matra Latihan Bersama Crawler Defense News" [ref=e671] [cursor=pointer]:
+              - generic [ref=e672]:
+                - generic [ref=e673]: AMERIKA SERIKAT
+                - generic [ref=e674]: 26 Agu 2026
+              - paragraph [ref=e675]: With UK military secrets, Ukraine could now build SCALP missiles at home - but it will take time
+              - generic [ref=e676]:
+                - generic [ref=e677]: Lintas-matra
+                - generic [ref=e678]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e679]: Crawler
+                - generic [ref=e681]: Defense News
+          - listitem [ref=e682]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 Thomas Global Systems delivers 16 M1A2 Abrams immersive trainers to Australian Army, expanding training capacity under LAND 907 Darat Latihan Bersama Crawler Defence Industry Europe" [ref=e683] [cursor=pointer]:
+              - generic [ref=e684]:
+                - generic [ref=e685]: AMERIKA SERIKAT
+                - generic [ref=e686]: 26 Agu 2026
+              - paragraph [ref=e687]: Thomas Global Systems delivers 16 M1A2 Abrams immersive trainers to Australian Army, expanding training capacity under LAND 907
+              - generic [ref=e688]:
+                - generic [ref=e689]: Darat
+                - generic [ref=e690]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e691]: Crawler
+                - generic [ref=e693]: Defence Industry Europe
+          - listitem [ref=e694]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 Lockheed Martin says Peru F-16 Block 70 proposal includes $1.8 billion industrial package, local drone assembly and training Udara Pengadaan/Transfer Alutsista Crawler Defence Industry Europe" [ref=e695] [cursor=pointer]:
+              - generic [ref=e696]:
+                - generic [ref=e697]: AMERIKA SERIKAT
+                - generic [ref=e698]: 26 Agu 2026
+              - paragraph [ref=e699]: Lockheed Martin says Peru F-16 Block 70 proposal includes $1.8 billion industrial package, local drone assembly and training
+              - generic [ref=e700]:
+                - generic [ref=e701]: Udara
+                - generic [ref=e702]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e703]: Crawler
+                - generic [ref=e705]: Defence Industry Europe
+          - listitem [ref=e706]:
+            - button "ITALIA terkait Indonesia 26 Agu 2026 Kapal Induk Garibaldi Berlayar dari Italia, Tiba di RI September Laut Pengadaan/Transfer Alutsista Crawler CNN Indonesia" [ref=e707] [cursor=pointer]:
+              - generic [ref=e708]:
+                - generic [ref=e709]: ITALIA
+                - generic [ref=e710]: terkait Indonesia
+                - generic [ref=e711]: 26 Agu 2026
+              - paragraph [ref=e712]: Kapal Induk Garibaldi Berlayar dari Italia, Tiba di RI September
+              - generic [ref=e713]:
+                - generic [ref=e714]: Laut
+                - generic [ref=e715]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e716]: Crawler
+                - generic [ref=e718]: CNN Indonesia
+          - listitem [ref=e719]:
+            - button "AMERIKA SERIKAT terkait Indonesia 26 Agu 2026 Boeing nabs whopping $131 billion F-15 deal Udara Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e720] [cursor=pointer]:
+              - generic [ref=e721]:
+                - generic [ref=e722]: AMERIKA SERIKAT
+                - generic [ref=e723]: terkait Indonesia
+                - generic [ref=e724]: 26 Agu 2026
+              - paragraph [ref=e725]: Boeing nabs whopping $131 billion F-15 deal
+              - generic [ref=e726]:
+                - generic [ref=e727]: Udara
+                - generic [ref=e728]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e729]: Crawler
+                - generic [ref=e731]: Breaking Defense
+          - listitem [ref=e732]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 Air Force awards $766 million for B-52 radar modernization Udara Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e733] [cursor=pointer]:
+              - generic [ref=e734]:
+                - generic [ref=e735]: AMERIKA SERIKAT
+                - generic [ref=e736]: 26 Agu 2026
+              - paragraph [ref=e737]: Air Force awards $766 million for B-52 radar modernization
+              - generic [ref=e738]:
+                - generic [ref=e739]: Udara
+                - generic [ref=e740]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e741]: Crawler
+                - generic [ref=e743]: Breaking Defense
+          - listitem [ref=e744]:
+            - 'button "AMERIKA SERIKAT 26 Agu 2026 Liberator: Understanding the U.S. Navy’s New Seabed Carrier Killer Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e745] [cursor=pointer]':
+              - generic [ref=e746]:
+                - generic [ref=e747]: AMERIKA SERIKAT
+                - generic [ref=e748]: 26 Agu 2026
+              - paragraph [ref=e749]: "Liberator: Understanding the U.S. Navy’s New Seabed Carrier Killer"
+              - generic [ref=e750]:
+                - generic [ref=e751]: Laut
+                - generic [ref=e752]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e753]: Crawler
+                - generic [ref=e755]: Naval News
+          - listitem [ref=e756]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 US Navy Awards Castelion $90M for Blackbeard Hypersonic Weapon EOC Udara Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e757] [cursor=pointer]:
+              - generic [ref=e758]:
+                - generic [ref=e759]: AMERIKA SERIKAT
+                - generic [ref=e760]: 26 Agu 2026
+              - paragraph [ref=e761]: US Navy Awards Castelion $90M for Blackbeard Hypersonic Weapon EOC
+              - generic [ref=e762]:
+                - generic [ref=e763]: Udara
+                - generic [ref=e764]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e765]: Crawler
+                - generic [ref=e767]: Naval News
+          - listitem [ref=e768]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 FNSS Unveils U-MAV Unmanned Amphibious Vehicle Darat Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e769] [cursor=pointer]:
+              - generic [ref=e770]:
+                - generic [ref=e771]: AMERIKA SERIKAT
+                - generic [ref=e772]: 26 Agu 2026
+              - paragraph [ref=e773]: FNSS Unveils U-MAV Unmanned Amphibious Vehicle
+              - generic [ref=e774]:
+                - generic [ref=e775]: Darat
+                - generic [ref=e776]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e777]: Crawler
+                - generic [ref=e779]: Naval News
+          - listitem [ref=e780]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 Army taps 5 vendors to move forward with nuclear microreactor prototypes Lintas-matra Lainnya Crawler Breaking Defense" [ref=e781] [cursor=pointer]:
+              - generic [ref=e782]:
+                - generic [ref=e783]: AMERIKA SERIKAT
+                - generic [ref=e784]: 26 Agu 2026
+              - paragraph [ref=e785]: Army taps 5 vendors to move forward with nuclear microreactor prototypes
+              - generic [ref=e786]:
+                - generic [ref=e787]: Lintas-matra
+                - generic [ref=e788]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e789]: Crawler
+                - generic [ref=e791]: Breaking Defense
+          - listitem [ref=e792]:
+            - button "PRANCIS 26 Agu 2026 La Grèce est prête à signer un accord pour se procurer deux frégates multimissions d’occasion auprès de l’Italie Laut Pengadaan/Transfer Alutsista Crawler Opex360" [ref=e793] [cursor=pointer]:
+              - generic [ref=e794]:
+                - generic [ref=e795]: PRANCIS
+                - generic [ref=e796]: 26 Agu 2026
+              - paragraph [ref=e797]: La Grèce est prête à signer un accord pour se procurer deux frégates multimissions d’occasion auprès de l’Italie
+              - generic [ref=e798]:
+                - generic [ref=e799]: Laut
+                - generic [ref=e800]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e801]: Crawler
+                - generic [ref=e803]: Opex360
+          - listitem [ref=e804]:
+            - button "TURKI 26 Agu 2026 L’Espagne approuve l’achat conjoint d’avions ravitailleurs A330 MRTT avec la Pologne pour 5,4 milliards d’euros Udara Pengadaan/Transfer Alutsista Crawler Opex360" [ref=e805] [cursor=pointer]:
+              - generic [ref=e806]:
+                - generic [ref=e807]: TURKI
+                - generic [ref=e808]: 26 Agu 2026
+              - paragraph [ref=e809]: L’Espagne approuve l’achat conjoint d’avions ravitailleurs A330 MRTT avec la Pologne pour 5,4 milliards d’euros
+              - generic [ref=e810]:
+                - generic [ref=e811]: Udara
+                - generic [ref=e812]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e813]: Crawler
+                - generic [ref=e815]: Opex360
+          - listitem [ref=e816]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 Michigan becomes hub for the U.S. Army’s next combat vehicle Darat Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e817] [cursor=pointer]:
+              - generic [ref=e818]:
+                - generic [ref=e819]: AMERIKA SERIKAT
+                - generic [ref=e820]: 26 Agu 2026
+              - paragraph [ref=e821]: Michigan becomes hub for the U.S. Army’s next combat vehicle
+              - generic [ref=e822]:
+                - generic [ref=e823]: Darat
+                - generic [ref=e824]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e825]: Crawler
+                - generic [ref=e827]: Defence Blog
+          - listitem [ref=e828]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 U.S. Navy wants prototypes of new Silent Anvil torpedo Udara Latihan Bersama Crawler Defence Blog" [ref=e829] [cursor=pointer]:
+              - generic [ref=e830]:
+                - generic [ref=e831]: AMERIKA SERIKAT
+                - generic [ref=e832]: 26 Agu 2026
+              - paragraph [ref=e833]: U.S. Navy wants prototypes of new Silent Anvil torpedo
+              - generic [ref=e834]:
+                - generic [ref=e835]: Udara
+                - generic [ref=e836]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e837]: Crawler
+                - generic [ref=e839]: Defence Blog
+          - listitem [ref=e840]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 Navier’s hydrofoil boat completes U.S. military testing exercise Laut Latihan Bersama Crawler Defence Blog" [ref=e841] [cursor=pointer]:
+              - generic [ref=e842]:
+                - generic [ref=e843]: AMERIKA SERIKAT
+                - generic [ref=e844]: 26 Agu 2026
+              - paragraph [ref=e845]: Navier’s hydrofoil boat completes U.S. military testing exercise
+              - generic [ref=e846]:
+                - generic [ref=e847]: Laut
+                - generic [ref=e848]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e849]: Crawler
+                - generic [ref=e851]: Defence Blog
+          - listitem [ref=e852]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 Splash Industries adds drone-launching module to Typhoon USV Lintas-matra Latihan Bersama Crawler Defence Blog" [ref=e853] [cursor=pointer]:
+              - generic [ref=e854]:
+                - generic [ref=e855]: AMERIKA SERIKAT
+                - generic [ref=e856]: 26 Agu 2026
+              - paragraph [ref=e857]: Splash Industries adds drone-launching module to Typhoon USV
+              - generic [ref=e858]:
+                - generic [ref=e859]: Lintas-matra
+                - generic [ref=e860]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e861]: Crawler
+                - generic [ref=e863]: Defence Blog
+          - listitem [ref=e864]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 U.S. Army buys more Switchblade 600 kamikaze drones Udara Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e865] [cursor=pointer]:
+              - generic [ref=e866]:
+                - generic [ref=e867]: AMERIKA SERIKAT
+                - generic [ref=e868]: 26 Agu 2026
+              - paragraph [ref=e869]: U.S. Army buys more Switchblade 600 kamikaze drones
+              - generic [ref=e870]:
+                - generic [ref=e871]: Udara
+                - generic [ref=e872]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e873]: Crawler
+                - generic [ref=e875]: Defence Blog
+          - listitem [ref=e876]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 UK firm to demo autonomous vessel tech at SMM 2026 Laut Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e877] [cursor=pointer]:
+              - generic [ref=e878]:
+                - generic [ref=e879]: AMERIKA SERIKAT
+                - generic [ref=e880]: 26 Agu 2026
+              - paragraph [ref=e881]: UK firm to demo autonomous vessel tech at SMM 2026
+              - generic [ref=e882]:
+                - generic [ref=e883]: Laut
+                - generic [ref=e884]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e885]: Crawler
+                - generic [ref=e887]: Defence Blog
+          - listitem [ref=e888]:
+            - button "RUSIA 26 Agu 2026 Latvia lands $233 million explosives plant near Russia’s border Lintas-matra Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e889] [cursor=pointer]:
+              - generic [ref=e890]:
+                - generic [ref=e891]: RUSIA
+                - generic [ref=e892]: 26 Agu 2026
+              - paragraph [ref=e893]: Latvia lands $233 million explosives plant near Russia’s border
+              - generic [ref=e894]:
+                - generic [ref=e895]: Lintas-matra
+                - generic [ref=e896]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e897]: Crawler
+                - generic [ref=e899]: Defence Blog
+          - listitem [ref=e900]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 U.S. Army selects BWXT’s 20-megawatt nuclear reactor for Fort Campbell, moving Janus program toward on-base power deployment Siber Pengadaan/Transfer Alutsista Crawler Defence Industry Europe" [ref=e901] [cursor=pointer]:
+              - generic [ref=e902]:
+                - generic [ref=e903]: AMERIKA SERIKAT
+                - generic [ref=e904]: 26 Agu 2026
+              - paragraph [ref=e905]: U.S. Army selects BWXT’s 20-megawatt nuclear reactor for Fort Campbell, moving Janus program toward on-base power deployment
+              - generic [ref=e906]:
+                - generic [ref=e907]: Siber
+                - generic [ref=e908]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e909]: Crawler
+                - generic [ref=e911]: Defence Industry Europe
+          - listitem [ref=e912]:
+            - button "KOREA SELATAN 26 Agu 2026 S. Korea opens first sea trial of homegrown suicide drone Laut Pengadaan/Transfer Alutsista Crawler Korea Herald" [ref=e913] [cursor=pointer]:
+              - generic [ref=e914]:
+                - generic [ref=e915]: KOREA SELATAN
+                - generic [ref=e916]: 26 Agu 2026
+              - paragraph [ref=e917]: S. Korea opens first sea trial of homegrown suicide drone
+              - generic [ref=e918]:
+                - generic [ref=e919]: Laut
+                - generic [ref=e920]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e921]: Crawler
+                - generic [ref=e923]: Korea Herald
+          - listitem [ref=e924]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 Northrop Grumman says IVEWS surpasses 500 flight hours and 300 sorties, strengthening F-16 defences against advanced threats Udara Latihan Bersama Crawler Defence Industry Europe" [ref=e925] [cursor=pointer]:
+              - generic [ref=e926]:
+                - generic [ref=e927]: AMERIKA SERIKAT
+                - generic [ref=e928]: 26 Agu 2026
+              - paragraph [ref=e929]: Northrop Grumman says IVEWS surpasses 500 flight hours and 300 sorties, strengthening F-16 defences against advanced threats
+              - generic [ref=e930]:
+                - generic [ref=e931]: Udara
+                - generic [ref=e932]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e933]: Crawler
+                - generic [ref=e935]: Defence Industry Europe
+          - listitem [ref=e936]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 U.S. Navy awards BAE Systems up to $180 million for USS Boxer modernization and maintenance work at Naval Base San Diego Laut Pengadaan/Transfer Alutsista Crawler Defence Industry Europe" [ref=e937] [cursor=pointer]:
+              - generic [ref=e938]:
+                - generic [ref=e939]: AMERIKA SERIKAT
+                - generic [ref=e940]: 26 Agu 2026
+              - paragraph [ref=e941]: U.S. Navy awards BAE Systems up to $180 million for USS Boxer modernization and maintenance work at Naval Base San Diego
+              - generic [ref=e942]:
+                - generic [ref=e943]: Laut
+                - generic [ref=e944]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e945]: Crawler
+                - generic [ref=e947]: Defence Industry Europe
+          - listitem [ref=e948]:
+            - button "AMERIKA SERIKAT 26 Agu 2026 US Army seeks 8,000 new short-range missiles per year Udara Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e949] [cursor=pointer]:
+              - generic [ref=e950]:
+                - generic [ref=e951]: AMERIKA SERIKAT
+                - generic [ref=e952]: 26 Agu 2026
+              - paragraph [ref=e953]: US Army seeks 8,000 new short-range missiles per year
+              - generic [ref=e954]:
+                - generic [ref=e955]: Udara
+                - generic [ref=e956]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e957]: Crawler
+                - generic [ref=e959]: Defense News
+          - listitem [ref=e960]:
+            - button "ITALIA 26 Agu 2026 Italy to request EU defense loan after all, but scales back amount Lintas-matra Lainnya Crawler Defense News" [ref=e961] [cursor=pointer]:
+              - generic [ref=e962]:
+                - generic [ref=e963]: ITALIA
+                - generic [ref=e964]: 26 Agu 2026
+              - paragraph [ref=e965]: Italy to request EU defense loan after all, but scales back amount
+              - generic [ref=e966]:
+                - generic [ref=e967]: Lintas-matra
+                - generic [ref=e968]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e969]: Crawler
+                - generic [ref=e971]: Defense News
+          - listitem [ref=e972]:
+            - 'button "RUSIA 25 Agu 2026 World’s First Military Drone Parade: What We Saw On The Water Lintas-matra Latihan Bersama Crawler Naval News" [ref=e973] [cursor=pointer]':
+              - generic [ref=e974]:
+                - generic [ref=e975]: RUSIA
+                - generic [ref=e976]: 25 Agu 2026
+              - paragraph [ref=e977]: "World’s First Military Drone Parade: What We Saw On The Water"
+              - generic [ref=e978]:
+                - generic [ref=e979]: Lintas-matra
+                - generic [ref=e980]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e981]: Crawler
+                - generic [ref=e983]: Naval News
+          - listitem [ref=e984]:
+            - 'button "PRANCIS 25 Agu 2026 Poland Launches Wicher: Inside the Historic Rollout of the First Miecznik Frigate Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e985] [cursor=pointer]':
+              - generic [ref=e986]:
+                - generic [ref=e987]: PRANCIS
+                - generic [ref=e988]: 25 Agu 2026
+              - paragraph [ref=e989]: "Poland Launches Wicher: Inside the Historic Rollout of the First Miecznik Frigate"
+              - generic [ref=e990]:
+                - generic [ref=e991]: Laut
+                - generic [ref=e992]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e993]: Crawler
+                - generic [ref=e995]: Naval News
+          - listitem [ref=e996]:
+            - button "AUSTRALIA 25 Agu 2026 USMC Accepts First Australian-Designed Ancillary Surface Craft Prototype Laut Latihan Bersama Crawler Naval News" [ref=e997] [cursor=pointer]:
+              - generic [ref=e998]:
+                - generic [ref=e999]: AUSTRALIA
+                - generic [ref=e1000]: 25 Agu 2026
+              - paragraph [ref=e1001]: USMC Accepts First Australian-Designed Ancillary Surface Craft Prototype
+              - generic [ref=e1002]:
+                - generic [ref=e1003]: Laut
+                - generic [ref=e1004]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1005]: Crawler
+                - generic [ref=e1007]: Naval News
+          - listitem [ref=e1008]:
+            - button "TIONGKOK 25 Agu 2026 Bangladesh moving forward with Chinese J-10CE jet procurement Udara Pengadaan/Transfer Alutsista Crawler Daily Sabah (Pertahanan)" [ref=e1009] [cursor=pointer]:
+              - generic [ref=e1010]:
+                - generic [ref=e1011]: TIONGKOK
+                - generic [ref=e1012]: 25 Agu 2026
+              - paragraph [ref=e1013]: Bangladesh moving forward with Chinese J-10CE jet procurement
+              - generic [ref=e1014]:
+                - generic [ref=e1015]: Udara
+                - generic [ref=e1016]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1017]: Crawler
+                - generic [ref=e1019]: Daily Sabah (Pertahanan)
+          - listitem [ref=e1020]:
+            - button "AMERIKA SERIKAT 25 Agu 2026 US Navy’s new anti-submarine torpedo will be a glide weapon Udara Latihan Bersama Crawler Defense News" [ref=e1021] [cursor=pointer]:
+              - generic [ref=e1022]:
+                - generic [ref=e1023]: AMERIKA SERIKAT
+                - generic [ref=e1024]: 25 Agu 2026
+              - paragraph [ref=e1025]: US Navy’s new anti-submarine torpedo will be a glide weapon
+              - generic [ref=e1026]:
+                - generic [ref=e1027]: Udara
+                - generic [ref=e1028]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1029]: Crawler
+                - generic [ref=e1031]: Defense News
+          - listitem [ref=e1032]:
+            - button "PRANCIS 25 Agu 2026 Pour la première fois, des J-16 chinois se mesurent à des Rafale égyptiens lors de l’exercice «Aigles de la civilisation» Udara Latihan Bersama Crawler Opex360" [ref=e1033] [cursor=pointer]:
+              - generic [ref=e1034]:
+                - generic [ref=e1035]: PRANCIS
+                - generic [ref=e1036]: 25 Agu 2026
+              - paragraph [ref=e1037]: Pour la première fois, des J-16 chinois se mesurent à des Rafale égyptiens lors de l’exercice «Aigles de la civilisation»
+              - generic [ref=e1038]:
+                - generic [ref=e1039]: Udara
+                - generic [ref=e1040]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1041]: Crawler
+                - generic [ref=e1043]: Opex360
+          - listitem [ref=e1044]:
+            - button "TURKI 25 Agu 2026 Saudi-Turkish-Pakistani defense pact to boost Turkish industry, entire trilateral ‘ecosystem’ Lintas-matra Perjanjian Pertahanan Crawler Breaking Defense" [ref=e1045] [cursor=pointer]:
+              - generic [ref=e1046]:
+                - generic [ref=e1047]: TURKI
+                - generic [ref=e1048]: 25 Agu 2026
+              - paragraph [ref=e1049]: Saudi-Turkish-Pakistani defense pact to boost Turkish industry, entire trilateral ‘ecosystem’
+              - generic [ref=e1050]:
+                - generic [ref=e1051]: Lintas-matra
+                - generic [ref=e1052]: Perjanjian Pertahanan
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1053]: Crawler
+                - generic [ref=e1055]: Breaking Defense
+          - listitem [ref=e1056]:
+            - button "TURKI 25 Agu 2026 1st crew for Türkiye's Gökbey helicopter completes training Udara Pengembangan Domestik Crawler Daily Sabah (Pertahanan)" [ref=e1057] [cursor=pointer]:
+              - generic [ref=e1058]:
+                - generic [ref=e1059]: TURKI
+                - generic [ref=e1060]: 25 Agu 2026
+              - paragraph [ref=e1061]: 1st crew for Türkiye's Gökbey helicopter completes training
+              - generic [ref=e1062]:
+                - generic [ref=e1063]: Udara
+                - generic [ref=e1064]: Pengembangan Domestik
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1065]: Crawler
+                - generic [ref=e1067]: Daily Sabah (Pertahanan)
+          - listitem [ref=e1068]:
+            - button "AMERIKA SERIKAT 25 Agu 2026 La Pologne confirme son intention de commander plus de F-35 et pourrait aussi acquérir des F-15 Eagle II Udara Pengadaan/Transfer Alutsista Crawler Opex360" [ref=e1069] [cursor=pointer]:
+              - generic [ref=e1070]:
+                - generic [ref=e1071]: AMERIKA SERIKAT
+                - generic [ref=e1072]: 25 Agu 2026
+              - paragraph [ref=e1073]: La Pologne confirme son intention de commander plus de F-35 et pourrait aussi acquérir des F-15 Eagle II
+              - generic [ref=e1074]:
+                - generic [ref=e1075]: Udara
+                - generic [ref=e1076]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1077]: Crawler
+                - generic [ref=e1079]: Opex360
+          - listitem [ref=e1080]:
+            - button "AMERIKA SERIKAT 25 Agu 2026 USS Abraham Lincoln to dock in Thailand next week, Thai official says Lintas-matra Latihan Bersama Crawler Defense News" [ref=e1081] [cursor=pointer]:
+              - generic [ref=e1082]:
+                - generic [ref=e1083]: AMERIKA SERIKAT
+                - generic [ref=e1084]: 25 Agu 2026
+              - paragraph [ref=e1085]: USS Abraham Lincoln to dock in Thailand next week, Thai official says
+              - generic [ref=e1086]:
+                - generic [ref=e1087]: Lintas-matra
+                - generic [ref=e1088]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1089]: Crawler
+                - generic [ref=e1091]: Defense News
+          - listitem [ref=e1092]:
+            - button "AUSTRALIA 25 Agu 2026 Ocius Selects ThayerMahan and Thales Australia Thin-line Arrays for Bluebottle Fleets Lintas-matra Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e1093] [cursor=pointer]:
+              - generic [ref=e1094]:
+                - generic [ref=e1095]: AUSTRALIA
+                - generic [ref=e1096]: 25 Agu 2026
+              - paragraph [ref=e1097]: Ocius Selects ThayerMahan and Thales Australia Thin-line Arrays for Bluebottle Fleets
+              - generic [ref=e1098]:
+                - generic [ref=e1099]: Lintas-matra
+                - generic [ref=e1100]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1101]: Crawler
+                - generic [ref=e1103]: Naval News
+          - listitem [ref=e1104]:
+            - button "AMERIKA SERIKAT 25 Agu 2026 Dutch Navy to equip fleet with Destinus C-UAS interceptor drones Laut Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e1105] [cursor=pointer]:
+              - generic [ref=e1106]:
+                - generic [ref=e1107]: AMERIKA SERIKAT
+                - generic [ref=e1108]: 25 Agu 2026
+              - paragraph [ref=e1109]: Dutch Navy to equip fleet with Destinus C-UAS interceptor drones
+              - generic [ref=e1110]:
+                - generic [ref=e1111]: Laut
+                - generic [ref=e1112]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1113]: Crawler
+                - generic [ref=e1115]: Defense News
+          - listitem [ref=e1116]:
+            - button "RUSIA 25 Agu 2026 Ukraine’s newest ballistic missiles are weeks away from combat Udara Latihan Bersama Crawler Defense News" [ref=e1117] [cursor=pointer]:
+              - generic [ref=e1118]:
+                - generic [ref=e1119]: RUSIA
+                - generic [ref=e1120]: 25 Agu 2026
+              - paragraph [ref=e1121]: Ukraine’s newest ballistic missiles are weeks away from combat
+              - generic [ref=e1122]:
+                - generic [ref=e1123]: Udara
+                - generic [ref=e1124]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1125]: Crawler
+                - generic [ref=e1127]: Defense News
+          - listitem [ref=e1128]:
+            - button "AMERIKA SERIKAT terkait Indonesia 25 Agu 2026 European allies team up to buy Polish portable anti-aircraft systems Darat Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e1129] [cursor=pointer]:
+              - generic [ref=e1130]:
+                - generic [ref=e1131]: AMERIKA SERIKAT
+                - generic [ref=e1132]: terkait Indonesia
+                - generic [ref=e1133]: 25 Agu 2026
+              - paragraph [ref=e1134]: European allies team up to buy Polish portable anti-aircraft systems
+              - generic [ref=e1135]:
+                - generic [ref=e1136]: Darat
+                - generic [ref=e1137]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1138]: Crawler
+                - generic [ref=e1140]: Defense News
+          - listitem [ref=e1141]:
+            - button "INDONESIA 25 Agu 2026 STR8 Industries Reveals Made in Taiwan Ghostwake USV Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e1142] [cursor=pointer]:
+              - generic [ref=e1143]:
+                - generic [ref=e1144]: INDONESIA
+                - generic [ref=e1145]: 25 Agu 2026
+              - paragraph [ref=e1146]: STR8 Industries Reveals Made in Taiwan Ghostwake USV
+              - generic [ref=e1147]:
+                - generic [ref=e1148]: Laut
+                - generic [ref=e1149]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1150]: Crawler
+                - generic [ref=e1152]: Naval News
+          - listitem [ref=e1153]:
+            - button "AMERIKA SERIKAT 25 Agu 2026 US flexes new ship-sinking weapons at summer naval exercises Lintas-matra Latihan Bersama Crawler Breaking Defense" [ref=e1154] [cursor=pointer]:
+              - generic [ref=e1155]:
+                - generic [ref=e1156]: AMERIKA SERIKAT
+                - generic [ref=e1157]: 25 Agu 2026
+              - paragraph [ref=e1158]: US flexes new ship-sinking weapons at summer naval exercises
+              - generic [ref=e1159]:
+                - generic [ref=e1160]: Lintas-matra
+                - generic [ref=e1161]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1162]: Crawler
+                - generic [ref=e1164]: Breaking Defense
+          - listitem [ref=e1165]:
+            - button "AMERIKA SERIKAT 25 Agu 2026 Hypersonics, rocket startup Ursa Major to go public in $2.3B deal Siber Lainnya Crawler Breaking Defense" [ref=e1166] [cursor=pointer]:
+              - generic [ref=e1167]:
+                - generic [ref=e1168]: AMERIKA SERIKAT
+                - generic [ref=e1169]: 25 Agu 2026
+              - paragraph [ref=e1170]: Hypersonics, rocket startup Ursa Major to go public in $2.3B deal
+              - generic [ref=e1171]:
+                - generic [ref=e1172]: Siber
+                - generic [ref=e1173]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1174]: Crawler
+                - generic [ref=e1176]: Breaking Defense
+          - listitem [ref=e1177]:
+            - button "RUSIA 25 Agu 2026 UK provides Ukraine classified long-range SCALP missile blueprints Udara Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e1178] [cursor=pointer]:
+              - generic [ref=e1179]:
+                - generic [ref=e1180]: RUSIA
+                - generic [ref=e1181]: 25 Agu 2026
+              - paragraph [ref=e1182]: UK provides Ukraine classified long-range SCALP missile blueprints
+              - generic [ref=e1183]:
+                - generic [ref=e1184]: Udara
+                - generic [ref=e1185]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1186]: Crawler
+                - generic [ref=e1188]: Breaking Defense
+          - listitem [ref=e1189]:
+            - button "INDONESIA 25 Agu 2026 Via sa filiale américaine, le français Exosens va fournir 1 600 dispositifs de vision nocturne à l’US Army Lintas-matra Pengadaan/Transfer Alutsista Crawler Opex360" [ref=e1190] [cursor=pointer]:
+              - generic [ref=e1191]:
+                - generic [ref=e1192]: INDONESIA
+                - generic [ref=e1193]: 25 Agu 2026
+              - paragraph [ref=e1194]: Via sa filiale américaine, le français Exosens va fournir 1 600 dispositifs de vision nocturne à l’US Army
+              - generic [ref=e1195]:
+                - generic [ref=e1196]: Lintas-matra
+                - generic [ref=e1197]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1198]: Crawler
+                - generic [ref=e1200]: Opex360
+          - listitem [ref=e1201]:
+            - button "KOREA SELATAN 24 Agu 2026 US cancels joint marine drills with South Korea over Iran war-related force constraints Lintas-matra Latihan Bersama Crawler Defense News" [ref=e1202] [cursor=pointer]:
+              - generic [ref=e1203]:
+                - generic [ref=e1204]: KOREA SELATAN
+                - generic [ref=e1205]: 24 Agu 2026
+              - paragraph [ref=e1206]: US cancels joint marine drills with South Korea over Iran war-related force constraints
+              - generic [ref=e1207]:
+                - generic [ref=e1208]: Lintas-matra
+                - generic [ref=e1209]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1210]: Crawler
+                - generic [ref=e1212]: Defense News
+          - listitem [ref=e1213]:
+            - button "AMERIKA SERIKAT 24 Agu 2026 Two US tanker aircraft leave Bulgaria a month after deployment upset Iran Udara Latihan Bersama Crawler Defense News" [ref=e1214] [cursor=pointer]:
+              - generic [ref=e1215]:
+                - generic [ref=e1216]: AMERIKA SERIKAT
+                - generic [ref=e1217]: 24 Agu 2026
+              - paragraph [ref=e1218]: Two US tanker aircraft leave Bulgaria a month after deployment upset Iran
+              - generic [ref=e1219]:
+                - generic [ref=e1220]: Udara
+                - generic [ref=e1221]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1222]: Crawler
+                - generic [ref=e1224]: Defense News
+          - listitem [ref=e1225]:
+            - button "RUSIA 24 Agu 2026 UK’s Burnham to visit Ukraine with plan to support long-range missile production Lintas-matra Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e1226] [cursor=pointer]:
+              - generic [ref=e1227]:
+                - generic [ref=e1228]: RUSIA
+                - generic [ref=e1229]: 24 Agu 2026
+              - paragraph [ref=e1230]: UK’s Burnham to visit Ukraine with plan to support long-range missile production
+              - generic [ref=e1231]:
+                - generic [ref=e1232]: Lintas-matra
+                - generic [ref=e1233]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1234]: Crawler
+                - generic [ref=e1236]: Defense News
+          - listitem [ref=e1237]:
+            - button "AMERIKA SERIKAT 24 Agu 2026 Saab shows off loyal wingman drone it hopes to offer Swedish Air Force Udara Latihan Bersama Crawler Breaking Defense" [ref=e1238] [cursor=pointer]:
+              - generic [ref=e1239]:
+                - generic [ref=e1240]: AMERIKA SERIKAT
+                - generic [ref=e1241]: 24 Agu 2026
+              - paragraph [ref=e1242]: Saab shows off loyal wingman drone it hopes to offer Swedish Air Force
+              - generic [ref=e1243]:
+                - generic [ref=e1244]: Udara
+                - generic [ref=e1245]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1246]: Crawler
+                - generic [ref=e1248]: Breaking Defense
+          - listitem [ref=e1249]:
+            - button "ITALIA 24 Agu 2026 Italy eyes US tech for souping up dumb missiles into drone interceptors Udara Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e1250] [cursor=pointer]:
+              - generic [ref=e1251]:
+                - generic [ref=e1252]: ITALIA
+                - generic [ref=e1253]: 24 Agu 2026
+              - paragraph [ref=e1254]: Italy eyes US tech for souping up dumb missiles into drone interceptors
+              - generic [ref=e1255]:
+                - generic [ref=e1256]: Udara
+                - generic [ref=e1257]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1258]: Crawler
+                - generic [ref=e1260]: Defense News
+          - listitem [ref=e1261]:
+            - button "AMERIKA SERIKAT 24 Agu 2026 Navy reveals new long range air-to-air missile, dubbed ‘Malice’ Udara Lainnya Crawler Breaking Defense" [ref=e1262] [cursor=pointer]:
+              - generic [ref=e1263]:
+                - generic [ref=e1264]: AMERIKA SERIKAT
+                - generic [ref=e1265]: 24 Agu 2026
+              - paragraph [ref=e1266]: Navy reveals new long range air-to-air missile, dubbed ‘Malice’
+              - generic [ref=e1267]:
+                - generic [ref=e1268]: Udara
+                - generic [ref=e1269]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1270]: Crawler
+                - generic [ref=e1272]: Breaking Defense
+          - listitem [ref=e1273]:
+            - button "INDIA 23 Agu 2026 Defence Minister Lays Foundation for Rs 3,500 Crore Shipbuilding Projects of GRSE, Yantra India Laut Pengadaan/Transfer Alutsista Crawler Bharat Shakti" [ref=e1274] [cursor=pointer]:
+              - generic [ref=e1275]:
+                - generic [ref=e1276]: INDIA
+                - generic [ref=e1277]: 23 Agu 2026
+              - paragraph [ref=e1278]: Defence Minister Lays Foundation for Rs 3,500 Crore Shipbuilding Projects of GRSE, Yantra India
+              - generic [ref=e1279]:
+                - generic [ref=e1280]: Laut
+                - generic [ref=e1281]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1282]: Crawler
+                - generic [ref=e1284]: Bharat Shakti
+          - listitem [ref=e1285]:
+            - button "AMERIKA SERIKAT 23 Agu 2026 Pour ses opérations spéciales, la Norvège envisage l’achat de 21 hélicoptères UH-60M Black Hawk auprès des États-Unis Udara Pengadaan/Transfer Alutsista Crawler Opex360" [ref=e1286] [cursor=pointer]:
+              - generic [ref=e1287]:
+                - generic [ref=e1288]: AMERIKA SERIKAT
+                - generic [ref=e1289]: 23 Agu 2026
+              - paragraph [ref=e1290]: Pour ses opérations spéciales, la Norvège envisage l’achat de 21 hélicoptères UH-60M Black Hawk auprès des États-Unis
+              - generic [ref=e1291]:
+                - generic [ref=e1292]: Udara
+                - generic [ref=e1293]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1294]: Crawler
+                - generic [ref=e1296]: Opex360
+          - listitem [ref=e1297]:
+            - button "AMERIKA SERIKAT 23 Agu 2026 U.S. Navy Unveils AIM-424 Malice Long-Range Air-to-Air Missile Udara Lainnya Crawler Naval News" [ref=e1298] [cursor=pointer]:
+              - generic [ref=e1299]:
+                - generic [ref=e1300]: AMERIKA SERIKAT
+                - generic [ref=e1301]: 23 Agu 2026
+              - paragraph [ref=e1302]: U.S. Navy Unveils AIM-424 Malice Long-Range Air-to-Air Missile
+              - generic [ref=e1303]:
+                - generic [ref=e1304]: Udara
+                - generic [ref=e1305]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1306]: Crawler
+                - generic [ref=e1308]: Naval News
+          - listitem [ref=e1309]:
+            - button "AMERIKA SERIKAT 23 Agu 2026 U.S. Army tests self-driving truck with drone-killing turret Lintas-matra Latihan Bersama Crawler Defence Blog" [ref=e1310] [cursor=pointer]:
+              - generic [ref=e1311]:
+                - generic [ref=e1312]: AMERIKA SERIKAT
+                - generic [ref=e1313]: 23 Agu 2026
+              - paragraph [ref=e1314]: U.S. Army tests self-driving truck with drone-killing turret
+              - generic [ref=e1315]:
+                - generic [ref=e1316]: Lintas-matra
+                - generic [ref=e1317]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1318]: Crawler
+                - generic [ref=e1320]: Defence Blog
+          - listitem [ref=e1321]:
+            - button "AMERIKA SERIKAT 23 Agu 2026 U.S. Navy moves to keep MH-60 Sea Hawk flying through 2050 Udara Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e1322] [cursor=pointer]:
+              - generic [ref=e1323]:
+                - generic [ref=e1324]: AMERIKA SERIKAT
+                - generic [ref=e1325]: 23 Agu 2026
+              - paragraph [ref=e1326]: U.S. Navy moves to keep MH-60 Sea Hawk flying through 2050
+              - generic [ref=e1327]:
+                - generic [ref=e1328]: Udara
+                - generic [ref=e1329]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1330]: Crawler
+                - generic [ref=e1332]: Defence Blog
+          - listitem [ref=e1333]:
+            - button "AMERIKA SERIKAT 23 Agu 2026 Pentagon wants new family of maneuverable hypersonic weapons Lintas-matra Lainnya Crawler Defence Blog" [ref=e1334] [cursor=pointer]:
+              - generic [ref=e1335]:
+                - generic [ref=e1336]: AMERIKA SERIKAT
+                - generic [ref=e1337]: 23 Agu 2026
+              - paragraph [ref=e1338]: Pentagon wants new family of maneuverable hypersonic weapons
+              - generic [ref=e1339]:
+                - generic [ref=e1340]: Lintas-matra
+                - generic [ref=e1341]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1342]: Crawler
+                - generic [ref=e1344]: Defence Blog
+          - listitem [ref=e1345]:
+            - button "AMERIKA SERIKAT 23 Agu 2026 U.S. Navy awards nearly $1B contract for global fuel infrastructure Laut Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e1346] [cursor=pointer]:
+              - generic [ref=e1347]:
+                - generic [ref=e1348]: AMERIKA SERIKAT
+                - generic [ref=e1349]: 23 Agu 2026
+              - paragraph [ref=e1350]: U.S. Navy awards nearly $1B contract for global fuel infrastructure
+              - generic [ref=e1351]:
+                - generic [ref=e1352]: Laut
+                - generic [ref=e1353]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1354]: Crawler
+                - generic [ref=e1356]: Defence Blog
+          - listitem [ref=e1357]:
+            - button "AMERIKA SERIKAT 23 Agu 2026 North Carolina firm to supply parts for Marine Corps’ NMESIS launcher Darat Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e1358] [cursor=pointer]:
+              - generic [ref=e1359]:
+                - generic [ref=e1360]: AMERIKA SERIKAT
+                - generic [ref=e1361]: 23 Agu 2026
+              - paragraph [ref=e1362]: North Carolina firm to supply parts for Marine Corps’ NMESIS launcher
+              - generic [ref=e1363]:
+                - generic [ref=e1364]: Darat
+                - generic [ref=e1365]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1366]: Crawler
+                - generic [ref=e1368]: Defence Blog
+          - listitem [ref=e1369]:
+            - button "INDIA 23 Agu 2026 Ananth Technologies and BEL sign MoU for defence and aerospace systems Lintas-matra Perjanjian Pertahanan Crawler Asia Pacific Defence Reporter" [ref=e1370] [cursor=pointer]:
+              - generic [ref=e1371]:
+                - generic [ref=e1372]: INDIA
+                - generic [ref=e1373]: 23 Agu 2026
+              - paragraph [ref=e1374]: Ananth Technologies and BEL sign MoU for defence and aerospace systems
+              - generic [ref=e1375]:
+                - generic [ref=e1376]: Lintas-matra
+                - generic [ref=e1377]: Perjanjian Pertahanan
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1378]: Crawler
+                - generic [ref=e1380]: Asia Pacific Defence Reporter
+          - listitem [ref=e1381]:
+            - button "AMERIKA SERIKAT 23 Agu 2026 Northrop Grumman CEO says B-21 production could accelerate as U.S. Air Force reviews larger sixth-generation stealth bomber fleet Udara Pengadaan/Transfer Alutsista Crawler Defence Industry Europe" [ref=e1382] [cursor=pointer]:
+              - generic [ref=e1383]:
+                - generic [ref=e1384]: AMERIKA SERIKAT
+                - generic [ref=e1385]: 23 Agu 2026
+              - paragraph [ref=e1386]: Northrop Grumman CEO says B-21 production could accelerate as U.S. Air Force reviews larger sixth-generation stealth bomber fleet
+              - generic [ref=e1387]:
+                - generic [ref=e1388]: Udara
+                - generic [ref=e1389]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1390]: Crawler
+                - generic [ref=e1392]: Defence Industry Europe
+          - listitem [ref=e1393]:
+            - button "KOREA SELATAN 23 Agu 2026 Hanwha Aerospace pitches K9 Thunder, Chunmoo and L-SAM to Denmark in push for European defence and industrial partnerships Lintas-matra Latihan Bersama Crawler Defence Industry Europe" [ref=e1394] [cursor=pointer]:
+              - generic [ref=e1395]:
+                - generic [ref=e1396]: KOREA SELATAN
+                - generic [ref=e1397]: 23 Agu 2026
+              - paragraph [ref=e1398]: Hanwha Aerospace pitches K9 Thunder, Chunmoo and L-SAM to Denmark in push for European defence and industrial partnerships
+              - generic [ref=e1399]:
+                - generic [ref=e1400]: Lintas-matra
+                - generic [ref=e1401]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1402]: Crawler
+                - generic [ref=e1404]: Defence Industry Europe
+          - listitem [ref=e1405]:
+            - button "AUSTRALIA 23 Agu 2026 Australia’s cyber experts called to serve Siber Lainnya Crawler Asia Pacific Defence Reporter" [ref=e1406] [cursor=pointer]:
+              - generic [ref=e1407]:
+                - generic [ref=e1408]: AUSTRALIA
+                - generic [ref=e1409]: 23 Agu 2026
+              - paragraph [ref=e1410]: Australia’s cyber experts called to serve
+              - generic [ref=e1411]:
+                - generic [ref=e1412]: Siber
+                - generic [ref=e1413]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1414]: Crawler
+                - generic [ref=e1416]: Asia Pacific Defence Reporter
+          - listitem [ref=e1417]:
+            - button "RUSIA 23 Agu 2026 Ukraine’s defence ministry says Dovbush T40 drone can strike targets beyond the Urals and remain airborne for more than 24 hours Udara Latihan Bersama Crawler Defence Industry Europe" [ref=e1418] [cursor=pointer]:
+              - generic [ref=e1419]:
+                - generic [ref=e1420]: RUSIA
+                - generic [ref=e1421]: 23 Agu 2026
+              - paragraph [ref=e1422]: Ukraine’s defence ministry says Dovbush T40 drone can strike targets beyond the Urals and remain airborne for more than 24 hours
+              - generic [ref=e1423]:
+                - generic [ref=e1424]: Udara
+                - generic [ref=e1425]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1426]: Crawler
+                - generic [ref=e1428]: Defence Industry Europe
+          - listitem [ref=e1429]:
+            - button "AMERIKA SERIKAT 23 Agu 2026 General Dynamics Land Systems completes Michigan headquarters overhaul for nearly 2,000 workers supporting Abrams and Stryker Darat Pengadaan/Transfer Alutsista Crawler Defence Industry Europe" [ref=e1430] [cursor=pointer]:
+              - generic [ref=e1431]:
+                - generic [ref=e1432]: AMERIKA SERIKAT
+                - generic [ref=e1433]: 23 Agu 2026
+              - paragraph [ref=e1434]: General Dynamics Land Systems completes Michigan headquarters overhaul for nearly 2,000 workers supporting Abrams and Stryker
+              - generic [ref=e1435]:
+                - generic [ref=e1436]: Darat
+                - generic [ref=e1437]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1438]: Crawler
+                - generic [ref=e1440]: Defence Industry Europe
+          - listitem [ref=e1441]:
+            - button "INDIA terkait Indonesia 22 Agu 2026 India’s BrahMos Pipeline Expands Ahead of BRICS Lintas-matra Pengadaan/Transfer Alutsista Crawler Bharat Shakti" [ref=e1442] [cursor=pointer]:
+              - generic [ref=e1443]:
+                - generic [ref=e1444]: INDIA
+                - generic [ref=e1445]: terkait Indonesia
+                - generic [ref=e1446]: 22 Agu 2026
+              - paragraph [ref=e1447]: India’s BrahMos Pipeline Expands Ahead of BRICS
+              - generic [ref=e1448]:
+                - generic [ref=e1449]: Lintas-matra
+                - generic [ref=e1450]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1451]: Crawler
+                - generic [ref=e1453]: Bharat Shakti
+          - listitem [ref=e1454]:
+            - 'button "INDONESIA 22 Agu 2026 India-Japan Defence Ties: Is China Driving the Strategic Reset? Lintas-matra Latihan Bersama Crawler Bharat Shakti" [ref=e1455] [cursor=pointer]':
+              - generic [ref=e1456]:
+                - generic [ref=e1457]: INDONESIA
+                - generic [ref=e1458]: 22 Agu 2026
+              - paragraph [ref=e1459]: "India-Japan Defence Ties: Is China Driving the Strategic Reset?"
+              - generic [ref=e1460]:
+                - generic [ref=e1461]: Lintas-matra
+                - generic [ref=e1462]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1463]: Crawler
+                - generic [ref=e1465]: Bharat Shakti
+          - listitem [ref=e1466]:
+            - button "RUSIA 22 Agu 2026 Aerodata unveils AeroForce X unmanned system Udara Latihan Bersama Crawler Asia Pacific Defence Reporter" [ref=e1467] [cursor=pointer]:
+              - generic [ref=e1468]:
+                - generic [ref=e1469]: RUSIA
+                - generic [ref=e1470]: 22 Agu 2026
+              - paragraph [ref=e1471]: Aerodata unveils AeroForce X unmanned system
+              - generic [ref=e1472]:
+                - generic [ref=e1473]: Udara
+                - generic [ref=e1474]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1475]: Crawler
+                - generic [ref=e1477]: Asia Pacific Defence Reporter
+          - listitem [ref=e1478]:
+            - button "AMERIKA SERIKAT 22 Agu 2026 Raytheon Expands Global Push for AN/SPY-6 Radar Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e1479] [cursor=pointer]:
+              - generic [ref=e1480]:
+                - generic [ref=e1481]: AMERIKA SERIKAT
+                - generic [ref=e1482]: 22 Agu 2026
+              - paragraph [ref=e1483]: Raytheon Expands Global Push for AN/SPY-6 Radar
+              - generic [ref=e1484]:
+                - generic [ref=e1485]: Laut
+                - generic [ref=e1486]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1487]: Crawler
+                - generic [ref=e1489]: Naval News
+          - listitem [ref=e1490]:
+            - button "AMERIKA SERIKAT 22 Agu 2026 U.S. Navy awards second CHAOS contract for cheap missiles Laut Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e1491] [cursor=pointer]:
+              - generic [ref=e1492]:
+                - generic [ref=e1493]: AMERIKA SERIKAT
+                - generic [ref=e1494]: 22 Agu 2026
+              - paragraph [ref=e1495]: U.S. Navy awards second CHAOS contract for cheap missiles
+              - generic [ref=e1496]:
+                - generic [ref=e1497]: Laut
+                - generic [ref=e1498]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1499]: Crawler
+                - generic [ref=e1501]: Defence Blog
+          - listitem [ref=e1502]:
+            - button "QATAR 21 Agu 2026 L’administration américaine autorise le Qatar à acquérir quatre avions ravitailleurs KC-46A Pegasus Udara Pengadaan/Transfer Alutsista Crawler Opex360" [ref=e1503] [cursor=pointer]:
+              - generic [ref=e1504]:
+                - generic [ref=e1505]: QATAR
+                - generic [ref=e1506]: 21 Agu 2026
+              - paragraph [ref=e1507]: L’administration américaine autorise le Qatar à acquérir quatre avions ravitailleurs KC-46A Pegasus
+              - generic [ref=e1508]:
+                - generic [ref=e1509]: Udara
+                - generic [ref=e1510]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1511]: Crawler
+                - generic [ref=e1513]: Opex360
+          - listitem [ref=e1514]:
+            - button "TURKI 21 Agu 2026 Türkiye showcases growing naval capabilities at top maritime festival Lintas-matra Latihan Bersama Crawler Daily Sabah (Pertahanan)" [ref=e1515] [cursor=pointer]:
+              - generic [ref=e1516]:
+                - generic [ref=e1517]: TURKI
+                - generic [ref=e1518]: 21 Agu 2026
+              - paragraph [ref=e1519]: Türkiye showcases growing naval capabilities at top maritime festival
+              - generic [ref=e1520]:
+                - generic [ref=e1521]: Lintas-matra
+                - generic [ref=e1522]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1523]: Crawler
+                - generic [ref=e1525]: Daily Sabah (Pertahanan)
+          - listitem [ref=e1526]:
+            - button "AMERIKA SERIKAT 21 Agu 2026 US Army to end experimental drone battalion in Europe Udara Latihan Bersama Crawler Defense News" [ref=e1527] [cursor=pointer]:
+              - generic [ref=e1528]:
+                - generic [ref=e1529]: AMERIKA SERIKAT
+                - generic [ref=e1530]: 21 Agu 2026
+              - paragraph [ref=e1531]: US Army to end experimental drone battalion in Europe
+              - generic [ref=e1532]:
+                - generic [ref=e1533]: Udara
+                - generic [ref=e1534]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1535]: Crawler
+                - generic [ref=e1537]: Defense News
+          - listitem [ref=e1538]:
+            - button "PRANCIS 21 Agu 2026 India seeks role in France’s sixth-generation fighter program Udara Latihan Bersama Crawler Defense News" [ref=e1539] [cursor=pointer]:
+              - generic [ref=e1540]:
+                - generic [ref=e1541]: PRANCIS
+                - generic [ref=e1542]: 21 Agu 2026
+              - paragraph [ref=e1543]: India seeks role in France’s sixth-generation fighter program
+              - generic [ref=e1544]:
+                - generic [ref=e1545]: Udara
+                - generic [ref=e1546]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1547]: Crawler
+                - generic [ref=e1549]: Defense News
+          - listitem [ref=e1550]:
+            - button "TURKI 21 Agu 2026 Türkiye’s MARLIN USV Demonstrates Mine-Laying Capability With MALAMAN Laut Latihan Bersama Crawler Naval News" [ref=e1551] [cursor=pointer]:
+              - generic [ref=e1552]:
+                - generic [ref=e1553]: TURKI
+                - generic [ref=e1554]: 21 Agu 2026
+              - paragraph [ref=e1555]: Türkiye’s MARLIN USV Demonstrates Mine-Laying Capability With MALAMAN
+              - generic [ref=e1556]:
+                - generic [ref=e1557]: Laut
+                - generic [ref=e1558]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1559]: Crawler
+                - generic [ref=e1561]: Naval News
+          - listitem [ref=e1562]:
+            - 'button "RUSIA 21 Agu 2026 Renseignement électronique : L’Otan a déployé un dispositif aérien inédit près du territoire russe de Kaliningrad Lintas-matra Latihan Bersama Crawler Opex360" [ref=e1563] [cursor=pointer]':
+              - generic [ref=e1564]:
+                - generic [ref=e1565]: RUSIA
+                - generic [ref=e1566]: 21 Agu 2026
+              - paragraph [ref=e1567]: "Renseignement électronique : L’Otan a déployé un dispositif aérien inédit près du territoire russe de Kaliningrad"
+              - generic [ref=e1568]:
+                - generic [ref=e1569]: Lintas-matra
+                - generic [ref=e1570]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1571]: Crawler
+                - generic [ref=e1573]: Opex360
+          - listitem [ref=e1574]:
+            - button "AMERIKA SERIKAT 21 Agu 2026 U.S. Navy Awards Contract For Zone 5’s Combat-Proven Rusty Dagger Cruise Missile Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e1575] [cursor=pointer]:
+              - generic [ref=e1576]:
+                - generic [ref=e1577]: AMERIKA SERIKAT
+                - generic [ref=e1578]: 21 Agu 2026
+              - paragraph [ref=e1579]: U.S. Navy Awards Contract For Zone 5’s Combat-Proven Rusty Dagger Cruise Missile
+              - generic [ref=e1580]:
+                - generic [ref=e1581]: Laut
+                - generic [ref=e1582]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1583]: Crawler
+                - generic [ref=e1585]: Naval News
+          - listitem [ref=e1586]:
+            - button "INDONESIA 20 Agu 2026 Switzerland seeks additional $1.2 billion for air defense in 2026 budget Udara Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e1587] [cursor=pointer]:
+              - generic [ref=e1588]:
+                - generic [ref=e1589]: INDONESIA
+                - generic [ref=e1590]: 20 Agu 2026
+              - paragraph [ref=e1591]: Switzerland seeks additional $1.2 billion for air defense in 2026 budget
+              - generic [ref=e1592]:
+                - generic [ref=e1593]: Udara
+                - generic [ref=e1594]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1595]: Crawler
+                - generic [ref=e1597]: Defense News
+          - listitem [ref=e1598]:
+            - button "RUSIA 20 Agu 2026 Danish and Russian drones observe each other in Baltic Sea Lintas-matra Latihan Bersama Crawler Defence Blog" [ref=e1599] [cursor=pointer]:
+              - generic [ref=e1600]:
+                - generic [ref=e1601]: RUSIA
+                - generic [ref=e1602]: 20 Agu 2026
+              - paragraph [ref=e1603]: Danish and Russian drones observe each other in Baltic Sea
+              - generic [ref=e1604]:
+                - generic [ref=e1605]: Lintas-matra
+                - generic [ref=e1606]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1607]: Crawler
+                - generic [ref=e1609]: Defence Blog
+          - listitem [ref=e1610]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 Lockheed Martin, Saildrone fire JAGM missile from unmanned vessel Lintas-matra Latihan Bersama Crawler Defence Blog" [ref=e1611] [cursor=pointer]:
+              - generic [ref=e1612]:
+                - generic [ref=e1613]: AMERIKA SERIKAT
+                - generic [ref=e1614]: 20 Agu 2026
+              - paragraph [ref=e1615]: Lockheed Martin, Saildrone fire JAGM missile from unmanned vessel
+              - generic [ref=e1616]:
+                - generic [ref=e1617]: Lintas-matra
+                - generic [ref=e1618]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1619]: Crawler
+                - generic [ref=e1621]: Defence Blog
+          - listitem [ref=e1622]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 Palo Alto firm to build low-cost logistics ship for U.S. Navy Laut Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e1623] [cursor=pointer]:
+              - generic [ref=e1624]:
+                - generic [ref=e1625]: AMERIKA SERIKAT
+                - generic [ref=e1626]: 20 Agu 2026
+              - paragraph [ref=e1627]: Palo Alto firm to build low-cost logistics ship for U.S. Navy
+              - generic [ref=e1628]:
+                - generic [ref=e1629]: Laut
+                - generic [ref=e1630]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1631]: Crawler
+                - generic [ref=e1633]: Defence Blog
+          - listitem [ref=e1634]:
+            - button "INDIA 20 Agu 2026 La force aérienne indienne envisage de développer un avion d’alerte avancée à partir d’un Airbus A330 Udara Pengembangan Domestik Crawler Opex360" [ref=e1635] [cursor=pointer]:
+              - generic [ref=e1636]:
+                - generic [ref=e1637]: INDIA
+                - generic [ref=e1638]: 20 Agu 2026
+              - paragraph [ref=e1639]: La force aérienne indienne envisage de développer un avion d’alerte avancée à partir d’un Airbus A330
+              - generic [ref=e1640]:
+                - generic [ref=e1641]: Udara
+                - generic [ref=e1642]: Pengembangan Domestik
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1643]: Crawler
+                - generic [ref=e1645]: Opex360
+          - listitem [ref=e1646]:
+            - button "TURKI 20 Agu 2026 Turkish firm develops unmanned amphibious assault vehicle Darat Latihan Bersama Crawler Defence Blog" [ref=e1647] [cursor=pointer]:
+              - generic [ref=e1648]:
+                - generic [ref=e1649]: TURKI
+                - generic [ref=e1650]: 20 Agu 2026
+              - paragraph [ref=e1651]: Turkish firm develops unmanned amphibious assault vehicle
+              - generic [ref=e1652]:
+                - generic [ref=e1653]: Darat
+                - generic [ref=e1654]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1655]: Crawler
+                - generic [ref=e1657]: Defence Blog
+          - listitem [ref=e1658]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 Romania destroys naval drone near offshore gas platform Lintas-matra Latihan Bersama Crawler Defence Blog" [ref=e1659] [cursor=pointer]:
+              - generic [ref=e1660]:
+                - generic [ref=e1661]: AMERIKA SERIKAT
+                - generic [ref=e1662]: 20 Agu 2026
+              - paragraph [ref=e1663]: Romania destroys naval drone near offshore gas platform
+              - generic [ref=e1664]:
+                - generic [ref=e1665]: Lintas-matra
+                - generic [ref=e1666]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1667]: Crawler
+                - generic [ref=e1669]: Defence Blog
+          - listitem [ref=e1670]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 U.S. Air Force plans flight trainers for new E-7 Wedgetail Udara Latihan Bersama Crawler Defence Blog" [ref=e1671] [cursor=pointer]:
+              - generic [ref=e1672]:
+                - generic [ref=e1673]: AMERIKA SERIKAT
+                - generic [ref=e1674]: 20 Agu 2026
+              - paragraph [ref=e1675]: U.S. Air Force plans flight trainers for new E-7 Wedgetail
+              - generic [ref=e1676]:
+                - generic [ref=e1677]: Udara
+                - generic [ref=e1678]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1679]: Crawler
+                - generic [ref=e1681]: Defence Blog
+          - listitem [ref=e1682]:
+            - button "INDIA terkait Indonesia 20 Agu 2026 India, Japan Move Defence Ties From Strategy to Execution Laut Pengadaan/Transfer Alutsista Crawler Bharat Shakti" [ref=e1683] [cursor=pointer]:
+              - generic [ref=e1684]:
+                - generic [ref=e1685]: INDIA
+                - generic [ref=e1686]: terkait Indonesia
+                - generic [ref=e1687]: 20 Agu 2026
+              - paragraph [ref=e1688]: India, Japan Move Defence Ties From Strategy to Execution
+              - generic [ref=e1689]:
+                - generic [ref=e1690]: Laut
+                - generic [ref=e1691]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1692]: Crawler
+                - generic [ref=e1694]: Bharat Shakti
+          - listitem [ref=e1695]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 Raytheon says SPY-6 supported allied missile defense aboard U.S. Navy’s first Flight III destroyer at Pacific Dragon 2026 Lintas-matra Latihan Bersama Crawler Defence Industry Europe" [ref=e1696] [cursor=pointer]:
+              - generic [ref=e1697]:
+                - generic [ref=e1698]: AMERIKA SERIKAT
+                - generic [ref=e1699]: 20 Agu 2026
+              - paragraph [ref=e1700]: Raytheon says SPY-6 supported allied missile defense aboard U.S. Navy’s first Flight III destroyer at Pacific Dragon 2026
+              - generic [ref=e1701]:
+                - generic [ref=e1702]: Lintas-matra
+                - generic [ref=e1703]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1704]: Crawler
+                - generic [ref=e1706]: Defence Industry Europe
+          - listitem [ref=e1707]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 Qatar seeks up to four Boeing KC-46A tankers in possible $4.5 billion U.S. deal, opening another export opportunity for Pegasus Udara Pengadaan/Transfer Alutsista Crawler Defence Industry Europe" [ref=e1708] [cursor=pointer]:
+              - generic [ref=e1709]:
+                - generic [ref=e1710]: AMERIKA SERIKAT
+                - generic [ref=e1711]: 20 Agu 2026
+              - paragraph [ref=e1712]: Qatar seeks up to four Boeing KC-46A tankers in possible $4.5 billion U.S. deal, opening another export opportunity for Pegasus
+              - generic [ref=e1713]:
+                - generic [ref=e1714]: Udara
+                - generic [ref=e1715]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1716]: Crawler
+                - generic [ref=e1718]: Defence Industry Europe
+          - listitem [ref=e1719]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 Tiberius Aerospace pushes Invictus into formal testing with Mach 3 speed and 200-kilometre precision-strike range Udara Pengadaan/Transfer Alutsista Crawler Defence Industry Europe" [ref=e1720] [cursor=pointer]:
+              - generic [ref=e1721]:
+                - generic [ref=e1722]: AMERIKA SERIKAT
+                - generic [ref=e1723]: 20 Agu 2026
+              - paragraph [ref=e1724]: Tiberius Aerospace pushes Invictus into formal testing with Mach 3 speed and 200-kilometre precision-strike range
+              - generic [ref=e1725]:
+                - generic [ref=e1726]: Udara
+                - generic [ref=e1727]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1728]: Crawler
+                - generic [ref=e1730]: Defence Industry Europe
+          - listitem [ref=e1731]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 U.S. Navy retires Northrop Grumman C-2A Greyhound after 60 years of carrier logistics missions linking shore and the fleet Laut Lainnya Crawler Defence Industry Europe" [ref=e1732] [cursor=pointer]:
+              - generic [ref=e1733]:
+                - generic [ref=e1734]: AMERIKA SERIKAT
+                - generic [ref=e1735]: 20 Agu 2026
+              - paragraph [ref=e1736]: U.S. Navy retires Northrop Grumman C-2A Greyhound after 60 years of carrier logistics missions linking shore and the fleet
+              - generic [ref=e1737]:
+                - generic [ref=e1738]: Laut
+                - generic [ref=e1739]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1740]: Crawler
+                - generic [ref=e1742]: Defence Industry Europe
+          - listitem [ref=e1743]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 Pentagon seeks contractor for HAWK missile system sustainment Darat Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e1744] [cursor=pointer]:
+              - generic [ref=e1745]:
+                - generic [ref=e1746]: AMERIKA SERIKAT
+                - generic [ref=e1747]: 20 Agu 2026
+              - paragraph [ref=e1748]: Pentagon seeks contractor for HAWK missile system sustainment
+              - generic [ref=e1749]:
+                - generic [ref=e1750]: Darat
+                - generic [ref=e1751]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1752]: Crawler
+                - generic [ref=e1754]: Defence Blog
+          - listitem [ref=e1755]:
+            - button "QATAR 20 Agu 2026 US approves possible $4.5 billion sale of KC-46As, equipment to Qatar Udara Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e1756] [cursor=pointer]:
+              - generic [ref=e1757]:
+                - generic [ref=e1758]: QATAR
+                - generic [ref=e1759]: 20 Agu 2026
+              - paragraph [ref=e1760]: US approves possible $4.5 billion sale of KC-46As, equipment to Qatar
+              - generic [ref=e1761]:
+                - generic [ref=e1762]: Udara
+                - generic [ref=e1763]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1764]: Crawler
+                - generic [ref=e1766]: Defense News
+          - listitem [ref=e1767]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 Lockheed Martin and U.S. Navy Demonstrate AI-Powered Submarine Hunter at RIMPAC 2026 Udara Latihan Bersama Crawler Naval News" [ref=e1768] [cursor=pointer]:
+              - generic [ref=e1769]:
+                - generic [ref=e1770]: AMERIKA SERIKAT
+                - generic [ref=e1771]: 20 Agu 2026
+              - paragraph [ref=e1772]: Lockheed Martin and U.S. Navy Demonstrate AI-Powered Submarine Hunter at RIMPAC 2026
+              - generic [ref=e1773]:
+                - generic [ref=e1774]: Udara
+                - generic [ref=e1775]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1776]: Crawler
+                - generic [ref=e1778]: Naval News
+          - listitem [ref=e1779]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 U.S. Space Force says seven-nation Olympic Defender coalition shifts from information sharing to combined space operations Siber Latihan Bersama Crawler Defence Industry Europe" [ref=e1780] [cursor=pointer]:
+              - generic [ref=e1781]:
+                - generic [ref=e1782]: AMERIKA SERIKAT
+                - generic [ref=e1783]: 20 Agu 2026
+              - paragraph [ref=e1784]: U.S. Space Force says seven-nation Olympic Defender coalition shifts from information sharing to combined space operations
+              - generic [ref=e1785]:
+                - generic [ref=e1786]: Siber
+                - generic [ref=e1787]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1788]: Crawler
+                - generic [ref=e1790]: Defence Industry Europe
+          - listitem [ref=e1791]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 USS George Washington celebrates 200,000th fixed-wing aircraft recovery with F-35C landing after 34 years of carrier operations Laut Lainnya Crawler Defence Industry Europe" [ref=e1792] [cursor=pointer]:
+              - generic [ref=e1793]:
+                - generic [ref=e1794]: AMERIKA SERIKAT
+                - generic [ref=e1795]: 20 Agu 2026
+              - paragraph [ref=e1796]: USS George Washington celebrates 200,000th fixed-wing aircraft recovery with F-35C landing after 34 years of carrier operations
+              - generic [ref=e1797]:
+                - generic [ref=e1798]: Laut
+                - generic [ref=e1799]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1800]: Crawler
+                - generic [ref=e1802]: Defence Industry Europe
+          - listitem [ref=e1803]:
+            - button "QATAR 20 Agu 2026 US greenlights potential $4.5B sale of four KC-46A refueling aircraft to Qatar Udara Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e1804] [cursor=pointer]:
+              - generic [ref=e1805]:
+                - generic [ref=e1806]: QATAR
+                - generic [ref=e1807]: 20 Agu 2026
+              - paragraph [ref=e1808]: US greenlights potential $4.5B sale of four KC-46A refueling aircraft to Qatar
+              - generic [ref=e1809]:
+                - generic [ref=e1810]: Udara
+                - generic [ref=e1811]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1812]: Crawler
+                - generic [ref=e1814]: Breaking Defense
+          - listitem [ref=e1815]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 US Navy leads multinational effort for next-gen SeaSparrow missile Laut Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e1816] [cursor=pointer]:
+              - generic [ref=e1817]:
+                - generic [ref=e1818]: AMERIKA SERIKAT
+                - generic [ref=e1819]: 20 Agu 2026
+              - paragraph [ref=e1820]: US Navy leads multinational effort for next-gen SeaSparrow missile
+              - generic [ref=e1821]:
+                - generic [ref=e1822]: Laut
+                - generic [ref=e1823]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1824]: Crawler
+                - generic [ref=e1826]: Defense News
+          - listitem [ref=e1827]:
+            - button "TURKI 20 Agu 2026 Turkish Aerospace plans naval version of Hurjet as it eyes expanded NATO exports Laut Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e1828] [cursor=pointer]:
+              - generic [ref=e1829]:
+                - generic [ref=e1830]: TURKI
+                - generic [ref=e1831]: 20 Agu 2026
+              - paragraph [ref=e1832]: Turkish Aerospace plans naval version of Hurjet as it eyes expanded NATO exports
+              - generic [ref=e1833]:
+                - generic [ref=e1834]: Laut
+                - generic [ref=e1835]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1836]: Crawler
+                - generic [ref=e1838]: Breaking Defense
+          - listitem [ref=e1839]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 ThinKom’s Alecto microwave counter-drone system selected for U.S. Army prototype testing and evaluation Udara Latihan Bersama Crawler Defence Industry Europe" [ref=e1840] [cursor=pointer]:
+              - generic [ref=e1841]:
+                - generic [ref=e1842]: AMERIKA SERIKAT
+                - generic [ref=e1843]: 20 Agu 2026
+              - paragraph [ref=e1844]: ThinKom’s Alecto microwave counter-drone system selected for U.S. Army prototype testing and evaluation
+              - generic [ref=e1845]:
+                - generic [ref=e1846]: Udara
+                - generic [ref=e1847]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1848]: Crawler
+                - generic [ref=e1850]: Defence Industry Europe
+          - listitem [ref=e1851]:
+            - button "AUSTRALIA 20 Agu 2026 Bundeswehr faults Rheinmetall on two key weapons programs Udara Latihan Bersama Crawler Defence Blog" [ref=e1852] [cursor=pointer]:
+              - generic [ref=e1853]:
+                - generic [ref=e1854]: AUSTRALIA
+                - generic [ref=e1855]: 20 Agu 2026
+              - paragraph [ref=e1856]: Bundeswehr faults Rheinmetall on two key weapons programs
+              - generic [ref=e1857]:
+                - generic [ref=e1858]: Udara
+                - generic [ref=e1859]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1860]: Crawler
+                - generic [ref=e1862]: Defence Blog
+          - listitem [ref=e1863]:
+            - button "TURKI 20 Agu 2026 Türkiye's top maritime showcase Teknofest Blue Homeland kicks off Laut Latihan Bersama Crawler Daily Sabah (Pertahanan)" [ref=e1864] [cursor=pointer]:
+              - generic [ref=e1865]:
+                - generic [ref=e1866]: TURKI
+                - generic [ref=e1867]: 20 Agu 2026
+              - paragraph [ref=e1868]: Türkiye's top maritime showcase Teknofest Blue Homeland kicks off
+              - generic [ref=e1869]:
+                - generic [ref=e1870]: Laut
+                - generic [ref=e1871]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1872]: Crawler
+                - generic [ref=e1874]: Daily Sabah (Pertahanan)
+          - listitem [ref=e1875]:
+            - button "AMERIKA SERIKAT 20 Agu 2026 U.S. Air Force seeks proposals for Relentless Wolfpack weapons program Udara Latihan Bersama Crawler Defence Blog" [ref=e1876] [cursor=pointer]:
+              - generic [ref=e1877]:
+                - generic [ref=e1878]: AMERIKA SERIKAT
+                - generic [ref=e1879]: 20 Agu 2026
+              - paragraph [ref=e1880]: U.S. Air Force seeks proposals for Relentless Wolfpack weapons program
+              - generic [ref=e1881]:
+                - generic [ref=e1882]: Udara
+                - generic [ref=e1883]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1884]: Crawler
+                - generic [ref=e1886]: Defence Blog
+          - listitem [ref=e1887]:
+            - button "INDONESIA 20 Agu 2026 Ukraine braces for combined salvos of up to 200 missiles as overnight attack kills 15 in Kyiv Lintas-matra Lainnya Crawler Defense News" [ref=e1888] [cursor=pointer]:
+              - generic [ref=e1889]:
+                - generic [ref=e1890]: INDONESIA
+                - generic [ref=e1891]: 20 Agu 2026
+              - paragraph [ref=e1892]: Ukraine braces for combined salvos of up to 200 missiles as overnight attack kills 15 in Kyiv
+              - generic [ref=e1893]:
+                - generic [ref=e1894]: Lintas-matra
+                - generic [ref=e1895]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1896]: Crawler
+                - generic [ref=e1898]: Defense News
+          - listitem [ref=e1899]:
+            - button "INDIA 19 Agu 2026 India’s Defence Exports Hit Record Rs 38,424 Crore Lintas-matra Lainnya Crawler Bharat Shakti" [ref=e1900] [cursor=pointer]:
+              - generic [ref=e1901]:
+                - generic [ref=e1902]: INDIA
+                - generic [ref=e1903]: 19 Agu 2026
+              - paragraph [ref=e1904]: India’s Defence Exports Hit Record Rs 38,424 Crore
+              - generic [ref=e1905]:
+                - generic [ref=e1906]: Lintas-matra
+                - generic [ref=e1907]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1908]: Crawler
+                - generic [ref=e1910]: Bharat Shakti
+          - listitem [ref=e1911]:
+            - button "AUSTRALIA 19 Agu 2026 ADF supports Pacific-led maritime security operation in Solomon Islands Laut Latihan Bersama Crawler Asia Pacific Defence Reporter" [ref=e1912] [cursor=pointer]:
+              - generic [ref=e1913]:
+                - generic [ref=e1914]: AUSTRALIA
+                - generic [ref=e1915]: 19 Agu 2026
+              - paragraph [ref=e1916]: ADF supports Pacific-led maritime security operation in Solomon Islands
+              - generic [ref=e1917]:
+                - generic [ref=e1918]: Laut
+                - generic [ref=e1919]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1920]: Crawler
+                - generic [ref=e1922]: Asia Pacific Defence Reporter
+          - listitem [ref=e1923]:
+            - button "AMERIKA SERIKAT 19 Agu 2026 Turkish American groups call on Congress to OK F-35 sale to Türkiye Udara Pengadaan/Transfer Alutsista Crawler Daily Sabah (Pertahanan)" [ref=e1924] [cursor=pointer]:
+              - generic [ref=e1925]:
+                - generic [ref=e1926]: AMERIKA SERIKAT
+                - generic [ref=e1927]: 19 Agu 2026
+              - paragraph [ref=e1928]: Turkish American groups call on Congress to OK F-35 sale to Türkiye
+              - generic [ref=e1929]:
+                - generic [ref=e1930]: Udara
+                - generic [ref=e1931]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1932]: Crawler
+                - generic [ref=e1934]: Daily Sabah (Pertahanan)
+          - listitem [ref=e1935]:
+            - button "KOREA SELATAN 19 Agu 2026 Pour moderniser son artillerie, l’US Army préfère le K9 Thunder sud-coréen au CAESAr français Darat Pengadaan/Transfer Alutsista Crawler Opex360" [ref=e1936] [cursor=pointer]:
+              - generic [ref=e1937]:
+                - generic [ref=e1938]: KOREA SELATAN
+                - generic [ref=e1939]: 19 Agu 2026
+              - paragraph [ref=e1940]: Pour moderniser son artillerie, l’US Army préfère le K9 Thunder sud-coréen au CAESAr français
+              - generic [ref=e1941]:
+                - generic [ref=e1942]: Darat
+                - generic [ref=e1943]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1944]: Crawler
+                - generic [ref=e1946]: Opex360
+          - listitem [ref=e1947]:
+            - button "PRANCIS 19 Agu 2026 Thales et Systematic s’allient pour proposer une solution de commandement et de contrôle à la défense aérienne danoise Udara Latihan Bersama Crawler Opex360" [ref=e1948] [cursor=pointer]:
+              - generic [ref=e1949]:
+                - generic [ref=e1950]: PRANCIS
+                - generic [ref=e1951]: 19 Agu 2026
+              - paragraph [ref=e1952]: Thales et Systematic s’allient pour proposer une solution de commandement et de contrôle à la défense aérienne danoise
+              - generic [ref=e1953]:
+                - generic [ref=e1954]: Udara
+                - generic [ref=e1955]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1956]: Crawler
+                - generic [ref=e1958]: Opex360
+          - listitem [ref=e1959]:
+            - button "AMERIKA SERIKAT 19 Agu 2026 La force aérienne bulgare ne devrait finalement pas recevoir ses huit derniers F-16 Viper avant 2030 Udara Latihan Bersama Crawler Opex360" [ref=e1960] [cursor=pointer]:
+              - generic [ref=e1961]:
+                - generic [ref=e1962]: AMERIKA SERIKAT
+                - generic [ref=e1963]: 19 Agu 2026
+              - paragraph [ref=e1964]: La force aérienne bulgare ne devrait finalement pas recevoir ses huit derniers F-16 Viper avant 2030
+              - generic [ref=e1965]:
+                - generic [ref=e1966]: Udara
+                - generic [ref=e1967]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1968]: Crawler
+                - generic [ref=e1970]: Opex360
+          - listitem [ref=e1971]:
+            - button "KOREA SELATAN 19 Agu 2026 US, South Korea to cut length, scope of military drills after Trump order Lintas-matra Latihan Bersama Crawler Defense News" [ref=e1972] [cursor=pointer]:
+              - generic [ref=e1973]:
+                - generic [ref=e1974]: KOREA SELATAN
+                - generic [ref=e1975]: 19 Agu 2026
+              - paragraph [ref=e1976]: US, South Korea to cut length, scope of military drills after Trump order
+              - generic [ref=e1977]:
+                - generic [ref=e1978]: Lintas-matra
+                - generic [ref=e1979]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1980]: Crawler
+                - generic [ref=e1982]: Defense News
+          - listitem [ref=e1983]:
+            - button "RUSIA 19 Agu 2026 New Russian tanker aircraft rolls out, Algeria contract cited Lintas-matra Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e1984] [cursor=pointer]:
+              - generic [ref=e1985]:
+                - generic [ref=e1986]: RUSIA
+                - generic [ref=e1987]: 19 Agu 2026
+              - paragraph [ref=e1988]: New Russian tanker aircraft rolls out, Algeria contract cited
+              - generic [ref=e1989]:
+                - generic [ref=e1990]: Lintas-matra
+                - generic [ref=e1991]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e1992]: Crawler
+                - generic [ref=e1994]: Defence Blog
+          - listitem [ref=e1995]:
+            - button "AMERIKA SERIKAT 19 Agu 2026 U.S. Navy invests $50M in Shield AI’s runway-free strike drone Udara Pengadaan/Transfer Alutsista Crawler Defence Blog" [ref=e1996] [cursor=pointer]:
+              - generic [ref=e1997]:
+                - generic [ref=e1998]: AMERIKA SERIKAT
+                - generic [ref=e1999]: 19 Agu 2026
+              - paragraph [ref=e2000]: U.S. Navy invests $50M in Shield AI’s runway-free strike drone
+              - generic [ref=e2001]:
+                - generic [ref=e2002]: Udara
+                - generic [ref=e2003]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2004]: Crawler
+                - generic [ref=e2006]: Defence Blog
+          - listitem [ref=e2007]:
+            - button "AMERIKA SERIKAT 19 Agu 2026 Snowbird Technologies Manufactures Stainless Steel Parts Aboard USS Essex During RIMPAC 2026 Laut Latihan Bersama Crawler Naval News" [ref=e2008] [cursor=pointer]:
+              - generic [ref=e2009]:
+                - generic [ref=e2010]: AMERIKA SERIKAT
+                - generic [ref=e2011]: 19 Agu 2026
+              - paragraph [ref=e2012]: Snowbird Technologies Manufactures Stainless Steel Parts Aboard USS Essex During RIMPAC 2026
+              - generic [ref=e2013]:
+                - generic [ref=e2014]: Laut
+                - generic [ref=e2015]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2016]: Crawler
+                - generic [ref=e2018]: Naval News
+          - listitem [ref=e2019]:
+            - button "KOREA SELATAN 19 Agu 2026 HD Hyundai Heavy Industries Launches Second Landing Support Ship for Peru Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e2020] [cursor=pointer]:
+              - generic [ref=e2021]:
+                - generic [ref=e2022]: KOREA SELATAN
+                - generic [ref=e2023]: 19 Agu 2026
+              - paragraph [ref=e2024]: HD Hyundai Heavy Industries Launches Second Landing Support Ship for Peru
+              - generic [ref=e2025]:
+                - generic [ref=e2026]: Laut
+                - generic [ref=e2027]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2028]: Crawler
+                - generic [ref=e2030]: Naval News
+          - listitem [ref=e2031]:
+            - button "AMERIKA SERIKAT 19 Agu 2026 US Navy destroyer spent 4 days without power in South China Sea Laut Lainnya Crawler Defense News" [ref=e2032] [cursor=pointer]:
+              - generic [ref=e2033]:
+                - generic [ref=e2034]: AMERIKA SERIKAT
+                - generic [ref=e2035]: 19 Agu 2026
+              - paragraph [ref=e2036]: US Navy destroyer spent 4 days without power in South China Sea
+              - generic [ref=e2037]:
+                - generic [ref=e2038]: Laut
+                - generic [ref=e2039]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2040]: Crawler
+                - generic [ref=e2042]: Defense News
+          - listitem [ref=e2043]:
+            - button "AMERIKA SERIKAT 19 Agu 2026 U.S. Air Force tests portable control system for ‘fighter drones’ Udara Lainnya Crawler Defence Blog" [ref=e2044] [cursor=pointer]:
+              - generic [ref=e2045]:
+                - generic [ref=e2046]: AMERIKA SERIKAT
+                - generic [ref=e2047]: 19 Agu 2026
+              - paragraph [ref=e2048]: U.S. Air Force tests portable control system for ‘fighter drones’
+              - generic [ref=e2049]:
+                - generic [ref=e2050]: Udara
+                - generic [ref=e2051]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2052]: Crawler
+                - generic [ref=e2054]: Defence Blog
+          - listitem [ref=e2055]:
+            - button "AMERIKA SERIKAT 19 Agu 2026 U.S. Marine Corps holds first-ever attack drone competition Udara Latihan Bersama Crawler Defence Blog" [ref=e2056] [cursor=pointer]:
+              - generic [ref=e2057]:
+                - generic [ref=e2058]: AMERIKA SERIKAT
+                - generic [ref=e2059]: 19 Agu 2026
+              - paragraph [ref=e2060]: U.S. Marine Corps holds first-ever attack drone competition
+              - generic [ref=e2061]:
+                - generic [ref=e2062]: Udara
+                - generic [ref=e2063]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2064]: Crawler
+                - generic [ref=e2066]: Defence Blog
+          - listitem [ref=e2067]:
+            - button "AMERIKA SERIKAT 19 Agu 2026 U.S. Army gathers 50 firms to test counter-UAS systems Udara Latihan Bersama Crawler Defence Blog" [ref=e2068] [cursor=pointer]:
+              - generic [ref=e2069]:
+                - generic [ref=e2070]: AMERIKA SERIKAT
+                - generic [ref=e2071]: 19 Agu 2026
+              - paragraph [ref=e2072]: U.S. Army gathers 50 firms to test counter-UAS systems
+              - generic [ref=e2073]:
+                - generic [ref=e2074]: Udara
+                - generic [ref=e2075]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2076]: Crawler
+                - generic [ref=e2078]: Defence Blog
+          - listitem [ref=e2079]:
+            - button "AMERIKA SERIKAT 19 Agu 2026 New UK autonomous vessel to join NATO exercise Laut Latihan Bersama Crawler Defence Blog" [ref=e2080] [cursor=pointer]:
+              - generic [ref=e2081]:
+                - generic [ref=e2082]: AMERIKA SERIKAT
+                - generic [ref=e2083]: 19 Agu 2026
+              - paragraph [ref=e2084]: New UK autonomous vessel to join NATO exercise
+              - generic [ref=e2085]:
+                - generic [ref=e2086]: Laut
+                - generic [ref=e2087]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2088]: Crawler
+                - generic [ref=e2090]: Defence Blog
+          - listitem [ref=e2091]:
+            - button "AMERIKA SERIKAT 19 Agu 2026 Poland defends air defense coverage after Patriot criticism Udara Latihan Bersama Crawler Defence Blog" [ref=e2092] [cursor=pointer]:
+              - generic [ref=e2093]:
+                - generic [ref=e2094]: AMERIKA SERIKAT
+                - generic [ref=e2095]: 19 Agu 2026
+              - paragraph [ref=e2096]: Poland defends air defense coverage after Patriot criticism
+              - generic [ref=e2097]:
+                - generic [ref=e2098]: Udara
+                - generic [ref=e2099]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2100]: Crawler
+                - generic [ref=e2102]: Defence Blog
+          - listitem [ref=e2103]:
+            - button "TURKI 19 Agu 2026 U.S. envoy warns Syria strike risked Israel-Türkiye clash Lintas-matra Latihan Bersama Crawler Defence Blog" [ref=e2104] [cursor=pointer]:
+              - generic [ref=e2105]:
+                - generic [ref=e2106]: TURKI
+                - generic [ref=e2107]: 19 Agu 2026
+              - paragraph [ref=e2108]: U.S. envoy warns Syria strike risked Israel-Türkiye clash
+              - generic [ref=e2109]:
+                - generic [ref=e2110]: Lintas-matra
+                - generic [ref=e2111]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2112]: Crawler
+                - generic [ref=e2114]: Defence Blog
+          - listitem [ref=e2115]:
+            - button "KOREA SELATAN 19 Agu 2026 US-South Korea military drills cut in half after Trump’s broadside Lintas-matra Latihan Bersama Crawler Breaking Defense" [ref=e2116] [cursor=pointer]:
+              - generic [ref=e2117]:
+                - generic [ref=e2118]: KOREA SELATAN
+                - generic [ref=e2119]: 19 Agu 2026
+              - paragraph [ref=e2120]: US-South Korea military drills cut in half after Trump’s broadside
+              - generic [ref=e2121]:
+                - generic [ref=e2122]: Lintas-matra
+                - generic [ref=e2123]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2124]: Crawler
+                - generic [ref=e2126]: Breaking Defense
+          - listitem [ref=e2127]:
+            - button "INDIA 18 Agu 2026 India, Armenia Sign MoU to Deepen Defence Industrial Cooperation Lintas-matra Perjanjian Pertahanan Crawler Bharat Shakti" [ref=e2128] [cursor=pointer]:
+              - generic [ref=e2129]:
+                - generic [ref=e2130]: INDIA
+                - generic [ref=e2131]: 18 Agu 2026
+              - paragraph [ref=e2132]: India, Armenia Sign MoU to Deepen Defence Industrial Cooperation
+              - generic [ref=e2133]:
+                - generic [ref=e2134]: Lintas-matra
+                - generic [ref=e2135]: Perjanjian Pertahanan
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2136]: Crawler
+                - generic [ref=e2138]: Bharat Shakti
+          - listitem [ref=e2139]:
+            - button "KOREA SELATAN 18 Agu 2026 South Korea delivers first PKX-B Batch-II fast patrol craft to ROK Navy Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e2140] [cursor=pointer]:
+              - generic [ref=e2141]:
+                - generic [ref=e2142]: KOREA SELATAN
+                - generic [ref=e2143]: 18 Agu 2026
+              - paragraph [ref=e2144]: South Korea delivers first PKX-B Batch-II fast patrol craft to ROK Navy
+              - generic [ref=e2145]:
+                - generic [ref=e2146]: Laut
+                - generic [ref=e2147]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2148]: Crawler
+                - generic [ref=e2150]: Naval News
+          - listitem [ref=e2151]:
+            - button "AMERIKA SERIKAT 18 Agu 2026 Blue Ops and Havoc Partner to Develop Open-Architecture Autonomous Maritime Defense Systems Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e2152] [cursor=pointer]:
+              - generic [ref=e2153]:
+                - generic [ref=e2154]: AMERIKA SERIKAT
+                - generic [ref=e2155]: 18 Agu 2026
+              - paragraph [ref=e2156]: Blue Ops and Havoc Partner to Develop Open-Architecture Autonomous Maritime Defense Systems
+              - generic [ref=e2157]:
+                - generic [ref=e2158]: Laut
+                - generic [ref=e2159]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2160]: Crawler
+                - generic [ref=e2162]: Naval News
+          - listitem [ref=e2163]:
+            - button "AMERIKA SERIKAT 18 Agu 2026 Raytheon awarded 7-year contract for Tomahawk cruise missiles Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e2164] [cursor=pointer]:
+              - generic [ref=e2165]:
+                - generic [ref=e2166]: AMERIKA SERIKAT
+                - generic [ref=e2167]: 18 Agu 2026
+              - paragraph [ref=e2168]: Raytheon awarded 7-year contract for Tomahawk cruise missiles
+              - generic [ref=e2169]:
+                - generic [ref=e2170]: Laut
+                - generic [ref=e2171]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2172]: Crawler
+                - generic [ref=e2174]: Naval News
+          - listitem [ref=e2175]:
+            - button "AMERIKA SERIKAT 18 Agu 2026 Saildrone expands European footprint with production plans in 3 countries Lintas-matra Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e2176] [cursor=pointer]:
+              - generic [ref=e2177]:
+                - generic [ref=e2178]: AMERIKA SERIKAT
+                - generic [ref=e2179]: 18 Agu 2026
+              - paragraph [ref=e2180]: Saildrone expands European footprint with production plans in 3 countries
+              - generic [ref=e2181]:
+                - generic [ref=e2182]: Lintas-matra
+                - generic [ref=e2183]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2184]: Crawler
+                - generic [ref=e2186]: Breaking Defense
+          - listitem [ref=e2187]:
+            - button "AMERIKA SERIKAT 18 Agu 2026 RIMPAC exercise tests 3D-printed parts for potential Pacific war Lintas-matra Latihan Bersama Crawler Breaking Defense" [ref=e2188] [cursor=pointer]:
+              - generic [ref=e2189]:
+                - generic [ref=e2190]: AMERIKA SERIKAT
+                - generic [ref=e2191]: 18 Agu 2026
+              - paragraph [ref=e2192]: RIMPAC exercise tests 3D-printed parts for potential Pacific war
+              - generic [ref=e2193]:
+                - generic [ref=e2194]: Lintas-matra
+                - generic [ref=e2195]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2196]: Crawler
+                - generic [ref=e2198]: Breaking Defense
+          - listitem [ref=e2199]:
+            - button "AMERIKA SERIKAT 18 Agu 2026 Navy clears upgrade for E-2D Advanced Hawkeye Udara Latihan Bersama Crawler Breaking Defense" [ref=e2200] [cursor=pointer]:
+              - generic [ref=e2201]:
+                - generic [ref=e2202]: AMERIKA SERIKAT
+                - generic [ref=e2203]: 18 Agu 2026
+              - paragraph [ref=e2204]: Navy clears upgrade for E-2D Advanced Hawkeye
+              - generic [ref=e2205]:
+                - generic [ref=e2206]: Udara
+                - generic [ref=e2207]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2208]: Crawler
+                - generic [ref=e2210]: Breaking Defense
+          - listitem [ref=e2211]:
+            - button "AMERIKA SERIKAT 18 Agu 2026 DoD expands R&D on clearing expired satellites from orbit Siber Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e2212] [cursor=pointer]:
+              - generic [ref=e2213]:
+                - generic [ref=e2214]: AMERIKA SERIKAT
+                - generic [ref=e2215]: 18 Agu 2026
+              - paragraph [ref=e2216]: DoD expands R&D on clearing expired satellites from orbit
+              - generic [ref=e2217]:
+                - generic [ref=e2218]: Siber
+                - generic [ref=e2219]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2220]: Crawler
+                - generic [ref=e2222]: Breaking Defense
+          - listitem [ref=e2223]:
+            - button "AUSTRALIA 18 Agu 2026 L’Australie et le Japon développent conjointement un système laser de haute énergie Lintas-matra Latihan Bersama Crawler Opex360" [ref=e2224] [cursor=pointer]:
+              - generic [ref=e2225]:
+                - generic [ref=e2226]: AUSTRALIA
+                - generic [ref=e2227]: 18 Agu 2026
+              - paragraph [ref=e2228]: L’Australie et le Japon développent conjointement un système laser de haute énergie
+              - generic [ref=e2229]:
+                - generic [ref=e2230]: Lintas-matra
+                - generic [ref=e2231]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2232]: Crawler
+                - generic [ref=e2234]: Opex360
+          - listitem [ref=e2235]:
+            - button "PRANCIS 18 Agu 2026 Une agence de l’Otan a lancé une nouvelle phase d’un projet d’hélicoptère de nouvelle génération, auquel la France participe Lintas-matra Latihan Bersama Crawler Opex360" [ref=e2236] [cursor=pointer]:
+              - generic [ref=e2237]:
+                - generic [ref=e2238]: PRANCIS
+                - generic [ref=e2239]: 18 Agu 2026
+              - paragraph [ref=e2240]: Une agence de l’Otan a lancé une nouvelle phase d’un projet d’hélicoptère de nouvelle génération, auquel la France participe
+              - generic [ref=e2241]:
+                - generic [ref=e2242]: Lintas-matra
+                - generic [ref=e2243]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2244]: Crawler
+                - generic [ref=e2246]: Opex360
+          - listitem [ref=e2247]:
+            - button "RUSIA 18 Agu 2026 La nouvelle force aérienne syrienne a remis en état au moins deux avions d’attaque Su-22 «Fitter» Udara Latihan Bersama Crawler Opex360" [ref=e2248] [cursor=pointer]:
+              - generic [ref=e2249]:
+                - generic [ref=e2250]: RUSIA
+                - generic [ref=e2251]: 18 Agu 2026
+              - paragraph [ref=e2252]: La nouvelle force aérienne syrienne a remis en état au moins deux avions d’attaque Su-22 «Fitter»
+              - generic [ref=e2253]:
+                - generic [ref=e2254]: Udara
+                - generic [ref=e2255]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2256]: Crawler
+                - generic [ref=e2258]: Opex360
+          - listitem [ref=e2259]:
+            - button "AUSTRALIA 18 Agu 2026 Australia-Japan laser project wraps field trials Lintas-matra Pengadaan/Transfer Alutsista Crawler Asia Pacific Defence Reporter" [ref=e2260] [cursor=pointer]:
+              - generic [ref=e2261]:
+                - generic [ref=e2262]: AUSTRALIA
+                - generic [ref=e2263]: 18 Agu 2026
+              - paragraph [ref=e2264]: Australia-Japan laser project wraps field trials
+              - generic [ref=e2265]:
+                - generic [ref=e2266]: Lintas-matra
+                - generic [ref=e2267]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2268]: Crawler
+                - generic [ref=e2270]: Asia Pacific Defence Reporter
+          - listitem [ref=e2271]:
+            - button "INDIA 18 Agu 2026 Defence Ministry Notifies 6th Indigenisation List of 405 Items Worth Rs 3,070 Crore Lintas-matra Lainnya Crawler Bharat Shakti" [ref=e2272] [cursor=pointer]:
+              - generic [ref=e2273]:
+                - generic [ref=e2274]: INDIA
+                - generic [ref=e2275]: 18 Agu 2026
+              - paragraph [ref=e2276]: Defence Ministry Notifies 6th Indigenisation List of 405 Items Worth Rs 3,070 Crore
+              - generic [ref=e2277]:
+                - generic [ref=e2278]: Lintas-matra
+                - generic [ref=e2279]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2280]: Crawler
+                - generic [ref=e2282]: Bharat Shakti
+          - listitem [ref=e2283]:
+            - button "AUSTRALIA 18 Agu 2026 Australia, Japan test co-developed high-energy laser Lintas-matra Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e2284] [cursor=pointer]:
+              - generic [ref=e2285]:
+                - generic [ref=e2286]: AUSTRALIA
+                - generic [ref=e2287]: 18 Agu 2026
+              - paragraph [ref=e2288]: Australia, Japan test co-developed high-energy laser
+              - generic [ref=e2289]:
+                - generic [ref=e2290]: Lintas-matra
+                - generic [ref=e2291]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2292]: Crawler
+                - generic [ref=e2294]: Breaking Defense
+          - listitem [ref=e2295]:
+            - button "AMERIKA SERIKAT 18 Agu 2026 US Army requests 133,000 GMLRS rockets by 2034 Darat Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e2296] [cursor=pointer]:
+              - generic [ref=e2297]:
+                - generic [ref=e2298]: AMERIKA SERIKAT
+                - generic [ref=e2299]: 18 Agu 2026
+              - paragraph [ref=e2300]: US Army requests 133,000 GMLRS rockets by 2034
+              - generic [ref=e2301]:
+                - generic [ref=e2302]: Darat
+                - generic [ref=e2303]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2304]: Crawler
+                - generic [ref=e2306]: Defense News
+          - listitem [ref=e2307]:
+            - button "INDIA 18 Agu 2026 Indian Navy Leases Two Additional MQ-9B SeaGuardian UAVs Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e2308] [cursor=pointer]:
+              - generic [ref=e2309]:
+                - generic [ref=e2310]: INDIA
+                - generic [ref=e2311]: 18 Agu 2026
+              - paragraph [ref=e2312]: Indian Navy Leases Two Additional MQ-9B SeaGuardian UAVs
+              - generic [ref=e2313]:
+                - generic [ref=e2314]: Laut
+                - generic [ref=e2315]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2316]: Crawler
+                - generic [ref=e2318]: Naval News
+          - listitem [ref=e2319]:
+            - button "KOREA SELATAN 18 Agu 2026 Army picks Hanwha’s wheeled K9 for self-propelled howitzer prototypes Darat Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e2320] [cursor=pointer]:
+              - generic [ref=e2321]:
+                - generic [ref=e2322]: KOREA SELATAN
+                - generic [ref=e2323]: 18 Agu 2026
+              - paragraph [ref=e2324]: Army picks Hanwha’s wheeled K9 for self-propelled howitzer prototypes
+              - generic [ref=e2325]:
+                - generic [ref=e2326]: Darat
+                - generic [ref=e2327]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2328]: Crawler
+                - generic [ref=e2330]: Breaking Defense
+          - listitem [ref=e2331]:
+            - button "AMERIKA SERIKAT 17 Agu 2026 Japan launches second US military payload to monitor space above Indo-Pacific Siber Latihan Bersama Crawler Breaking Defense" [ref=e2332] [cursor=pointer]:
+              - generic [ref=e2333]:
+                - generic [ref=e2334]: AMERIKA SERIKAT
+                - generic [ref=e2335]: 17 Agu 2026
+              - paragraph [ref=e2336]: Japan launches second US military payload to monitor space above Indo-Pacific
+              - generic [ref=e2337]:
+                - generic [ref=e2338]: Siber
+                - generic [ref=e2339]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2340]: Crawler
+                - generic [ref=e2342]: Breaking Defense
+          - listitem [ref=e2343]:
+            - button "AUSTRALIA 17 Agu 2026 Australia and US Test AUKUS Pillar II Undersea Capabilities at RIMPAC 2026 Lintas-matra Latihan Bersama Crawler Naval News" [ref=e2344] [cursor=pointer]:
+              - generic [ref=e2345]:
+                - generic [ref=e2346]: AUSTRALIA
+                - generic [ref=e2347]: 17 Agu 2026
+              - paragraph [ref=e2348]: Australia and US Test AUKUS Pillar II Undersea Capabilities at RIMPAC 2026
+              - generic [ref=e2349]:
+                - generic [ref=e2350]: Lintas-matra
+                - generic [ref=e2351]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2352]: Crawler
+                - generic [ref=e2354]: Naval News
+          - listitem [ref=e2355]:
+            - button "AMERIKA SERIKAT 17 Agu 2026 U.S. Open to Foreign-Built Warships Under New White House Shipbuilding Order Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e2356] [cursor=pointer]:
+              - generic [ref=e2357]:
+                - generic [ref=e2358]: AMERIKA SERIKAT
+                - generic [ref=e2359]: 17 Agu 2026
+              - paragraph [ref=e2360]: U.S. Open to Foreign-Built Warships Under New White House Shipbuilding Order
+              - generic [ref=e2361]:
+                - generic [ref=e2362]: Laut
+                - generic [ref=e2363]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2364]: Crawler
+                - generic [ref=e2366]: Naval News
+          - listitem [ref=e2367]:
+            - button "AMERIKA SERIKAT 17 Agu 2026 Raytheon gets massive $23B contract to boost Tomahawk production Udara Pengadaan/Transfer Alutsista Crawler Breaking Defense" [ref=e2368] [cursor=pointer]:
+              - generic [ref=e2369]:
+                - generic [ref=e2370]: AMERIKA SERIKAT
+                - generic [ref=e2371]: 17 Agu 2026
+              - paragraph [ref=e2372]: Raytheon gets massive $23B contract to boost Tomahawk production
+              - generic [ref=e2373]:
+                - generic [ref=e2374]: Udara
+                - generic [ref=e2375]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2376]: Crawler
+                - generic [ref=e2378]: Breaking Defense
+          - listitem [ref=e2379]:
+            - button "AMERIKA SERIKAT 17 Agu 2026 Pentagon inks nearly $23B Tomahawk deal amid reports of shortage Laut Pengadaan/Transfer Alutsista Crawler Daily Sabah (Pertahanan)" [ref=e2380] [cursor=pointer]:
+              - generic [ref=e2381]:
+                - generic [ref=e2382]: AMERIKA SERIKAT
+                - generic [ref=e2383]: 17 Agu 2026
+              - paragraph [ref=e2384]: Pentagon inks nearly $23B Tomahawk deal amid reports of shortage
+              - generic [ref=e2385]:
+                - generic [ref=e2386]: Laut
+                - generic [ref=e2387]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2388]: Crawler
+                - generic [ref=e2390]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2391]:
+            - button "INDIA 17 Agu 2026 India Signs Rs 1,943 crore Drone Lease Deal with General Atomics Laut Pengadaan/Transfer Alutsista Crawler Bharat Shakti" [ref=e2392] [cursor=pointer]:
+              - generic [ref=e2393]:
+                - generic [ref=e2394]: INDIA
+                - generic [ref=e2395]: 17 Agu 2026
+              - paragraph [ref=e2396]: India Signs Rs 1,943 crore Drone Lease Deal with General Atomics
+              - generic [ref=e2397]:
+                - generic [ref=e2398]: Laut
+                - generic [ref=e2399]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2400]: Crawler
+                - generic [ref=e2402]: Bharat Shakti
+          - listitem [ref=e2403]:
+            - button "AMERIKA SERIKAT 17 Agu 2026 US awards Raytheon $22.9 billion deal to boost Tomahawk output Laut Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e2404] [cursor=pointer]:
+              - generic [ref=e2405]:
+                - generic [ref=e2406]: AMERIKA SERIKAT
+                - generic [ref=e2407]: 17 Agu 2026
+              - paragraph [ref=e2408]: US awards Raytheon $22.9 billion deal to boost Tomahawk output
+              - generic [ref=e2409]:
+                - generic [ref=e2410]: Laut
+                - generic [ref=e2411]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2412]: Crawler
+                - generic [ref=e2414]: Defense News
+          - listitem [ref=e2415]:
+            - 'button "TURKI terkait Indonesia 17 Agu 2026 Türkiye''s largest defense companies: History, products, reach Udara Pengadaan/Transfer Alutsista Crawler Daily Sabah (Pertahanan)" [ref=e2416] [cursor=pointer]':
+              - generic [ref=e2417]:
+                - generic [ref=e2418]: TURKI
+                - generic [ref=e2419]: terkait Indonesia
+                - generic [ref=e2420]: 17 Agu 2026
+              - paragraph [ref=e2421]: "Türkiye's largest defense companies: History, products, reach"
+              - generic [ref=e2422]:
+                - generic [ref=e2423]: Udara
+                - generic [ref=e2424]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2425]: Crawler
+                - generic [ref=e2427]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2428]:
+            - button "INDONESIA 17 Agu 2026 German drone maker Helsing enlists Rakuten to broker Japan military deal Udara Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e2429] [cursor=pointer]:
+              - generic [ref=e2430]:
+                - generic [ref=e2431]: INDONESIA
+                - generic [ref=e2432]: 17 Agu 2026
+              - paragraph [ref=e2433]: German drone maker Helsing enlists Rakuten to broker Japan military deal
+              - generic [ref=e2434]:
+                - generic [ref=e2435]: Udara
+                - generic [ref=e2436]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2437]: Crawler
+                - generic [ref=e2439]: Defense News
+          - listitem [ref=e2440]:
+            - button "AMERIKA SERIKAT 17 Agu 2026 US Air Force looks to acquire target drones that can mimic stealth jets Udara Lainnya Crawler Defense News" [ref=e2441] [cursor=pointer]:
+              - generic [ref=e2442]:
+                - generic [ref=e2443]: AMERIKA SERIKAT
+                - generic [ref=e2444]: 17 Agu 2026
+              - paragraph [ref=e2445]: US Air Force looks to acquire target drones that can mimic stealth jets
+              - generic [ref=e2446]:
+                - generic [ref=e2447]: Udara
+                - generic [ref=e2448]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2449]: Crawler
+                - generic [ref=e2451]: Defense News
+          - listitem [ref=e2452]:
+            - button "AMERIKA SERIKAT 17 Agu 2026 US Space Force, Japan launch sensor to bolster space surveillance above Indo-Pacific Siber Latihan Bersama Crawler Defense News" [ref=e2453] [cursor=pointer]:
+              - generic [ref=e2454]:
+                - generic [ref=e2455]: AMERIKA SERIKAT
+                - generic [ref=e2456]: 17 Agu 2026
+              - paragraph [ref=e2457]: US Space Force, Japan launch sensor to bolster space surveillance above Indo-Pacific
+              - generic [ref=e2458]:
+                - generic [ref=e2459]: Siber
+                - generic [ref=e2460]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2461]: Crawler
+                - generic [ref=e2463]: Defense News
+          - listitem [ref=e2464]:
+            - button "AMERIKA SERIKAT 15 Agu 2026 U.S. Navy Orca XLUUV Completes 1,000-Mile Pacific Transit Laut Latihan Bersama Crawler Naval News" [ref=e2465] [cursor=pointer]:
+              - generic [ref=e2466]:
+                - generic [ref=e2467]: AMERIKA SERIKAT
+                - generic [ref=e2468]: 15 Agu 2026
+              - paragraph [ref=e2469]: U.S. Navy Orca XLUUV Completes 1,000-Mile Pacific Transit
+              - generic [ref=e2470]:
+                - generic [ref=e2471]: Laut
+                - generic [ref=e2472]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2473]: Crawler
+                - generic [ref=e2475]: Naval News
+          - listitem [ref=e2476]:
+            - button "AMERIKA SERIKAT 14 Agu 2026 Patriot makers hedge on Ukraine production deal as officials question cause of hold-up Lintas-matra Latihan Bersama Crawler Defense News" [ref=e2477] [cursor=pointer]:
+              - generic [ref=e2478]:
+                - generic [ref=e2479]: AMERIKA SERIKAT
+                - generic [ref=e2480]: 14 Agu 2026
+              - paragraph [ref=e2481]: Patriot makers hedge on Ukraine production deal as officials question cause of hold-up
+              - generic [ref=e2482]:
+                - generic [ref=e2483]: Lintas-matra
+                - generic [ref=e2484]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2485]: Crawler
+                - generic [ref=e2487]: Defense News
+          - listitem [ref=e2488]:
+            - button "AMERIKA SERIKAT 14 Agu 2026 CENTCOM launches multinational attack drone task force Lintas-matra Latihan Bersama Crawler Defense News" [ref=e2489] [cursor=pointer]:
+              - generic [ref=e2490]:
+                - generic [ref=e2491]: AMERIKA SERIKAT
+                - generic [ref=e2492]: 14 Agu 2026
+              - paragraph [ref=e2493]: CENTCOM launches multinational attack drone task force
+              - generic [ref=e2494]:
+                - generic [ref=e2495]: Lintas-matra
+                - generic [ref=e2496]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2497]: Crawler
+                - generic [ref=e2499]: Defense News
+          - listitem [ref=e2500]:
+            - button "AMERIKA SERIKAT 14 Agu 2026 Pentagon inks deals with Boeing, RTX to boost production of SM-3 components Lintas-matra Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e2501] [cursor=pointer]:
+              - generic [ref=e2502]:
+                - generic [ref=e2503]: AMERIKA SERIKAT
+                - generic [ref=e2504]: 14 Agu 2026
+              - paragraph [ref=e2505]: Pentagon inks deals with Boeing, RTX to boost production of SM-3 components
+              - generic [ref=e2506]:
+                - generic [ref=e2507]: Lintas-matra
+                - generic [ref=e2508]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2509]: Crawler
+                - generic [ref=e2511]: Defense News
+          - listitem [ref=e2512]:
+            - 'button "TURKI 14 Agu 2026 From buyer to builder: 25 years that changed Türkiye''s defense industry Lintas-matra Lainnya Crawler Daily Sabah (Pertahanan)" [ref=e2513] [cursor=pointer]':
+              - generic [ref=e2514]:
+                - generic [ref=e2515]: TURKI
+                - generic [ref=e2516]: 14 Agu 2026
+              - paragraph [ref=e2517]: "From buyer to builder: 25 years that changed Türkiye's defense industry"
+              - generic [ref=e2518]:
+                - generic [ref=e2519]: Lintas-matra
+                - generic [ref=e2520]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2521]: Crawler
+                - generic [ref=e2523]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2524]:
+            - button "AMERIKA SERIKAT terkait Indonesia 13 Agu 2026 US Marines roam far and wide from temporary Darwin base Udara Latihan Bersama Crawler Defense News" [ref=e2525] [cursor=pointer]:
+              - generic [ref=e2526]:
+                - generic [ref=e2527]: AMERIKA SERIKAT
+                - generic [ref=e2528]: terkait Indonesia
+                - generic [ref=e2529]: 13 Agu 2026
+              - paragraph [ref=e2530]: US Marines roam far and wide from temporary Darwin base
+              - generic [ref=e2531]:
+                - generic [ref=e2532]: Udara
+                - generic [ref=e2533]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2534]: Crawler
+                - generic [ref=e2536]: Defense News
+          - listitem [ref=e2537]:
+            - button "RUSIA 13 Agu 2026 Flight-tracking data shows continued Russian air bridge to sub-Saharan Africa Udara Latihan Bersama Crawler Defense News" [ref=e2538] [cursor=pointer]:
+              - generic [ref=e2539]:
+                - generic [ref=e2540]: RUSIA
+                - generic [ref=e2541]: 13 Agu 2026
+              - paragraph [ref=e2542]: Flight-tracking data shows continued Russian air bridge to sub-Saharan Africa
+              - generic [ref=e2543]:
+                - generic [ref=e2544]: Udara
+                - generic [ref=e2545]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2546]: Crawler
+                - generic [ref=e2548]: Defense News
+          - listitem [ref=e2549]:
+            - button "AMERIKA SERIKAT 12 Agu 2026 Army opens test ranges to private industry Lintas-matra Latihan Bersama Crawler Defense News" [ref=e2550] [cursor=pointer]:
+              - generic [ref=e2551]:
+                - generic [ref=e2552]: AMERIKA SERIKAT
+                - generic [ref=e2553]: 12 Agu 2026
+              - paragraph [ref=e2554]: Army opens test ranges to private industry
+              - generic [ref=e2555]:
+                - generic [ref=e2556]: Lintas-matra
+                - generic [ref=e2557]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2558]: Crawler
+                - generic [ref=e2560]: Defense News
+          - listitem [ref=e2561]:
+            - button "AMERIKA SERIKAT 11 Agu 2026 Lockheed Martin launches modular missile tech with dedicated ‘storefront’ Lintas-matra Lainnya Crawler Defense News" [ref=e2562] [cursor=pointer]:
+              - generic [ref=e2563]:
+                - generic [ref=e2564]: AMERIKA SERIKAT
+                - generic [ref=e2565]: 11 Agu 2026
+              - paragraph [ref=e2566]: Lockheed Martin launches modular missile tech with dedicated ‘storefront’
+              - generic [ref=e2567]:
+                - generic [ref=e2568]: Lintas-matra
+                - generic [ref=e2569]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2570]: Crawler
+                - generic [ref=e2572]: Defense News
+          - listitem [ref=e2573]:
+            - button "AMERIKA SERIKAT 11 Agu 2026 Pentagon gives industry 21 days to submit plans for ‘significantly faster’ weapons production Lintas-matra Lainnya Crawler Defense News" [ref=e2574] [cursor=pointer]:
+              - generic [ref=e2575]:
+                - generic [ref=e2576]: AMERIKA SERIKAT
+                - generic [ref=e2577]: 11 Agu 2026
+              - paragraph [ref=e2578]: Pentagon gives industry 21 days to submit plans for ‘significantly faster’ weapons production
+              - generic [ref=e2579]:
+                - generic [ref=e2580]: Lintas-matra
+                - generic [ref=e2581]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2582]: Crawler
+                - generic [ref=e2584]: Defense News
+          - listitem [ref=e2585]:
+            - button "TURKI 11 Agu 2026 Türkiye's Kaan aircraft power system developer targets new platforms Udara Pengembangan Domestik Crawler Daily Sabah (Pertahanan)" [ref=e2586] [cursor=pointer]:
+              - generic [ref=e2587]:
+                - generic [ref=e2588]: TURKI
+                - generic [ref=e2589]: 11 Agu 2026
+              - paragraph [ref=e2590]: Türkiye's Kaan aircraft power system developer targets new platforms
+              - generic [ref=e2591]:
+                - generic [ref=e2592]: Udara
+                - generic [ref=e2593]: Pengembangan Domestik
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2594]: Crawler
+                - generic [ref=e2596]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2597]:
+            - 'button "TURKI 10 Agu 2026 Complete guide to Türkiye''s defense industry: Key facts to know Lintas-matra Lainnya Crawler Daily Sabah (Pertahanan)" [ref=e2598] [cursor=pointer]':
+              - generic [ref=e2599]:
+                - generic [ref=e2600]: TURKI
+                - generic [ref=e2601]: 10 Agu 2026
+              - paragraph [ref=e2602]: "Complete guide to Türkiye's defense industry: Key facts to know"
+              - generic [ref=e2603]:
+                - generic [ref=e2604]: Lintas-matra
+                - generic [ref=e2605]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2606]: Crawler
+                - generic [ref=e2608]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2609]:
+            - button "AMERIKA SERIKAT 10 Agu 2026 US Army exploring 50mm cannon to destroy drones Darat Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e2610] [cursor=pointer]:
+              - generic [ref=e2611]:
+                - generic [ref=e2612]: AMERIKA SERIKAT
+                - generic [ref=e2613]: 10 Agu 2026
+              - paragraph [ref=e2614]: US Army exploring 50mm cannon to destroy drones
+              - generic [ref=e2615]:
+                - generic [ref=e2616]: Darat
+                - generic [ref=e2617]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2618]: Crawler
+                - generic [ref=e2620]: Defense News
+          - listitem [ref=e2621]:
+            - button "AMERIKA SERIKAT 10 Agu 2026 DARPA developing hypersonic cruise missile to evade enemy air defenses Udara Lainnya Crawler Defense News" [ref=e2622] [cursor=pointer]:
+              - generic [ref=e2623]:
+                - generic [ref=e2624]: AMERIKA SERIKAT
+                - generic [ref=e2625]: 10 Agu 2026
+              - paragraph [ref=e2626]: DARPA developing hypersonic cruise missile to evade enemy air defenses
+              - generic [ref=e2627]:
+                - generic [ref=e2628]: Udara
+                - generic [ref=e2629]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2630]: Crawler
+                - generic [ref=e2632]: Defense News
+          - listitem [ref=e2633]:
+            - button "AMERIKA SERIKAT 09 Agu 2026 What is Patriot missile system, why its supplies are down Udara Pengadaan/Transfer Alutsista Crawler Daily Sabah (Pertahanan)" [ref=e2634] [cursor=pointer]:
+              - generic [ref=e2635]:
+                - generic [ref=e2636]: AMERIKA SERIKAT
+                - generic [ref=e2637]: 09 Agu 2026
+              - paragraph [ref=e2638]: What is Patriot missile system, why its supplies are down
+              - generic [ref=e2639]:
+                - generic [ref=e2640]: Udara
+                - generic [ref=e2641]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2642]: Crawler
+                - generic [ref=e2644]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2645]:
+            - button "ITALIA 07 Agu 2026 OCCAR signs Horizon Mid-Life-Upgrade Contract Amendment No. 2 Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e2646] [cursor=pointer]:
+              - generic [ref=e2647]:
+                - generic [ref=e2648]: ITALIA
+                - generic [ref=e2649]: 07 Agu 2026
+              - paragraph [ref=e2650]: OCCAR signs Horizon Mid-Life-Upgrade Contract Amendment No. 2
+              - generic [ref=e2651]:
+                - generic [ref=e2652]: Laut
+                - generic [ref=e2653]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2654]: Crawler
+                - generic [ref=e2656]: Naval News
+          - listitem [ref=e2657]:
+            - button "PRANCIS terkait Indonesia 07 Agu 2026 PT PAL Cuts First Steel for Indonesia’s Scorpène Evolved Submarine Laut Pengadaan/Transfer Alutsista Crawler Naval News" [ref=e2658] [cursor=pointer]:
+              - generic [ref=e2659]:
+                - generic [ref=e2660]: PRANCIS
+                - generic [ref=e2661]: terkait Indonesia
+                - generic [ref=e2662]: 07 Agu 2026
+              - paragraph [ref=e2663]: PT PAL Cuts First Steel for Indonesia’s Scorpène Evolved Submarine
+              - generic [ref=e2664]:
+                - generic [ref=e2665]: Laut
+                - generic [ref=e2666]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2667]: Crawler
+                - generic [ref=e2669]: Naval News
+          - listitem [ref=e2670]:
+            - button "TURKI 07 Agu 2026 Türkiye successfully test-fires newly developed bunker-busting munition Udara Pengadaan/Transfer Alutsista Crawler Daily Sabah (Pertahanan)" [ref=e2671] [cursor=pointer]:
+              - generic [ref=e2672]:
+                - generic [ref=e2673]: TURKI
+                - generic [ref=e2674]: 07 Agu 2026
+              - paragraph [ref=e2675]: Türkiye successfully test-fires newly developed bunker-busting munition
+              - generic [ref=e2676]:
+                - generic [ref=e2677]: Udara
+                - generic [ref=e2678]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2679]: Crawler
+                - generic [ref=e2681]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2682]:
+            - button "TURKI 05 Agu 2026 Türkiye's defense giant Aselsan logs 25% rise in revenues in H1 Lintas-matra Lainnya Crawler Daily Sabah (Pertahanan)" [ref=e2683] [cursor=pointer]:
+              - generic [ref=e2684]:
+                - generic [ref=e2685]: TURKI
+                - generic [ref=e2686]: 05 Agu 2026
+              - paragraph [ref=e2687]: Türkiye's defense giant Aselsan logs 25% rise in revenues in H1
+              - generic [ref=e2688]:
+                - generic [ref=e2689]: Lintas-matra
+                - generic [ref=e2690]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2691]: Crawler
+                - generic [ref=e2693]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2694]:
+            - button "PRANCIS 05 Agu 2026 France’s drone production shifts from policy ambition to factory floor Udara Pengadaan/Transfer Alutsista Crawler Defense News" [ref=e2695] [cursor=pointer]:
+              - generic [ref=e2696]:
+                - generic [ref=e2697]: PRANCIS
+                - generic [ref=e2698]: 05 Agu 2026
+              - paragraph [ref=e2699]: France’s drone production shifts from policy ambition to factory floor
+              - generic [ref=e2700]:
+                - generic [ref=e2701]: Udara
+                - generic [ref=e2702]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2703]: Crawler
+                - generic [ref=e2705]: Defense News
+          - listitem [ref=e2706]:
+            - button "TURKI 04 Agu 2026 Türkiye joins elite club of military infrared detector manufacturers Udara Pengadaan/Transfer Alutsista Crawler Daily Sabah (Pertahanan)" [ref=e2707] [cursor=pointer]:
+              - generic [ref=e2708]:
+                - generic [ref=e2709]: TURKI
+                - generic [ref=e2710]: 04 Agu 2026
+              - paragraph [ref=e2711]: Türkiye joins elite club of military infrared detector manufacturers
+              - generic [ref=e2712]:
+                - generic [ref=e2713]: Udara
+                - generic [ref=e2714]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2715]: Crawler
+                - generic [ref=e2717]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2718]:
+            - button "TURKI 03 Agu 2026 Turkish defense exports continue to rise, reach $1.12B in July Lintas-matra Lainnya Crawler Daily Sabah (Pertahanan)" [ref=e2719] [cursor=pointer]:
+              - generic [ref=e2720]:
+                - generic [ref=e2721]: TURKI
+                - generic [ref=e2722]: 03 Agu 2026
+              - paragraph [ref=e2723]: Turkish defense exports continue to rise, reach $1.12B in July
+              - generic [ref=e2724]:
+                - generic [ref=e2725]: Lintas-matra
+                - generic [ref=e2726]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2727]: Crawler
+                - generic [ref=e2729]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2730]:
+            - button "TURKI 31 Jul 2026 Türkiye's homegrown Kaan fighter jet completes pre-flight taxi test Udara Pengembangan Domestik Crawler Daily Sabah (Pertahanan)" [ref=e2731] [cursor=pointer]:
+              - generic [ref=e2732]:
+                - generic [ref=e2733]: TURKI
+                - generic [ref=e2734]: 31 Jul 2026
+              - paragraph [ref=e2735]: Türkiye's homegrown Kaan fighter jet completes pre-flight taxi test
+              - generic [ref=e2736]:
+                - generic [ref=e2737]: Udara
+                - generic [ref=e2738]: Pengembangan Domestik
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2739]: Crawler
+                - generic [ref=e2741]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2742]:
+            - button "TURKI 30 Jul 2026 South Korea's envoy cites Kaan jets for closer ties with Türkiye Udara Latihan Bersama Crawler Daily Sabah (Pertahanan)" [ref=e2743] [cursor=pointer]:
+              - generic [ref=e2744]:
+                - generic [ref=e2745]: TURKI
+                - generic [ref=e2746]: 30 Jul 2026
+              - paragraph [ref=e2747]: South Korea's envoy cites Kaan jets for closer ties with Türkiye
+              - generic [ref=e2748]:
+                - generic [ref=e2749]: Udara
+                - generic [ref=e2750]: Latihan Bersama
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2751]: Crawler
+                - generic [ref=e2753]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2754]:
+            - button "AMERIKA SERIKAT 30 Jul 2026 UK's BAE lifts outlook as global defense demand continues to surge Lintas-matra Lainnya Crawler Daily Sabah (Pertahanan)" [ref=e2755] [cursor=pointer]:
+              - generic [ref=e2756]:
+                - generic [ref=e2757]: AMERIKA SERIKAT
+                - generic [ref=e2758]: 30 Jul 2026
+              - paragraph [ref=e2759]: UK's BAE lifts outlook as global defense demand continues to surge
+              - generic [ref=e2760]:
+                - generic [ref=e2761]: Lintas-matra
+                - generic [ref=e2762]: Lainnya
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2763]: Crawler
+                - generic [ref=e2765]: Daily Sabah (Pertahanan)
+          - listitem [ref=e2766]:
+            - button "TURKI 28 Jul 2026 Turkish electro-optical tech integrated into South Africa's Mwari aircraft Udara Pengadaan/Transfer Alutsista Crawler Daily Sabah (Pertahanan)" [ref=e2767] [cursor=pointer]:
+              - generic [ref=e2768]:
+                - generic [ref=e2769]: TURKI
+                - generic [ref=e2770]: 28 Jul 2026
+              - paragraph [ref=e2771]: Turkish electro-optical tech integrated into South Africa's Mwari aircraft
+              - generic [ref=e2772]:
+                - generic [ref=e2773]: Udara
+                - generic [ref=e2774]: Pengadaan/Transfer Alutsista
+                - generic "Dikumpulkan otomatis oleh crawler" [ref=e2775]: Crawler
+                - generic [ref=e2777]: Daily Sabah (Pertahanan)
+    - generic [ref=e2778]:
+      - generic [ref=e2780]:
+        - heading "Ringkasan berita" [level=2] [ref=e2781]
+        - paragraph [ref=e2782]: Paragraf padu hasil ekstraksi 5W1H. Rincian per unsur dapat dibuka di bawahnya.
+      - generic [ref=e2783]:
+        - generic [ref=e2784]: ✦
+        - paragraph [ref=e2785]: Belum ada berita dipilih
+        - paragraph [ref=e2786]: Pilih berita di daftar, atau klik negara pada globe untuk memfokuskan wilayah, lalu ringkasannya tampil di sini.
+    - generic [ref=e2787]:
+      - generic [ref=e2790]:
+        - heading "Timeline volume berita" [level=2] [ref=e2791]
+        - paragraph [ref=e2792]: Agregasi per bulan pada rentang filter aktif.
+      - generic [ref=e2797]:
+        - heading "Distribusi matra" [level=2] [ref=e2798]
+        - paragraph [ref=e2799]: Jumlah berita per matra.
+    - generic [ref=e2804]:
+      - heading "Volume per negara" [level=2] [ref=e2805]
+      - paragraph [ref=e2806]: Klik batang untuk mengunci fokus negara pada globe.
+  - contentinfo [ref=e2809]: Prototipe akademik · ringkasan dihasilkan AI dan dapat memuat kekeliruan, periksa selalu ke sumber aslinya.

@@ -1,5 +1,14 @@
-"""Modul AI summarizer berita teknologi pertahanan (Iterasi 1 — Proof of Concept)."""
+"""Modul AI summarizer berita teknologi pertahanan (Siklus 1 — Proof of Concept)."""
 
+from .laporan_mingguan import (
+    buat_fakta_topik,
+    buat_kelebihan_kekurangan,
+    buat_kesimpulan_saran_topik,
+    buat_laporan_matra,
+    buat_perbandingan_benefit,
+    buat_rollup_mingguan,
+    reklasifikasi_lintas_matra,
+)
 from .penyedia import Balasan, Penyedia, buat_penyedia
 from .pipeline import (
     BeritaTidakRelevan,
@@ -11,13 +20,19 @@ from .pipeline import (
 )
 from .schema import (
     BENTUK_VALUES,
-    MATRA_VALUES,
+    KLASIFIKASI_OPERASI_VALUES,
     Bentuk,
     Fakta,
     HasilAnalisis,
+    HasilFaktaTopik,
+    HasilKelebihanKekurangan,
+    HasilKesimpulanSaranTopik,
     HasilKlasifikasi,
+    HasilLaporanMingguan,
+    HasilPerbandinganBenefit,
+    HasilReklasifikasiLintasMatra,
     HasilRingkasan,
-    Matra,
+    KlasifikasiOperasi,
 )
 from .usage import CatatanUsage, PelacakUsage
 
@@ -25,15 +40,28 @@ __all__ = [
     "BeritaTidakRelevan",
     "analisis",
     "buat_client",
+    "buat_fakta_topik",
+    "buat_kelebihan_kekurangan",
+    "buat_kesimpulan_saran_topik",
+    "buat_laporan_matra",
+    "buat_perbandingan_benefit",
+    "buat_rollup_mingguan",
+    "reklasifikasi_lintas_matra",
     "ekstrak_fakta",
     "klasifikasi",
     "susun_ringkasan",
     "Fakta",
     "HasilAnalisis",
+    "HasilFaktaTopik",
+    "HasilKelebihanKekurangan",
+    "HasilKesimpulanSaranTopik",
     "HasilKlasifikasi",
+    "HasilLaporanMingguan",
+    "HasilPerbandinganBenefit",
+    "HasilReklasifikasiLintasMatra",
     "HasilRingkasan",
-    "Matra",
-    "MATRA_VALUES",
+    "KlasifikasiOperasi",
+    "KLASIFIKASI_OPERASI_VALUES",
     "Bentuk",
     "BENTUK_VALUES",
     "CatatanUsage",

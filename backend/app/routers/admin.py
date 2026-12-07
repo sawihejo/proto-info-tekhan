@@ -22,10 +22,11 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, s
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, selectinload
 
-from ..auth import admin_saat_ini
+from ..auth import butuh_peran
 from ..database import SessionLocal, get_db
 from ..models import (
     BENTUK_VALID,
+    KATEGORI_TAMBAHAN_VALID,
     MATRA_VALID,
     TIER_VALID,
     Berita,
@@ -34,6 +35,7 @@ from ..models import (
     Negara,
     Sumber,
     User,
+    pisah_klasifikasi_operasi,
 )
 from ..schemas import (
     AntreanItemOut,
@@ -53,16 +55,30 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 # ---------------------------------------------------------------------------
 
 
-def _validasi_pilihan(matra: str | None, bentuk: str | None, tier: str | None) -> None:
+_KLASIFIKASI_OPERASI_VALID = MATRA_VALID + KATEGORI_TAMBAHAN_VALID
+
+
+def _validasi_pilihan(
+    klasifikasi_operasi: str | None, bentuk: str | None, tier: str | None
+) -> None:
     """Tolak nilai di luar daftar sebelum menyentuh database.
 
     CHECK constraint di tabel sudah menjaga hal yang sama, tapi pelanggarannya
     muncul sebagai IntegrityError — 500 dengan pesan Postgres mentah. Diperiksa
     di sini supaya admin menerima 422 yang menyebut nilai apa saja yang sah.
+
+    `klasifikasi_operasi` divalidasi terhadap GABUNGAN matra + kategori
+    tambahan (enam nilai) — satu keputusan klasifikasi, dipecah ke kolom
+    yang tepat oleh pisah_klasifikasi_operasi() setelah lolos di sini.
     """
-    if matra is not None and matra not in MATRA_VALID:
+    if (
+        klasifikasi_operasi is not None
+        and klasifikasi_operasi not in _KLASIFIKASI_OPERASI_VALID
+    ):
         raise HTTPException(
-            422, f"Matra tidak dikenal. Pilihan: {', '.join(MATRA_VALID)}"
+            422,
+            "Klasifikasi operasi tidak dikenal. Pilihan: "
+            f"{', '.join(_KLASIFIKASI_OPERASI_VALID)}",
         )
     if bentuk is not None and bentuk not in BENTUK_VALID:
         raise HTTPException(
@@ -182,12 +198,12 @@ def tambah_berita(
     data: BeritaMasukIn,
     tugas: BackgroundTasks,
     db: Session = Depends(get_db),
-    user: User = Depends(admin_saat_ini),
+    user: User = Depends(butuh_peran("pengelola", "admin")),
 ):
     """Simpan berita manual lalu antre ke pipeline AI yang sama dengan crawler."""
     from crawler.dedup import hash_dedup
 
-    _validasi_pilihan(data.matra, data.bentuk, data.tier)
+    _validasi_pilihan(data.klasifikasi_operasi, data.bentuk, data.tier)
 
     kunci = hash_dedup(data.judul, data.tanggal_terbit)
     kembar = db.scalar(select(Berita).where(Berita.hash_dedup == kunci))
@@ -227,10 +243,18 @@ def tambah_berita(
     # itu yang membuat simpan_hasil_ai() tahu harus mempertahankan label admin
     # alih-alih menimpanya — termasuk kalau yang memprosesnya nanti batch
     # harian, yang sama sekali tidak tahu berita ini datang dari form admin.
+    # matra_ai/kategori_tambahan_ai SENGAJA dibiarkan kosong di sini (bukan
+    # disamakan dengan matra/kategori_tambahan): baris ini baru label acuan
+    # admin sebelum AI benar-benar jalan (status_ai='menunggu'). Begitu AI
+    # selesai, simpan_hasil_ai() menulis prediksi AI SUNGGUHAN ke *_ai, lalu
+    # mempertahankan matra/kategori_tambahan admin lewat mekanisme `koreksi`
+    # — pola sama persis dengan sebelum taksonomi dipisah.
+    matra, kategori_tambahan = pisah_klasifikasi_operasi(data.klasifikasi_operasi)
     db.add(
         Klasifikasi(
             berita_id=berita.id,
-            matra=data.matra,
+            matra=matra,
+            kategori_tambahan=kategori_tambahan,
             bentuk=data.bentuk,
             confidence_score=0.0,
             relevan=True,
@@ -256,7 +280,7 @@ def tambah_berita(
 def status_proses(
     berita_id: int,
     db: Session = Depends(get_db),
-    user: User = Depends(admin_saat_ini),
+    user: User = Depends(butuh_peran("pengelola", "admin")),
 ):
     """Dipanggil berulang oleh panel admin sampai `selesai` bernilai true."""
     berita = _muat_lengkap(db, berita_id)
@@ -282,15 +306,16 @@ def sunting_berita(
     berita_id: int,
     data: BeritaSuntingIn,
     db: Session = Depends(get_db),
-    user: User = Depends(admin_saat_ini),
+    user: User = Depends(butuh_peran("pengelola", "admin")),
 ):
     """Ubah metadata dan label. Teks mentah serta ringkasan AI tidak berubah.
 
-    Berlaku untuk berita crawler maupun input admin: mengoreksi matra yang
-    salah pada berita crawler justru inti dari evaluasi (brief bagian 10) —
-    prediksi AI tetap tersimpan di `matra_ai` sebagai pembanding.
+    Berlaku untuk berita crawler maupun input admin: mengoreksi klasifikasi
+    yang salah pada berita crawler justru inti dari evaluasi (brief bagian
+    10) — prediksi AI tetap tersimpan di `matra_ai`/`kategori_tambahan_ai`
+    sebagai pembanding.
     """
-    _validasi_pilihan(data.matra, data.bentuk, data.tier)
+    _validasi_pilihan(data.klasifikasi_operasi, data.bentuk, data.tier)
 
     berita = _muat_lengkap(db, berita_id)
     if berita is None:
@@ -322,7 +347,7 @@ def sunting_berita(
         ]
         _pasang_negara(db, berita_id, data.negara_kode, terlibat)
 
-    if data.matra is not None or data.bentuk is not None:
+    if data.klasifikasi_operasi is not None or data.bentuk is not None:
         klas = db.get(Klasifikasi, berita_id)
         if klas is None:
             raise HTTPException(
@@ -330,17 +355,26 @@ def sunting_berita(
                 "Berita ini belum punya klasifikasi — proses AI dulu sebelum "
                 "labelnya dikoreksi.",
             )
-        berubah = (data.matra is not None and data.matra != klas.matra) or (
-            data.bentuk is not None and data.bentuk != klas.bentuk
-        )
-        if data.matra is not None:
+        nilai_lama = klas.matra if klas.matra is not None else klas.kategori_tambahan
+        berubah = (
+            data.klasifikasi_operasi is not None
+            and data.klasifikasi_operasi != nilai_lama
+        ) or (data.bentuk is not None and data.bentuk != klas.bentuk)
+        if data.klasifikasi_operasi is not None:
             # Prediksi AI diamankan sekali, saat koreksi PERTAMA. Tanpa penjaga
-            # ini, koreksi kedua akan menyalin label koreksi pertama ke matra_ai
+            # ini, koreksi kedua akan menyalin label koreksi pertama ke *_ai
             # dan prediksi asli mesin hilang — yang tersisa jadi pasangan
             # (koreksi, koreksi) yang tidak berarti apa pun untuk evaluasi.
-            if klas.matra_ai is None:
+            # Diperiksa lewat KEDUA kolom _ai sekaligus: tepat satu yang
+            # terisi untuk baris yang pernah diproses AI (mengikuti XOR
+            # matra/kategori_tambahan), jadi keduanya None berarti belum
+            # pernah dikoreksi sama sekali.
+            if klas.matra_ai is None and klas.kategori_tambahan_ai is None:
                 klas.matra_ai = klas.matra
-            klas.matra = data.matra
+                klas.kategori_tambahan_ai = klas.kategori_tambahan
+            klas.matra, klas.kategori_tambahan = pisah_klasifikasi_operasi(
+                data.klasifikasi_operasi
+            )
         if data.bentuk is not None:
             klas.bentuk = data.bentuk
         if berubah:
@@ -358,7 +392,9 @@ def sunting_berita(
 def hapus_berita(
     berita_id: int,
     db: Session = Depends(get_db),
-    user: User = Depends(admin_saat_ini),
+    # Hapus permanen: hanya admin, bukan pengelola. Beda dari 5 endpoint lain
+    # di router ini yang menerima pengelola juga.
+    user: User = Depends(butuh_peran("admin")),
 ):
     """Hanya berita input manual yang boleh dihapus.
 
@@ -396,7 +432,7 @@ def hapus_berita(
 @router.get("/antrean", response_model=AntreanOut)
 def antrean(
     db: Session = Depends(get_db),
-    user: User = Depends(admin_saat_ini),
+    user: User = Depends(butuh_peran("pengelola", "admin")),
     batas: int = Query(50, le=200),
 ):
     """Berita yang belum atau gagal diproses AI, beserta alasannya."""
@@ -439,17 +475,30 @@ def proses_ulang(
     berita_id: int,
     tugas: BackgroundTasks,
     db: Session = Depends(get_db),
-    user: User = Depends(admin_saat_ini),
+    user: User = Depends(butuh_peran("pengelola", "admin")),
 ):
     """Kembalikan berita ke antrean lalu langsung jalankan ulang.
 
     Berlaku untuk status apa pun, termasuk 'selesai' — kadang yang perlu
     diulang justru berita yang tercatat berhasil tapi ringkasannya jelas
     keliru.
+
+    KECUALI berita yang teks mentahnya sudah diarsipkan (crawler/retensi.py):
+    menjalankan AI atas teks kosong akan menghasilkan ringkasan karangan yang
+    tersimpan sebagai data sah — risiko yang SAMA PERSIS dengan alasan
+    `KandidatBerita` dipisah dari `Berita` (lihat docstring modul di
+    app/models.py).
     """
     berita = db.get(Berita, berita_id)
     if berita is None:
         raise HTTPException(404, "Berita tidak ditemukan")
+    if berita.teks_diarsipkan_pada is not None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Teks asli berita ini sudah diarsipkan (retensi data) — tidak "
+            "bisa diproses ulang. Buka tautan sumber untuk membaca teks "
+            "aslinya.",
+        )
 
     berita.status_ai = "menunggu"
     berita.catatan_status = f"diproses ulang atas permintaan {user.username}"

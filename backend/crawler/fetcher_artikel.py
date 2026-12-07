@@ -73,23 +73,43 @@ DIPERIKSA_PADA = "2026-08-20"
 
 DOMAIN_DIIZINKAN: frozenset[str] = frozenset(
     {
+        # --- Siklus 4
         "breakingdefense.com",
         "www.opex360.com",
         "opex360.com",
         "defence-blog.com",
         "www.defensenews.com",
         "www.navalnews.com",
+        "bharatshakti.in",
+        "www.dailysabah.com",
+        "asiapacificdefencereporter.com",
+        "defence-industry.eu",
+        "www.cnnindonesia.com",
+        "www.koreaherald.com",
     }
 )
 
 # Domain yang diketahui TIDAK boleh diambil, disimpan terpisah dari sekadar
-# "tidak ada di daftar putih" supaya alasannya tidak hilang dan tidak ada yang
-# menambahkannya kembali tanpa membaca kenapa.
 DOMAIN_DITOLAK: dict[str, str] = {
     "www.janes.com": "robots.txt: Disallow: / untuk semua bot",
     "janes.com": "robots.txt: Disallow: / untuk semua bot",
     "thediplomat.com": "memblokir gptbot/claudebot/ccbot — lihat docstring modul",
     "idrw.org": "memblokir gptbot/claudebot/ccbot — lihat docstring modul",
+    "www.antaranews.com": "memblokir claudebot",
+    "antaranews.com": "memblokir claudebot",
+    "www.tempo.co": "memblokir gptbot/claudebot/ccbot/anthropic-ai dll.",
+    "www.republika.co.id": "memblokir 11 bot AI termasuk claudebot",
+    "thedefensepost.com": "memblokir gptbot/claudebot/ccbot dll.",
+    "news.usni.org": "memblokir gptbot/claudebot/ccbot dll.",
+    "en.yna.co.kr": "memblokir 12 bot AI termasuk claudebot",
+    "www.financialexpress.com": "memblokir claudebot/claude-web/anthropic-ai dll.",
+    "www.defenseone.com": "memblokir gptbot",
+    "www.naval-technology.com": "memblokir gptbot",
+    "www.army-technology.com": "memblokir gptbot",
+    "www.airforce-technology.com": "memblokir gptbot",
+    "www.analisidifesa.it": "memblokir ccbot",
+    "www.edrmagazine.eu": "memblokir gptbot/bytespider/amazonbot",
+    "www.shephardmedia.com": "memblokir google-extended/bytespider/amazonbot",
 }
 
 
@@ -262,6 +282,38 @@ def jeda_untuk(url: str) -> float:
     return max(bawaan, float(cd)) if cd else bawaan
 
 
+# Anggaran waktu untuk mengambil halaman dari SATU host dalam satu run.
+#
+# Pengambilan berjalan berurutan, jadi satu host dengan crawl-delay besar bisa
+# menahan seluruh antrean dan membuat sumber di belakangnya tidak pernah
+# tersentuh — diam-diam, tanpa galat, hanya sumber yang selamanya kosong.
+#
+# Belum ada sumber terdaftar yang memicunya: Breaking Defense mencantumkan
+# `Crawl-delay: 600`, tetapi di bawah grup `facebookexternalhit/*`, bukan `*`,
+# jadi tidak berlaku untuk kita dan jatahnya tetap penuh. Penjaga ini dipasang
+# justru karena hal seperti itu sempat SALAH DIBACA sebagai berlaku umum:
+# perbedaan antara "600 detik untuk semua" dan "600 detik untuk satu bot"
+# menentukan apakah satu run makan 2,5 jam atau 1 menit, dan menyimpulkannya
+# dari waktu jalan yang lambat ternyata tidak bisa diandalkan.
+#
+# Sikapnya: sumber berjeda panjang mengambil LEBIH SEDIKIT halaman per run,
+# bukan menunggu lebih lama, dan tidak pernah dengan mengabaikan jedanya.
+ANGGARAN_WAKTU_PER_SUMBER = 180.0
+
+
+def kuota_wajar(url: str, anggaran: float = ANGGARAN_WAKTU_PER_SUMBER) -> int:
+    """Berapa halaman yang muat diambil dari host ini dalam satu run.
+
+    Jeda pertama tidak dihitung (permintaan pertama tidak perlu menunggu),
+    karena itu `+ 1`. Selalu minimal 1: sumber berjeda ekstrem tetap maju satu
+    artikel per run, bukan berhenti total.
+    """
+    host = (urlparse(url).hostname or "").lower()
+    _robots(host, 25.0)  # isi cache supaya jeda_untuk() punya bahan
+    jeda = jeda_untuk(url)
+    return max(1, int(anggaran // jeda) + 1)
+
+
 def lengkapi_teks(entri_list, verbose: bool = True) -> dict[str, int]:
     """Isi `entri.teks` untuk entri yang teksnya terlalu pendek.
 
@@ -269,19 +321,54 @@ def lengkapi_teks(entri_list, verbose: bool = True) -> dict[str, int]:
     dilengkapi dibiarkan apa adanya — pemanggil (`ingest`) yang memutuskan
     melewatinya, karena di sanalah konteks soal apa yang layak disimpan.
     """
-    stat = {"dicoba": 0, "berhasil": 0, "ditolak": 0, "gagal": 0, "terlalu_pendek": 0}
+    stat = {
+        "dicoba": 0, "berhasil": 0, "ditolak": 0, "gagal": 0,
+        "terlalu_pendek": 0, "diblokir": 0,
+    }
     perlu = [e for e in entri_list if len(e.teks) < PANJANG_MIN_ARTIKEL]
 
+    # Host yang sudah menjawab 403/429 pada run ini. Mengetuknya terus tidak
+    # akan berhasil (Cloudflare memberi tantangan JS yang tidak bisa dijawab
+    # klien ini) dan hanya memperkuat penandaan bot. Dilewati sampai run
+    # berikutnya, tanpa mencoba menembus pemblokirannya.
+    host_diblokir: set[str] = set()
+
     for i, entri in enumerate(perlu):
+        host = (urlparse(entri.url).hostname or "").lower()
+        if host in host_diblokir:
+            stat["diblokir"] += 1
+            continue
         if i > 0:
             time.sleep(jeda_untuk(entri.url))
         stat["dicoba"] += 1
+        # Keberhasilan dilaporkan, bukan hanya kegagalan.
+        #
+        # Sebelumnya fungsi ini diam total selama berhasil, jadi "sedang
+        # mengambil 15 halaman dengan lancar" dan "tersangkut di halaman
+        # kedua" terlihat persis sama dari luar. Ketidakjelasan itu sempat
+        # membuat sebuah run dihentikan dan didiagnosis keliru sebagai masalah
+        # crawl-delay, padahal jedanya tidak pernah berlaku untuk kita.
+        awal = time.monotonic()
         try:
             teks = ambil_teks_artikel(entri.url)
         except TidakDiizinkan as exc:
             stat["ditolak"] += 1
             if verbose:
                 print(f"      - {exc}")
+            continue
+        except httpx.HTTPStatusError as exc:
+            stat["gagal"] += 1
+            kode = exc.response.status_code
+            tantangan = exc.response.headers.get("cf-mitigated")
+            if kode in (403, 429):
+                host_diblokir.add(host)
+            if verbose:
+                rincian = f"{kode} {tantangan}" if tantangan else str(kode)
+                tambahan = (
+                    f" -> {host} dilewati sampai run berikutnya"
+                    if host in host_diblokir else ""
+                )
+                print(f"      ! HTTP {rincian} pada {entri.url[:70]}{tambahan}")
             continue
         except Exception as exc:  # noqa: BLE001 — satu artikel gagal tidak boleh
             # menghentikan sisanya; kegagalan dicetak, bukan disembunyikan.
@@ -295,5 +382,13 @@ def lengkapi_teks(entri_list, verbose: bool = True) -> dict[str, int]:
             stat["berhasil"] += 1
         else:
             stat["terlalu_pendek"] += 1
+
+        if verbose:
+            print(
+                f"      {i + 1}/{len(perlu)} "
+                f"{'ok' if teks else 'pendek'} "
+                f"{len(teks):6} char {time.monotonic() - awal:5.1f}s "
+                f"{entri.judul[:48]}"
+            )
 
     return stat

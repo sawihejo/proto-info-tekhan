@@ -6,7 +6,7 @@
                            Terbatas kuota (20 request/hari = ~10 artikel).
 
 Kenapa dipisah, bukan satu alur seperti rancangan awal: kuota Gemini free tier
-terbukti habis di tengah batch (Iterasi 1, 11 Agustus 2026). Kalau fetch dan
+terbukti habis di tengah batch (Siklus 1, 11 Agustus 2026). Kalau fetch dan
 AI menyatu, batch yang terpotong di tengah berarti berita yang sudah diambil
 ikut hilang dan harus di-fetch ulang esok hari. Dengan dipisah, ingest tetap
 menyapu bersih tiap hari, dan pemrosesan AI mengejar antrean sesuai kuota yang
@@ -34,15 +34,23 @@ from app.models import (
     Negara,
     RingkasanBerita,
     Sumber,
+    pisah_klasifikasi_operasi,
 )
 
 from .dedup import hash_dedup
-from .fetcher_artikel import PANJANG_MIN_ARTIKEL, lengkapi_teks
+from .fetcher_artikel import (
+    PANJANG_MIN_ARTIKEL,
+    jeda_untuk,
+    kuota_wajar,
+    lengkapi_teks,
+)
 from .fetcher_rss import EntriBerita, ambil_banyak_feed
 from .filter_negara import PROFIL, cocok_negara, tentukan_peran
+from .filter_topik import bertopik_pertahanan
 from .sumber_pilot import (
     DIVERIFIKASI_PADA,
     SUMBER_PILOT,
+    berita_umum,
     butuh_ambil_halaman,
     sumber_siap_crawl,
 )
@@ -54,7 +62,7 @@ from .sumber_pilot import (
 # ~63 detik/artikel pada mesin pengembangan. 20 artikel ≈ 21 menit, masih wajar
 # untuk sekali jalan per hari.
 #
-# Dinaikkan ke 40 pada Iterasi 4: perluasan sumber dari 2 ke 5 membuat satu
+# Dinaikkan ke 40 pada Siklus 4: perluasan sumber dari 2 ke 5 membuat satu
 # ingest menghasilkan ~34 berita baru, jadi batas 20 berarti antrean tidak
 # pernah habis dan selisihnya menumpuk tiap hari. Berita yang tidak relevan
 # kini juga berhenti di tahap klasifikasi (~15 detik, bukan ~63), sehingga
@@ -68,6 +76,16 @@ BATAS_AI_PER_RUN = 40
 # situs orang ratusan kali karena feed-nya kebetulan membesar. Dengan jeda 3
 # detik, 80 halaman ≈ 4 menit.
 BATAS_AMBIL_ARTIKEL_PER_RUN = 80
+
+# Jatah pengambilan halaman untuk SATU sumber dalam satu run.
+#
+# Kuota global saja tidak cukup begitu sumber bertambah jadi sebelas. Kuota itu
+# dihabiskan menurut urutan daftar, jadi satu feed besar bisa memakannya
+# sendirian dan membuat sumber di bawahnya tidak pernah terambil sama sekali —
+# diam-diam, karena tidak ada yang salah dan tidak ada pesan galat. CNN
+# Indonesia menerbitkan 100 entri per tarikan; tanpa jatah per-sumber ia
+# berpotensi mengunci sepuluh sumber lainnya.
+BATAS_AMBIL_PER_SUMBER = 20
 
 # Berapa kegagalan SEMENTARA beruntun sebelum batch menyerah.
 #
@@ -159,10 +177,48 @@ def ingest(db: Session, verbose: bool = True) -> dict[str, int]:
     # Ongkosnya: mengunduh halaman yang nanti dibuang filter. Itu ongkos yang
     # memang harus dibayar untuk bisa menyaringnya dengan benar.
     sisa_kuota = BATAS_AMBIL_ARTIKEL_PER_RUN
+    dibuang_topik = 0
     for nama_media, entri_list in per_media.items():
         if not butuh_ambil_halaman(nama_media) or sisa_kuota <= 0:
             continue
-        potong = entri_list[:sisa_kuota]
+
+        # Penjaga topik hanya untuk sumber berita umum, dan dijalankan SEBELUM
+        # pengambilan halaman — di situlah letak penghematannya. Sesudah
+        # halaman terunduh, ongkosnya sudah terlanjur dibayar.
+        kandidat = entri_list
+        if berita_umum(nama_media):
+            sebelum = len(kandidat)
+            kandidat = [e for e in kandidat if bertopik_pertahanan(e.judul, e.teks)]
+            dibuang_topik += sebelum - len(kandidat)
+            if verbose:
+                print(
+                    f"\n{nama_media}: penjaga topik meloloskan "
+                    f"{len(kandidat)} dari {sebelum} entri"
+                )
+
+        if not kandidat:
+            continue
+
+        # Jatah ketiga: yang muat dalam anggaran waktu host ini. Untuk sumber
+        # ber-crawl-delay panjang angkanya bisa 1, dan itu memang jawaban yang
+        # benar — lihat ANGGARAN_WAKTU_PER_SUMBER di fetcher_artikel.py.
+        jatah_waktu = kuota_wajar(kandidat[0].url)
+        potong = kandidat[: min(sisa_kuota, BATAS_AMBIL_PER_SUMBER, jatah_waktu)]
+        if jatah_waktu < min(len(kandidat), BATAS_AMBIL_PER_SUMBER) and verbose:
+            print(
+                f"  ~ {nama_media}: crawl-delay situs {jeda_untuk(kandidat[0].url):.0f} "
+                f"detik, jatah run ini {jatah_waktu} halaman"
+            )
+        if len(kandidat) > len(potong) and verbose:
+            # Pemotongan dilaporkan, tidak dibiarkan senyap: jatah yang habis
+            # terlihat sama persis dengan feed yang memang sepi.
+            print(
+                f"  ! {nama_media}: {len(kandidat) - len(potong)} entri tidak "
+                f"diambil karena jatah (per-sumber {BATAS_AMBIL_PER_SUMBER}, "
+                f"sisa kuota global {sisa_kuota})"
+            )
+        if not potong:
+            continue
         if verbose:
             print(f"\n{nama_media}: mengambil {len(potong)} halaman artikel...")
         stat_ambil = lengkapi_teks(potong, verbose=verbose)
@@ -172,6 +228,7 @@ def ingest(db: Session, verbose: bool = True) -> dict[str, int]:
 
     stat = {
         "diambil": 0,
+        "bukan_topik": dibuang_topik,
         "lolos_filter": 0,
         "duplikat": 0,
         "disimpan": 0,
@@ -183,7 +240,16 @@ def ingest(db: Session, verbose: bool = True) -> dict[str, int]:
         if verbose:
             print(f"\n{nama_media}: {len(entri_list)} entri")
 
+        umum = berita_umum(nama_media)
         for entri in entri_list:
+            # Penjaga topik diterapkan lagi di sini, bukan hanya di tahap
+            # pengambilan halaman. Tanpa ini entri yang tadi ditolak tetap
+            # mengalir ke bawah dan berakhir sebagai 'teks_kurang' — hitungan
+            # yang benar angkanya tapi salah sebabnya, dan itu jenis kesalahan
+            # yang paling sulit ditemukan belakangan.
+            if umum and not bertopik_pertahanan(entri.judul, entri.teks):
+                continue
+
             # Entri yang teksnya tetap pendek setelah upaya pengambilan
             # halaman dibuang, bukan disimpan seadanya. Baris `berita` yang
             # berisi potongan akan menghasilkan ringkasan AI yang terbaca
@@ -209,6 +275,13 @@ def ingest(db: Session, verbose: bool = True) -> dict[str, int]:
             pemicu_semua = [
                 f"{kode}: {', '.join(kata)}" for kode, kata in cocokan.items()
             ]
+            peran = tentukan_peran(cocokan, entri.judul)
+            catatan = "filter negara memicu — " + " | ".join(pemicu_semua)
+            if "pelaku" not in peran.values():
+                # Skor seri antar-negara -- tentukan_peran() sengaja tidak
+                # menebak pelaku lewat urutan list. Ditandai di sini supaya
+                # kelihatan di panel admin tanpa perlu kolom DB baru.
+                catatan += " | SERI: tidak ada pelaku tunggal, perlu tinjauan manual"
             berita = Berita(
                 judul=entri.judul,
                 url=entri.url,
@@ -220,7 +293,7 @@ def ingest(db: Session, verbose: bool = True) -> dict[str, int]:
                 hash_dedup=kunci,
                 asal_input="crawler",
                 status_ai="menunggu",
-                catatan_filter="filter negara memicu — " + " | ".join(pemicu_semua),
+                catatan_filter=catatan,
             )
             db.add(berita)
             # flush (bukan commit) supaya berita.id terisi dan bisa dipakai
@@ -229,7 +302,6 @@ def ingest(db: Session, verbose: bool = True) -> dict[str, int]:
             # sebagai titik hilang di globe, jadi keduanya harus utuh bersama.
             db.flush()
 
-            peran = tentukan_peran(cocokan, entri.judul)
             for kode in cocokan:
                 if kode in peta_negara:
                     db.add(
@@ -312,6 +384,112 @@ def sinkron_relasi_negara(
     return stat
 
 
+def perbaiki_pelaku_negara(
+    db: Session, terapkan: bool = False, verbose: bool = True
+) -> list[dict]:
+    """Hitung ulang PELAKU (bukan sekadar relasi) atas berita yang sudah ada.
+
+    Beda dengan `sinkron_relasi_negara` (yang cuma MENAMBAH relasi baru dan
+    sengaja tidak pernah menyentuh penunjukan 'pelaku'), fungsi ini memang
+    dibuat untuk mengoreksi pelaku yang salah — dipicu oleh perbaikan kata
+    kunci USA dan tie-break di `filter_negara.tentukan_peran()` (lihat
+    komentar di sana): sebelumnya, skor seri dimenangkan negara yang lebih
+    dulu terdaftar di PROFIL, bukan yang benar-benar jadi subjek berita.
+
+    HANYA MENGUBAH ROLE 'pelaku' <-> 'terlibat' pada baris yang SUDAH ADA,
+    dan menambah baris 'pelaku' baru bila hasil baru menunjuk negara yang
+    sebelumnya belum tercatat sama sekali (mengikuti hasil cocok_negara()
+    saat ini). Tidak pernah MENGHAPUS relasi 'terlibat' yang sudah ada,
+    termasuk yang mungkin ditambahkan admin secara manual lewat panel —
+    fungsi ini tidak bisa membedakan relasi asal crawler dari yang sudah
+    dikoreksi admin (tidak ada kolom audit untuk itu), jadi sengaja
+    konservatif: cuma benar-benar salah (pelaku keliru) yang disentuh.
+
+    Default dry-run: `terapkan=False` cuma mengembalikan daftar perubahan
+    yang AKAN terjadi, tanpa menulis apa pun — untuk ditinjau dulu.
+    """
+    peta_negara = {
+        kode: nid for kode, nid in db.execute(select(Negara.kode_iso, Negara.id))
+    }
+    peta_kode = {nid: kode for kode, nid in peta_negara.items()}
+
+    perubahan: list[dict] = []
+    for berita in db.scalars(select(Berita).order_by(Berita.id)):
+        cocokan = cocok_negara(berita.judul, berita.teks_mentah or "")
+        if not cocokan:
+            continue
+        peran_baru = tentukan_peran(cocokan, berita.judul)
+        pelaku_baru = next(
+            (kode for kode, r in peran_baru.items() if r == "pelaku"), None
+        )
+
+        baris_ada = list(
+            db.scalars(
+                select(BeritaNegara).where(BeritaNegara.berita_id == berita.id)
+            )
+        )
+        pelaku_lama_baris = next(
+            (b for b in baris_ada if b.role == "pelaku"), None
+        )
+        pelaku_lama = (
+            peta_kode.get(pelaku_lama_baris.negara_id) if pelaku_lama_baris else None
+        )
+
+        if pelaku_lama == pelaku_baru:
+            continue
+
+        perubahan.append(
+            {
+                "berita_id": berita.id,
+                "judul": berita.judul,
+                "pelaku_lama": pelaku_lama,
+                "pelaku_baru": pelaku_baru,
+            }
+        )
+        if verbose:
+            print(
+                f"  #{berita.id} {berita.judul[:55]}\n"
+                f"      pelaku: {pelaku_lama or '(tidak ada)'} -> "
+                f"{pelaku_baru or '(tidak ada — skor seri)'}"
+            )
+
+        if not terapkan:
+            continue
+
+        # Turunkan pelaku lama jadi 'terlibat' (baris tetap ada, cuma role-nya
+        # berubah) -- bukan dihapus, supaya relasinya tidak hilang dari daftar.
+        if pelaku_lama_baris is not None:
+            pelaku_lama_baris.role = "terlibat"
+
+        if pelaku_baru is not None and pelaku_baru in peta_negara:
+            baris_baru = next(
+                (b for b in baris_ada if peta_kode.get(b.negara_id) == pelaku_baru),
+                None,
+            )
+            if baris_baru is not None:
+                baris_baru.role = "pelaku"
+            else:
+                db.add(
+                    BeritaNegara(
+                        berita_id=berita.id,
+                        negara_id=peta_negara[pelaku_baru],
+                        role="pelaku",
+                    )
+                )
+
+        # Tandai catatan_filter supaya riwayat koreksi kelihatan di panel admin.
+        if "[dikoreksi ulang" not in (berita.catatan_filter or ""):
+            berita.catatan_filter = (
+                (berita.catatan_filter or "") + " [dikoreksi ulang: perbaikan filter_negara]"
+            )
+
+    if terapkan:
+        db.commit()
+    elif verbose:
+        print("\n  (uji coba — belum ada yang ditulis; ulangi dengan --terapkan)")
+    return perubahan
+
+
 # ---------------------------------------------------------------------------
 # Fase 2 — pemrosesan AI (terbatas kuota)
 # ---------------------------------------------------------------------------
@@ -385,7 +563,21 @@ def _simpan_entitas(db: Session, berita_id: int, nama_entitas: list[str]) -> Non
     karena AI menulis nama yang sama dengan kapitalisasi berbeda antar-artikel
     ("Dassault Rafale" vs "dassault rafale"). Tanpa normalisasi, katalognya
     penuh duplikat yang tampak beda padahal sama.
+
+    id_sudah_ditambahkan dilacak di memori, bukan lewat query ke DB di tiap
+    iterasi: db.add() belum ter-flush, jadi query ulang tidak akan melihat
+    baris yang baru saja ditambahkan pada iterasi sebelumnya. Kalau AI
+    mengembalikan dua nama berbeda yang merujuk entitas yang sama (mis. dua
+    ejaan, atau disebut dua kali), query-per-iterasi lolos mengira "belum
+    ada" dua kali dan memicu UniqueViolation saat commit.
     """
+    id_sudah_ditambahkan = set(
+        db.scalars(
+            select(BeritaEntitas.entitas_id).where(
+                BeritaEntitas.berita_id == berita_id
+            )
+        )
+    )
     for nama in nama_entitas:
         bersih = " ".join(nama.split()).strip()
         if not bersih:
@@ -393,7 +585,7 @@ def _simpan_entitas(db: Session, berita_id: int, nama_entitas: list[str]) -> Non
 
         entitas = db.scalar(
             select(EntitasAlutsista).where(
-                func.lower(EntitasAlutsista.nama) == bersih.lower()
+                func.lower(EntitasAlutsista.nama) == func.lower(bersih)
             )
         )
         if entitas is None:
@@ -401,14 +593,10 @@ def _simpan_entitas(db: Session, berita_id: int, nama_entitas: list[str]) -> Non
             db.add(entitas)
             db.flush()
 
-        sudah = db.scalar(
-            select(BeritaEntitas).where(
-                BeritaEntitas.berita_id == berita_id,
-                BeritaEntitas.entitas_id == entitas.id,
-            )
-        )
-        if sudah is None:
-            db.add(BeritaEntitas(berita_id=berita_id, entitas_id=entitas.id))
+        if entitas.id in id_sudah_ditambahkan:
+            continue
+        db.add(BeritaEntitas(berita_id=berita_id, entitas_id=entitas.id))
+        id_sudah_ditambahkan.add(entitas.id)
 
 
 def simpan_hasil_ai(db: Session, berita: Berita, hasil) -> None:
@@ -433,6 +621,7 @@ def simpan_hasil_ai(db: Session, berita: Berita, hasil) -> None:
     if lama_klas is not None and lama_klas.dikoreksi_oleh is not None:
         koreksi = (
             lama_klas.matra,
+            lama_klas.kategori_tambahan,
             lama_klas.bentuk,
             lama_klas.dikoreksi_oleh,
             lama_klas.dikoreksi_pada,
@@ -457,21 +646,31 @@ def simpan_hasil_ai(db: Session, berita: Berita, hasil) -> None:
             model_versi=hasil.model_versi,
         )
     )
+    matra, kategori_tambahan = pisah_klasifikasi_operasi(hasil.klasifikasi_operasi)
     klas = Klasifikasi(
         berita_id=berita.id,
-        matra=hasil.klasifikasi_matra,
-        # matra_ai diisi sama dengan matra saat ini juga, bukan hanya ketika
-        # admin mengoreksi — supaya pasangan (label, prediksi) selalu lengkap
+        matra=matra,
+        kategori_tambahan=kategori_tambahan,
+        # matra_ai/kategori_tambahan_ai diisi sama dengan matra/
+        # kategori_tambahan saat ini juga, bukan hanya ketika admin
+        # mengoreksi — supaya pasangan (label, prediksi) selalu lengkap
         # untuk confusion matrix, termasuk pada berita yang tidak pernah
         # disentuh admin.
-        matra_ai=hasil.klasifikasi_matra,
+        matra_ai=matra,
+        kategori_tambahan_ai=kategori_tambahan,
         bentuk=hasil.bentuk_kerja_sama,
         confidence_score=hasil.confidence_score,
         relevan=hasil.relevan,
         alasan_klasifikasi=hasil.alasan_klasifikasi,
     )
     if koreksi is not None:
-        klas.matra, klas.bentuk, klas.dikoreksi_oleh, klas.dikoreksi_pada = koreksi
+        (
+            klas.matra,
+            klas.kategori_tambahan,
+            klas.bentuk,
+            klas.dikoreksi_oleh,
+            klas.dikoreksi_pada,
+        ) = koreksi
     db.add(klas)
     _simpan_entitas(db, berita.id, hasil.entitas_alutsista)
 
@@ -486,11 +685,14 @@ def _simpan_ditolak(db: Session, berita: Berita, klasifikasi) -> None:
     """
     db.execute(delete(Klasifikasi).where(Klasifikasi.berita_id == berita.id))
     db.flush()
+    matra, kategori_tambahan = pisah_klasifikasi_operasi(klasifikasi.klasifikasi_operasi)
     db.add(
         Klasifikasi(
             berita_id=berita.id,
-            matra=klasifikasi.matra,
-            matra_ai=klasifikasi.matra,
+            matra=matra,
+            matra_ai=matra,
+            kategori_tambahan=kategori_tambahan,
+            kategori_tambahan_ai=kategori_tambahan,
             bentuk=klasifikasi.bentuk,
             confidence_score=klasifikasi.confidence_score,
             relevan=False,
@@ -640,7 +842,7 @@ def proses_ai(db: Session, batas: int = BATAS_AI_PER_RUN, verbose: bool = True) 
         gagal_beruntun = 0
         stat["berhasil"] += 1
         if verbose:
-            print(f"  + {berita.judul[:55]} -> {hasil.klasifikasi_matra} "
+            print(f"  + {berita.judul[:55]} -> {hasil.klasifikasi_operasi} "
                   f"({hasil.confidence_score})")
 
     return stat

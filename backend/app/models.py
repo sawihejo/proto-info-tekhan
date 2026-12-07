@@ -36,6 +36,8 @@ from __future__ import annotations
 from datetime import date, datetime
 
 from sqlalchemy import (
+    JSON,
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -50,7 +52,18 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
 
-MATRA_VALID = ("darat", "laut", "udara", "siber", "lintas-matra")
+# Doktrin TNI: matra hanya berarti tiga angkatan. Sebelumnya "siber" dan
+# "lintas-matra" disamakan sebagai matra keempat/kelima, kelemahan
+# konseptual yang melemahkan ketepatan istilah di laporan. Dipisah menjadi
+# dua himpunan terpisah (lihat KATEGORI_TAMBAHAN_VALID).
+MATRA_VALID = ("darat", "laut", "udara")
+# Kategori non-doktrinal, bukan matra. "siber": domain siber, tidak terikat
+# satu angkatan. "lintas-matra": operasi/latihan gabungan sungguh melibatkan
+# minimal 2 angkatan sekaligus (bukan sekadar tidak jelas angkatannya).
+# "kebijakan-umum": berita kebijakan/anggaran/perjanjian/industri pertahanan
+# tanpa domain operasional spesifik, nilai baru, dipisah dari "lintas-matra"
+# lama yang dulu memuat dua arti sekaligus (lihat AI/summarizer/prompts.py).
+KATEGORI_TAMBAHAN_VALID = ("siber", "lintas-matra", "kebijakan-umum")
 BENTUK_VALID = (
     "latihan-bersama",
     "pengadaan-alutsista",
@@ -61,6 +74,11 @@ BENTUK_VALID = (
 TIER_VALID = ("Resmi", "Spesialis Pertahanan", "Media Umum")
 ASAL_INPUT_VALID = ("crawler", "admin_input")
 STATUS_AI_VALID = ("menunggu", "selesai", "gagal", "dilewati")
+STATUS_LAPORAN_VALID = ("selesai", "gagal")
+# pengguna: baca saja. pengelola: tambah/sunting/proses ulang berita.
+# admin: semua itu, plus hapus permanen dan manajemen akun (lihat auth.py
+# butuh_peran() dan routers/akun.py).
+ROLE_VALID = ("pengguna", "pengelola", "admin")
 
 
 class User(Base):
@@ -69,7 +87,53 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(50), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
-    role: Mapped[str] = mapped_column(String(20), default="admin")
+    # Default "pengguna", BUKAN "admin": akun yang dibuat tanpa menyebut peran
+    # secara eksplisit harus mendapat hak paling kecil, bukan paling besar.
+    role: Mapped[str] = mapped_column(String(20), default="pengguna")
+    # Akun dinonaktifkan, bukan dihapus: Berita.ditambahkan_oleh dan
+    # Klasifikasi.dikoreksi_oleh menunjuk ke baris ini lewat foreign key,
+    # jadi menghapus user akan memutus jejak siapa memasukkan/mengoreksi
+    # berita yang sudah terlanjur ada.
+    aktif: Mapped[bool] = mapped_column(Boolean, default=True)
+    dibuat_pada: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+
+    # Pencabutan token sisi server (brief keamanan sesi, 29 September 2026).
+    # Dimasukkan ke klaim JWT saat token diterbitkan (auth.py::buat_token);
+    # dicocokkan tiap request terhadap nilai baris ini
+    # (auth.py::pengguna_saat_ini). Dinaikkan satu angka saat logout, ganti
+    # password, atau akun dinonaktifkan/diturunkan perannya oleh admin —
+    # token lama langsung tidak sah lagi walau `exp`-nya belum lewat, tanpa
+    # perlu tabel blacklist terpisah.
+    versi_token: Mapped[int] = mapped_column(Integer, default=0)
+
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ('pengguna', 'pengelola', 'admin')", name="ck_users_role"
+        ),
+    )
+
+
+class PercobaanLogin(Base):
+    """Jejak tiap percobaan login (brief keamanan sesi, 29 September 2026).
+
+    Dipakai auth.py::login untuk membatasi 5 kali gagal per username dalam
+    15 menit. Baris di sini TIDAK pernah dihapus otomatis oleh endpoint
+    login — jendela 15 menit sudah membuat baris lama berhenti dihitung
+    dengan sendirinya; pembersihan baris lama (kalau diperlukan suatu saat)
+    jadi bagian job retensi terjadwal, bukan tugas jalur login.
+
+    Disimpan di tabel, bukan memori proses: proses backend bisa direstart
+    kapan saja (deploy, crash), dan penghitung di memori akan reset ke nol
+    tiap kali itu terjadi — pintu belakang bagi siapa pun yang mengetahui
+    pola restart server.
+    """
+
+    __tablename__ = "percobaan_login"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(50), index=True)
+    dicoba_pada: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    berhasil: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 class Negara(Base):
@@ -124,7 +188,17 @@ class Berita(Base):
     url: Mapped[str] = mapped_column(Text)
     tanggal_terbit: Mapped[date | None] = mapped_column(Date, nullable=True)
     tanggal_crawl: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
-    teks_mentah: Mapped[str] = mapped_column(Text)
+
+    # Nullable sejak retensi bertingkat (brief keamanan sesi & retensi data,
+    # 29 September 2026, crawler/retensi.py) — teks penuh DIKOSONGKAN untuk
+    # berita lama, bukan barisnya yang dihapus: ringkasan, klasifikasi,
+    # negara, dan entitas tetap utuh, dan teks aslinya selalu bisa dibuka
+    # lewat `url`. `teks_diarsipkan_pada` NULL berarti teks masih utuh;
+    # terisi berarti sudah dikosongkan (dan KAPAN) oleh job retensi.
+    teks_mentah: Mapped[str | None] = mapped_column(Text, nullable=True)
+    teks_diarsipkan_pada: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
+    )
     bahasa: Mapped[str | None] = mapped_column(String(10), nullable=True)
 
     sumber_id: Mapped[int | None] = mapped_column(ForeignKey("sumber.id"), nullable=True)
@@ -211,7 +285,11 @@ class Klasifikasi(Base):
     berita_id: Mapped[int] = mapped_column(
         ForeignKey("berita.id", ondelete="CASCADE"), primary_key=True
     )
-    matra: Mapped[str] = mapped_column(String(20), index=True)
+    # Nullable: tepat satu dari matra/kategori_tambahan harus terisi (lihat
+    # CheckConstraint ck_klasifikasi_satu_klasifikasi di bawah). Sebelum
+    # taksonomi dipisah, kolom ini wajib terisi dan bisa berisi "siber"/
+    # "lintas-matra" — itulah yang diperbaiki di sini.
+    matra: Mapped[str | None] = mapped_column(String(20), nullable=True, index=True)
 
     # Bentuk kerja sama (brief bagian 2). Nullable karena baris yang sudah
     # diproses SEBELUM kolom ini ada tidak punya nilainya — dan memprosesnya
@@ -231,6 +309,17 @@ class Klasifikasi(Base):
     # nilainya; baris lama diisi ulang = matra saat migrasi, karena seluruhnya
     # memang keluaran AI yang belum pernah dikoreksi.
     matra_ai: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
+    # Pasangan kolom kategori_tambahan/kategori_tambahan_ai mengikuti alasan
+    # yang SAMA PERSIS dengan matra/matra_ai di atas (label final vs prediksi
+    # AI mentah untuk confusion matrix) — bedanya cuma ranah nilai: siber,
+    # lintas-matra, atau kebijakan-umum, bukan matra.
+    kategori_tambahan: Mapped[str | None] = mapped_column(
+        String(20), nullable=True, index=True
+    )
+    kategori_tambahan_ai: Mapped[str | None] = mapped_column(
+        String(20), nullable=True
+    )
     dikoreksi_oleh: Mapped[int | None] = mapped_column(
         ForeignKey("users.id"), nullable=True
     )
@@ -246,13 +335,24 @@ class Klasifikasi(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "matra IN ('darat', 'laut', 'udara', 'siber', 'lintas-matra')",
+            "matra IS NULL OR matra IN ('darat', 'laut', 'udara')",
             name="ck_klasifikasi_matra",
         ),
         CheckConstraint(
-            "matra_ai IS NULL OR matra_ai IN ('darat', 'laut', 'udara', "
-            "'siber', 'lintas-matra')",
+            "matra_ai IS NULL OR matra_ai IN ('darat', 'laut', 'udara')",
             name="ck_klasifikasi_matra_ai",
+        ),
+        CheckConstraint(
+            "kategori_tambahan IS NULL OR kategori_tambahan IN "
+            "('siber', 'lintas-matra', 'kebijakan-umum')",
+            name="ck_klasifikasi_kategori_tambahan",
+        ),
+        # Tepat satu dari matra/kategori_tambahan terisi untuk baris yang
+        # sudah selesai diklasifikasi — tidak pernah dua-duanya, tidak
+        # pernah dua-duanya kosong. Postgres != atas boolean adalah XOR.
+        CheckConstraint(
+            "(matra IS NOT NULL) != (kategori_tambahan IS NOT NULL)",
+            name="ck_klasifikasi_satu_klasifikasi",
         ),
         CheckConstraint(
             "bentuk IS NULL OR bentuk IN ('latihan-bersama', "
@@ -265,6 +365,21 @@ class Klasifikasi(Base):
             name="ck_klasifikasi_confidence",
         ),
     )
+
+
+def pisah_klasifikasi_operasi(nilai: str) -> tuple[str | None, str | None]:
+    """(matra, kategori_tambahan) dari satu nilai gabungan 6-kemungkinan.
+
+    AI dan admin (input manual) tetap membuat SATU keputusan dari enam nilai
+    yang mungkin (darat/laut/udara/siber/lintas-matra/kebijakan-umum) —
+    fungsi inilah titik tunggal yang memutuskan kolom mana yang menyimpannya,
+    supaya logika pemisahan tidak terduplikasi di beberapa endpoint.
+    """
+    if nilai in MATRA_VALID:
+        return nilai, None
+    if nilai in KATEGORI_TAMBAHAN_VALID:
+        return None, nilai
+    raise ValueError(f"Nilai klasifikasi operasi tidak dikenal: {nilai!r}")
 
 
 class EntitasAlutsista(Base):
@@ -292,7 +407,7 @@ class KandidatBerita(Base):
 
     1. Melanggar invarian yang dipegang proyek ini sejak sumber_pilot.py —
        satu baris di `berita` berarti teks penuhnya ada. Invarian itu dibayar
-       mahal dengan sempat melewatkan tiga feed selama satu iterasi penuh.
+       mahal dengan sempat melewatkan tiga feed selama satu siklus penuh.
     2. `/api/meta` menghitung total_berita dari SELURUH baris tanpa filter,
        jadi halaman "Tentang Data" — yang justru ada untuk kejujuran data —
        akan melaporkan ratusan berita yang teksnya tidak pernah ada.
@@ -386,4 +501,117 @@ class BeritaEntitas(Base):
     )
     entitas_id: Mapped[int] = mapped_column(
         ForeignKey("entitas_alutsista.id"), primary_key=True
+    )
+
+
+class LaporanMingguan(Base):
+    """Satu baris per minggu (Senin-Minggu), berbasis `tanggal_terbit`.
+
+    BUKAN turunan `tanggal_crawl` — atasan meminta periode dihitung dari
+    kapan berita rilis di sumber, sama seperti heatmap/filter tanggal
+    lainnya. `periode_mulai` dijadikan unique supaya job mingguan idempotent:
+    re-run untuk minggu yang sama menimpa baris lama, tidak menduplikasi.
+
+    `ringkasan_ai`/`saran_ai` adalah simpulan KESELURUHAN, disintesis dari
+    TIGA ringkasan per matra di `per_matra` PLUS tiga ringkasan kategori
+    tambahan di `per_kategori_tambahan` (roll-up, enam total), bukan lagi
+    dari sampel mentah artikel terbaru. Lihat AI/summarizer/laporan_mingguan.py.
+    Sebelum ini keseluruhan disintesis langsung dari sampel ~21-25 artikel
+    terbaru (anggaran karakter), yang pada data nyata 17-24 Agustus 2026
+    hanya mencakup ~20% berita minggu itu — timpang antar matra karena
+    seleksinya terbaru-dulu tanpa penyeimbangan. Roll-up dari ringkasan per
+    matra (yang masing-masing punya anggaran karakternya sendiri, sehingga
+    cakupannya jauh lebih tinggi) memperbaiki ini tanpa membuang pemisahan
+    AI/SQL yang sudah ada.
+
+    `per_matra`: dict berkunci nilai MATRA_VALID (darat/laut/udara),
+    `per_kategori_tambahan`: dict berkunci nilai KATEGORI_TAMBAHAN_VALID
+    (siber/lintas-matra/kebijakan-umum) — dua dict terpisah, bukan satu,
+    karena kategori tambahan BUKAN matra (lihat komentar MATRA_VALID di
+    app/models.py). Salah satu kunci bisa hilang kalau minggu itu benar-benar
+    nol berita untuk kategori itu. Bentuk tiap nilai SAMA di kedua dict
+    (lihat LaporanMatraOut di app/schemas.py):
+        {"jumlah_berita": int, "top_alutsista": [{"nama","jumlah"}, ...],
+         "ringkasan_ai": str|None, "saran_ai": [str]|None,
+         "status": "selesai"|"gagal", "catatan_status": str|None}
+    Kategori dengan berita sangat sedikit (mis. siber) TETAP diringkas apa
+    adanya, bukan disembunyikan di bawah ambang — sejalan dengan prinsip
+    produk "kejujuran data mengalahkan kesan lengkap" (PRODUCT.md).
+
+    `status`/`catatan_status` meniru pola `Berita.status_ai`/`catatan_status`:
+    kegagalan sintesis AI tercatat di baris ini alih-alih membuat job mati
+    diam-diam tanpa jejak. Sekarang mengacu ke hasil ROLL-UP; kegagalan pada
+    satu matra saja tidak menggagalkan matra lain maupun roll-up-nya
+    (roll-up mensintesis dari matra yang berhasil saja).
+    """
+
+    __tablename__ = "laporan_mingguan"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    periode_mulai: Mapped[date] = mapped_column(Date, unique=True, index=True)
+    periode_selesai: Mapped[date] = mapped_column(Date)
+
+    jumlah_berita: Mapped[int] = mapped_column(Integer, default=0)
+    # List[{"nama": str, "jumlah": int}], sudah terurut menurun. JSON generik
+    # (bukan JSONB Postgres eksplisit) supaya kode ini tidak terikat satu
+    # dialek — sqlite dipakai di test suite (backend/tests/conftest.py).
+    top_alutsista: Mapped[list] = mapped_column(JSON, default=list)
+
+    # Rincian per matra (darat/laut/udara) — lihat docstring kelas di atas
+    # untuk bentuknya. default=dict, BUKAN nullable=True: baris lama
+    # (pra-fitur ini) diisi ulang lewat re-run `laporan-mingguan`, bukan
+    # dibiarkan None yang harus dicek di semua pemanggil.
+    per_matra: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Rincian per kategori tambahan (siber/lintas-matra/kebijakan-umum) —
+    # struktur sama persis per_matra, dipisah karena bukan matra.
+    per_kategori_tambahan: Mapped[dict] = mapped_column(JSON, default=dict)
+
+    ringkasan_ai: Mapped[str | None] = mapped_column(Text, nullable=True)
+    saran_ai: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    model_versi: Mapped[str | None] = mapped_column(String(120), nullable=True)
+
+    status: Mapped[str] = mapped_column(String(20), default="selesai")
+    catatan_status: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    # Lampiran format Nota Dinas ("Hasil Analisis Intelijen Teknologi
+    # Pertahanan") -- ditambahkan atas permintaan atasan, terpisah dari
+    # ringkasan_ai/saran_ai/per_matra di atas karena strukturnya beda:
+    # bukan simpulan lintas-kategori, melainkan satu topik unggulan PER
+    # MATRA (bukan seluruh berita minggu itu) dengan struktur baku
+    # Fakta/Kelebihan/Kekurangan/Perbandingan/Benefit, lalu Kesimpulan+Saran
+    # per topik. Nullable, bukan default=dict: baris ARSIP dari sebelum
+    # fitur ini tidak punya lampiran, dan itu harus terlihat beda dari
+    # "topik minggu ini nol", bukan disamakan sebagai dict kosong.
+    #
+    # Bentuknya (lihat backend/crawler/laporan_mingguan.py::susun_lampiran()):
+    #   {
+    #     "status": "selesai" | "gagal" | "sebagian",
+    #     "catatan_status": str | None,
+    #     "dibuat_pada": str (ISO),
+    #     "model_versi": str | None,
+    #     "per_matra": {
+    #       "darat": {
+    #         "topik": str | None,       # nama alutsista/isu unggulan, None = nol berita
+    #         "jumlah_berita": int,
+    #         "fakta": [str],
+    #         "kelebihan": [str],
+    #         "kekurangan": [str],
+    #         "perbandingan": [str],
+    #         "benefit": [str],
+    #         "kesimpulan": str | None,
+    #         "saran": str | None,
+    #         "status": "selesai" | "gagal",
+    #         "catatan_status": str | None,
+    #       },
+    #       "laut": {...}, "udara": {...},
+    #     },
+    #   }
+    lampiran: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+    dibuat_pada: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('selesai', 'gagal')", name="ck_laporan_mingguan_status"
+        ),
     )

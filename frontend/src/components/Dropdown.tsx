@@ -18,7 +18,7 @@ interface Props {
 }
 
 /**
- * Dropdown multi-select hemat tempat — pengganti deretan Pill panjang.
+ * Dropdown multi-select hemat tempat, pengganti deretan Pill panjang.
  * Ditulis manual (bukan library) supaya konsisten dengan gaya komponen lain
  * di proyek ini (Pill, Card, dst. juga hand-rolled, tanpa Radix/Headless UI).
  */
@@ -81,7 +81,7 @@ export default function Dropdown({
         </span>
         <span
           aria-hidden
-          className="text-[9px] text-[var(--ink-faint)] transition-transform"
+          className="text-[13px] text-[var(--ink-faint)] transition-transform"
           style={{ transform: buka ? "rotate(180deg)" : "none" }}
         >
           ▼
@@ -95,7 +95,7 @@ export default function Dropdown({
             <button
               type="button"
               onClick={() => onUbah(semuaTerpilih ? [] : opsi.map((o) => o.kode))}
-              className="cursor-pointer text-[11px] font-semibold text-[var(--accent)]"
+              className="cursor-pointer text-[15px] font-semibold text-[var(--accent-text)]"
             >
               {semuaTerpilih ? "Bersihkan" : "Pilih semua"}
             </button>
@@ -114,7 +114,7 @@ export default function Dropdown({
                     <span
                       aria-hidden
                       data-active={aktif ? "true" : "false"}
-                      className="neu-in flex h-4 w-4 shrink-0 items-center justify-center rounded-[6px] text-[9px] text-transparent data-[active=true]:text-[var(--accent)]"
+                      className="neu-in flex h-4 w-4 shrink-0 items-center justify-center rounded-[6px] text-[13px] text-transparent data-[active=true]:text-[var(--accent-text)]"
                     >
                       ✓
                     </span>

@@ -1,28 +1,32 @@
 /**
- * Klien API untuk panel admin — dipisah dari lib/api.ts karena sifatnya beda.
+ * Klien API untuk panel admin, dipisah dari lib/api.ts karena sifatnya beda.
  *
- * lib/api.ts dipanggil dari Server Component, tanpa kredensial, dan hasilnya
- * di-cache 5 menit. Yang di sini kebalikannya:
+ * lib/api.ts dipanggil dari Server Component, dan hasilnya di-cache 5 menit.
+ * Yang di sini kebalikannya:
  *
- * - Berjalan di BROWSER, karena butuh token yang tersimpan di localStorage.
- *   Server Component tidak punya akses ke sana.
+ * - Berjalan di BROWSER. Sejak login wajib (cookie httpOnly), permintaan di
+ *   sini TIDAK menembak backend langsung, semuanya lewat
+ *   /api/teruskan/... (route handler Next.js yang membaca token dari cookie
+ *   di server dan meneruskannya sebagai header Authorization). JavaScript di
+ *   sini tidak pernah menyentuh token sama sekali.
  * - `cache: "no-store"` di semua permintaan. Panel admin adalah tempat orang
  *   memeriksa apakah perubahannya sudah masuk; menyajikan data lima menit lalu
  *   di layar ini membuatnya tampak seperti gagal menyimpan.
  * - Semua kegagalan diangkat sebagai GalatApi berisi pesan dari backend, bukan
- *   "Failed to fetch" — pesan backend sudah berbahasa Indonesia dan menjelaskan
- *   sebabnya (mis. berita duplikat, matra tidak dikenal).
+ *   "Failed to fetch", pesan backend sudah berbahasa Indonesia dan menjelaskan
+ *   sebabnya (mis. berita duplikat, matra tidak dikenal). GalatApi.status juga
+ *   dipakai membedakan 401 (sesi habis) dari 403 (peran tidak cukup).
  */
 
+import { keBeritaDariApi } from "./berita-map";
 import type { Berita } from "./types";
 
-const BASIS =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:8000";
+const BASIS = "/api/teruskan";
 
 export class GalatApi extends Error {
   constructor(
     pesan: string,
-    /** Dipakai halaman admin untuk membedakan sesi kedaluwarsa (401). */
+    /** Dipakai halaman admin: 401 = sesi habis, 403 = peran tidak cukup. */
     readonly status: number,
   ) {
     super(pesan);
@@ -32,9 +36,9 @@ export class GalatApi extends Error {
 
 async function minta<T>(
   jalur: string,
-  opsi: { metode?: string; token?: string | null; badan?: unknown } = {},
+  opsi: { metode?: string; badan?: unknown } = {},
 ): Promise<T> {
-  const { metode = "GET", token, badan } = opsi;
+  const { metode = "GET", badan } = opsi;
 
   let res: Response;
   try {
@@ -43,16 +47,13 @@ async function minta<T>(
       cache: "no-store",
       headers: {
         ...(badan !== undefined ? { "Content-Type": "application/json" } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: badan !== undefined ? JSON.stringify(badan) : undefined,
     });
   } catch {
-    // Jaringan putus / backend mati: fetch melempar TypeError tanpa status.
-    throw new GalatApi(
-      `Tidak dapat menghubungi backend di ${BASIS}. Pastikan API sedang berjalan.`,
-      0,
-    );
+    // Jaringan putus / server Next.js sendiri bermasalah, bukan status
+    // backend, tapi konsumen tetap hanya peduli "tidak bisa terhubung".
+    throw new GalatApi("Tidak dapat menghubungi server. Coba muat ulang halaman.", 0);
   }
 
   if (res.status === 204) return undefined as T;
@@ -63,7 +64,7 @@ async function minta<T>(
     try {
       const j = JSON.parse(teks);
       // FastAPI menaruh pesan di `detail`; untuk galat validasi Pydantic,
-      // isinya array objek — dirangkai supaya tidak muncul "[object Object]".
+      // isinya array objek, dirangkai supaya tidak muncul "[object Object]".
       if (typeof j.detail === "string") pesan = j.detail;
       else if (Array.isArray(j.detail))
         pesan = j.detail
@@ -72,33 +73,12 @@ async function minta<T>(
           )
           .join("; ");
     } catch {
-      /* bukan JSON — pakai teks apa adanya */
+      /* bukan JSON, pakai teks apa adanya */
     }
     throw new GalatApi(pesan, res.status);
   }
 
   return teks ? (JSON.parse(teks) as T) : (undefined as T);
-}
-
-/* ---------------------------------------------------------------- Sesi --- */
-
-export interface SesiApi {
-  token: string;
-  kedaluwarsa: string;
-  username: string;
-  role: string;
-}
-
-export function login(username: string, password: string): Promise<SesiApi> {
-  return minta<SesiApi>("/api/auth/login", {
-    metode: "POST",
-    badan: { username, password },
-  });
-}
-
-/** Pastikan token yang tersimpan masih berlaku; melempar 401 kalau tidak. */
-export function periksaSesi(token: string): Promise<SesiApi> {
-  return minta<SesiApi>("/api/auth/saya", { token });
 }
 
 /* -------------------------------------------------------------- Berita --- */
@@ -112,7 +92,11 @@ export interface BeritaMasuk {
   tanggal_terbit?: string | null;
   negara_kode: string;
   negara_terlibat: string[];
-  matra: string;
+  /** SATU dari 6 nilai gabungan (3 matra + 3 kategori tambahan), bukan
+   * `matra`, karena nilainya bisa berupa kategori tambahan yang BUKAN
+   * matra. Backend memecahnya ke kolom matra/kategori_tambahan yang tepat
+   * (models.py::pisah_klasifikasi_operasi). */
+  klasifikasi_operasi: string;
   bentuk: string;
 }
 
@@ -124,22 +108,12 @@ export interface StatusProses {
   berita: unknown | null;
 }
 
-export function tambahBerita(
-  token: string,
-  data: BeritaMasuk,
-): Promise<StatusProses> {
-  return minta<StatusProses>("/api/admin/berita", {
-    metode: "POST",
-    token,
-    badan: data,
-  });
+export function tambahBerita(data: BeritaMasuk): Promise<StatusProses> {
+  return minta<StatusProses>("/admin/berita", { metode: "POST", badan: data });
 }
 
-export function statusProses(
-  token: string,
-  id: number | string,
-): Promise<StatusProses> {
-  return minta<StatusProses>(`/api/admin/berita/${id}/status`, { token });
+export function statusProses(id: number | string): Promise<StatusProses> {
+  return minta<StatusProses>(`/admin/berita/${id}/status`);
 }
 
 export interface SuntinganBerita {
@@ -149,34 +123,23 @@ export interface SuntinganBerita {
   url?: string;
   tanggal_terbit?: string;
   negara_kode?: string;
-  matra?: string;
+  klasifikasi_operasi?: string;
   bentuk?: string;
 }
 
 export function suntingBerita(
-  token: string,
   id: number | string,
   patch: SuntinganBerita,
 ): Promise<unknown> {
-  return minta(`/api/admin/berita/${id}`, {
-    metode: "PATCH",
-    token,
-    badan: patch,
-  });
+  return minta(`/admin/berita/${id}`, { metode: "PATCH", badan: patch });
 }
 
-export function hapusBerita(token: string, id: number | string): Promise<void> {
-  return minta<void>(`/api/admin/berita/${id}`, { metode: "DELETE", token });
+export function hapusBerita(id: number | string): Promise<void> {
+  return minta<void>(`/admin/berita/${id}`, { metode: "DELETE" });
 }
 
-export function prosesUlang(
-  token: string,
-  id: number | string,
-): Promise<StatusProses> {
-  return minta<StatusProses>(`/api/admin/berita/${id}/proses-ulang`, {
-    metode: "POST",
-    token,
-  });
+export function prosesUlang(id: number | string): Promise<StatusProses> {
+  return minta<StatusProses>(`/admin/berita/${id}/proses-ulang`, { metode: "POST" });
 }
 
 /* ------------------------------------------------------------- Antrean --- */
@@ -196,8 +159,8 @@ export interface Antrean {
   item: AntreanItem[];
 }
 
-export function ambilAntrean(token: string): Promise<Antrean> {
-  return minta<Antrean>("/api/admin/antrean", { token });
+export function ambilAntrean(): Promise<Antrean> {
+  return minta<Antrean>("/admin/antrean");
 }
 
 /* --------------------------------------------------------- Daftar segar --- */
@@ -208,11 +171,39 @@ export function ambilAntrean(token: string): Promise<Antrean> {
  * Dashboard publik memakai versi ber-cache di lib/api.ts. Di sini sengaja
  * memanggil ulang endpoint yang sama tanpa cache, bukan menumpang data yang
  * sudah ada di store: setelah admin menyimpan atau menyunting, yang harus
- * terlihat adalah keadaan database saat ini — bukan snapshot yang diambil
+ * terlihat adalah keadaan database saat ini, bukan snapshot yang diambil
  * server saat halaman pertama dimuat.
  */
 export async function ambilBeritaSegar(): Promise<Berita[]> {
-  const { keBeritaDariApi } = await import("./api");
-  const data = await minta<unknown[]>("/api/berita?batas=300");
+  const data = await minta<unknown[]>("/berita?batas=300");
   return data.map(keBeritaDariApi);
+}
+
+/* --------------------------------------------------------------- Akun --- */
+
+export interface AkunApi {
+  id: number;
+  username: string;
+  role: string;
+  aktif: boolean;
+  dibuat_pada: string;
+}
+
+export function ambilAkun(): Promise<AkunApi[]> {
+  return minta<AkunApi[]>("/akun");
+}
+
+export function buatAkun(data: {
+  username: string;
+  password: string;
+  role: string;
+}): Promise<AkunApi> {
+  return minta<AkunApi>("/akun", { metode: "POST", badan: data });
+}
+
+export function ubahAkun(
+  id: number,
+  patch: { role?: string; aktif?: boolean; password?: string },
+): Promise<AkunApi> {
+  return minta<AkunApi>(`/akun/${id}`, { metode: "PATCH", badan: patch });
 }

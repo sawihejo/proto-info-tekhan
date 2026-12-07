@@ -70,6 +70,18 @@ MAKS_RECORD = 250
 
 # Domain yang tidak boleh muncul bahkan sebagai petunjuk. Alasannya ditulis
 # supaya tidak ada yang menambahkannya kembali tanpa membacanya lebih dulu.
+# Daftar ini SENGAJA jauh lebih pendek daripada DOMAIN_DITOLAK di
+# fetcher_artikel.py, dan perbedaannya bukan kelalaian.
+#
+# Yang disimpan di sini hanya PETUNJUK: judul, tautan, tanggal. Menyimpan
+# petunjuk lalu membukanya di peramban adalah OSINT biasa — tidak ada teks yang
+# diambil mesin, tidak ada yang diberikan ke model bahasa. Karena itu domain
+# yang memblokir bot AI (Antara, USNI, The Defense Post, dan seterusnya) tetap
+# boleh muncul sebagai petunjuk; yang mencegah teksnya terambil otomatis adalah
+# daftar putih di fetcher_artikel.py, bukan daftar ini.
+#
+# Janes berbeda: robots.txt-nya melarang SELURUH akses bot, jadi menyimpannya
+# sebagai petunjuk pun sudah melewati batas yang mereka nyatakan.
 DOMAIN_DILARANG: dict[str, str] = {
     "janes.com": "robots.txt: Disallow: / untuk semua bot",
     "www.janes.com": "robots.txt: Disallow: / untuk semua bot",

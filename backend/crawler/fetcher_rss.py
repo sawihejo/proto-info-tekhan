@@ -9,6 +9,7 @@ Kepatuhan (brief bagian 4):
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -18,6 +19,29 @@ import feedparser
 import httpx
 
 JEDA_ANTAR_REQUEST = 3.0  # detik, sesuai brief bagian 4
+
+# Kode bahasa ISO 639 asli: 2-3 huruf kecil, opsional diikuti wilayah
+# ("en", "id", "en-US"). Dipakai memvalidasi tag <language> feed sebelum
+# dipercaya — lihat _bahasa_aman() untuk kenapa validasi ini perlu ada.
+_POLA_KODE_BAHASA = re.compile(r"^[a-z]{2,3}(-[a-z]{2,3})?$")
+
+
+def _bahasa_aman(mentah: str | None) -> str | None:
+    """Kode bahasa dari tag <language> feed, atau None kalau tidak masuk akal.
+
+    Ditemukan lewat kegagalan nyata: feed Korea Herald mengisi <language>
+    dengan "The korea Herald" alih-alih kode ISO seperti "en". Kolom
+    `berita.bahasa` di database dibatasi VARCHAR(10), dan nilai sampah itu
+    membuat SELURUH transaksi ingest gagal — bukan cuma satu baris. Feed
+    yang berisi metadata sampah harus diperlakukan sama seperti feed yang
+    tidak mengisi tag ini sama sekali: bahasa tidak diketahui, bukan error.
+    """
+    if not mentah:
+        return None
+    kandidat = mentah.strip().split("-")[0].lower()
+    if not _POLA_KODE_BAHASA.match(kandidat):
+        return None
+    return kandidat
 
 USER_AGENT = (
     "RisetOSINT-DashboardPertahanan/0.1 (proyek skripsi; "
@@ -104,7 +128,7 @@ def ambil_dari_rss(url_rss: str, nama_media: str, timeout: float = 20.0) -> list
     respons.raise_for_status()
 
     terurai = feedparser.parse(respons.content)
-    bahasa = (terurai.feed.get("language") or "").split("-")[0] or None
+    bahasa = _bahasa_aman(terurai.feed.get("language"))
 
     hasil: list[EntriBerita] = []
     for entri in terurai.entries:

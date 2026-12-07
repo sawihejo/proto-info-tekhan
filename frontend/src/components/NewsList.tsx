@@ -1,7 +1,7 @@
 "use client";
 
 import type { Berita } from "@/lib/types";
-import { LABEL_BENTUK, LABEL_MATRA } from "@/lib/mock-data";
+import { LABEL_BENTUK, labelKlasifikasiOperasi } from "@/lib/mock-data";
 import { negaraByKode } from "@/lib/mock-data";
 import { BadgeAsal, Tag } from "./ui";
 
@@ -42,16 +42,16 @@ export default function NewsList({
               className="neu-flat neu-press w-full cursor-pointer rounded-[18px] p-4 text-left"
             >
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold tracking-wide text-[var(--accent)]">
+                <span className="text-[15px] font-semibold tracking-wide text-[var(--accent-text)]">
                   {negaraByKode(b.negara_kode).nama.toUpperCase()}
                 </span>
                 {b.negara_terlibat.includes("IDN") &&
                   b.negara_kode !== "IDN" && (
-                    <span className="text-[10px] font-medium text-[#c07a22]">
-                      ↔ Indonesia
+                    <span className="text-[15px] font-medium text-[var(--amber-text)]">
+                      terkait Indonesia
                     </span>
                   )}
-                <span className="ml-auto text-[10px] text-[var(--ink-faint)]">
+                <span className="ml-auto text-[15px] text-[var(--ink-faint)]">
                   {fmt(b.tanggal_terbit)}
                 </span>
               </div>
@@ -59,10 +59,10 @@ export default function NewsList({
                 {b.judul}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <Tag>{LABEL_MATRA[b.matra]}</Tag>
+                <Tag>{labelKlasifikasiOperasi(b)}</Tag>
                 <Tag>{LABEL_BENTUK[b.bentuk]}</Tag>
                 <BadgeAsal asal={b.asal_input} />
-                <span className="ml-auto text-[10px] tabular-nums text-[var(--ink-faint)]">
+                <span className="ml-auto text-[15px] tabular-nums text-[var(--ink-faint)]">
                   {b.nama_media}
                 </span>
               </div>

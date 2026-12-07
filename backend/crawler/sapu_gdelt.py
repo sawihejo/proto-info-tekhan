@@ -51,20 +51,50 @@ def sapu(
     sampai: date | None = None,
     batas_permintaan: int = 60,
     verbose: bool = True,
+    sumber: str = "api",
+    berkas_per_hari: int = 12,
 ) -> dict[str, int]:
-    """Jalankan sapuan dan simpan kandidat baru."""
+    """Jalankan sapuan dan simpan kandidat baru.
+
+    `sumber` memilih jalur pengambilan, dan keduanya sengaja dipertahankan:
+
+    - "api"     DOC API 2.0. Bisa menargetkan negara lewat kueri kata kunci,
+                tapi rentan batas laju (lihat fetcher_gdelt_csv.py untuk
+                pengukurannya). Cocok untuk sapuan sangat kecil dan jarang.
+    - "csv"     Berkas GKG statis. Tidak ada batas laju sama sekali, tapi
+                penemuannya tak terarah — `kode_negara` diabaikan karena
+                tidak ada kueri untuk ditargetkan; penyaringan negara terjadi
+                setelah judul didapat, lewat filter_negara.py.
+
+    Selebihnya identik: keduanya menghasilkan EntriGdelt, dan seluruh logika
+    dedup, penjaga domain, serta penulisan kandidat di bawah ini tidak tahu
+    (dan tidak perlu tahu) jalur mana yang dipakai.
+    """
     sampai = sampai or date.today()
-    kueri_list = semua_kueri(kode_negara)
 
-    if verbose:
-        print(
-            f"Sapuan GDELT: {len(kueri_list)} kueri, {sejak}..{sampai}, "
-            f"jeda 6 detik antar-permintaan (~{len(kueri_list) * 6 // 60} menit)"
+    if sumber == "csv":
+        from .fetcher_gdelt_csv import ambil_rentang
+
+        if kode_negara and verbose:
+            print(
+                "  catatan: --negara diabaikan pada jalur csv "
+                "(penemuan tak terarah, negara disaring setelah judul didapat)"
+            )
+        entri = ambil_rentang(sejak, sampai, per_hari=berkas_per_hari, verbose=verbose)
+    elif sumber == "api":
+        kueri_list = semua_kueri(kode_negara)
+
+        if verbose:
+            print(
+                f"Sapuan GDELT: {len(kueri_list)} kueri, {sejak}..{sampai}, "
+                f"jeda 6 detik antar-permintaan (~{len(kueri_list) * 6 // 60} menit)"
+            )
+
+        entri = ambil_banyak_kueri(
+            kueri_list, sejak, sampai, batas_permintaan=batas_permintaan, verbose=verbose
         )
-
-    entri = ambil_banyak_kueri(
-        kueri_list, sejak, sampai, batas_permintaan=batas_permintaan, verbose=verbose
-    )
+    else:
+        raise ValueError(f"sumber tidak dikenal: {sumber!r} (pilih 'api' atau 'csv')")
 
     stat = {
         "diambil": len(entri),

@@ -12,11 +12,29 @@
   --surface-2: #eef1f6;
   --surface-sunken: #e2e6ed;
   --ink: #2b3440;
-  --ink-soft: #6b7686;
-  --ink-faint: #97a1b0;
+  /* --ink-soft dan --ink-faint diukur, bukan dikira-kira: 20 Agustus 2026,
+     kritik desain menemukan nilai lama gagal WCAG AA turun sampai 2,1:1
+     (lihat .impeccable/critique/). Nilai baru dihitung terhadap KETIGA
+     permukaan (surface/surface-2/surface-sunken) sekaligus, karena teks
+     yang sama bisa mendarat di background manapun. Rasio minimum di
+     bawah nilainya masing-masing, semua ≥4.5:1. */
+  --ink-soft: #46505c; /* min 6.55:1 */
+  --ink-faint: #5c6672; /* min 4.66:1, tetap paling pudar, tapi tak lagi di bawah ambang */
 
   --accent: #0f8f86;
+  /* Teks berwarna aksen butuh pasangan lebih gelap: --accent dipakai juga
+     untuk isian tombol/ikon besar (ambang longgar 3:1), tapi dipakai
+     sebagai warna TEKS badan ia hanya 3,17-3,35:1. --accent-text khusus
+     untuk teks. */
+  --accent-text: #0b6b64; /* min 5.08:1 */
   --accent-soft: #d3e8e6;
+
+  /* Amber untuk badge "Input admin". Nilai lama (#c07a22, dipakai langsung
+     sebagai teks di ui.tsx) hanya 2,77:1, gagal WCAG AA. --amber-text
+     diukur 20 Agustus 2026 dari keluarga warna yang sama, min 4,99:1.
+     --amber tetap warna asli untuk elemen non-teks (titik penanda). */
+  --amber: #e2943d;
+  --amber-text: #8a5417; /* min 4.99:1 */
 
   --shadow-dark: rgba(163, 173, 189, 0.62);
   --shadow-light: rgba(255, 255, 255, 0.92);
@@ -26,7 +44,7 @@
   --r-lg: 26px;
 }
 
-/* Gelap otomatis ikut sistem — HANYA bila user belum memilih tema manual
+/* Gelap otomatis ikut sistem, HANYA bila user belum memilih tema manual
    (ditandai tidak adanya [data-theme] pada <html>, lihat lib/theme.tsx). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -37,15 +55,24 @@
     --ink-soft: #9aa5b4;
     --ink-faint: #6d7787;
 
+    /* Gelap sudah lolos AA sejak awal (diukur 20 Agustus 2026, min 5,63:1
+       ink-soft, 7,36:1 accent-sebagai-teks), hanya terang yang perlu
+       diubah. accent-text disamakan dengan accent di sini. */
     --accent: #3fd0c0;
+    --accent-text: #3fd0c0;
     --accent-soft: #23423f;
+
+    /* #e2943d sudah lolos AA di gelap (min 5,71:1 sebagai teks),
+       --amber-text disamakan, tidak digelapkan lagi. */
+    --amber: #e2943d;
+    --amber-text: #e2943d;
 
     --shadow-dark: rgba(9, 11, 15, 0.72);
     --shadow-light: rgba(255, 255, 255, 0.045);
   }
 }
 
-/* Override manual — menang di kedua arah terlepas dari preferensi sistem. */
+/* Override manual, menang di kedua arah terlepas dari preferensi sistem. */
 :root[data-theme="dark"] {
   --surface: #21262e;
   --surface-2: #262c35;
@@ -68,6 +95,37 @@
   --color-ink-soft: var(--ink-soft);
   --color-ink-faint: var(--ink-faint);
   --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+}
+
+/* Skala huruf dinaikkan +2px menyeluruh (1 September 2026, arahan rapat
+   dadakan: font terlalu kecil untuk atasan yang umumnya berusia paruh baya).
+   Ditulis sebagai override token @theme, bukan 87 penggantian kelas satu
+   per satu di berkas sumber: menukar text-xs jadi text-sm dan text-sm jadi
+   text-base tidak bisa dilakukan dalam satu lintasan tanpa saling menimpa,
+   dan hasilnya juga akan memutus arti nama tokennya ("xs" yang sebenarnya
+   "sm"). Blok ini TERPISAH dari @theme inline di atas, yang khusus warna.
+
+   Satuan px, bukan rem, karena seluruh ukuran arbitrer di proyek ini
+   (nilai piksel arbitrer sejenis) sudah px. Konsekuensinya diakui: pengguna
+   yang memperbesar ukuran huruf bawaan peramban tidak lagi ikut menaikkan
+   skala ini. Zoom halaman tetap bekerja normal.
+
+   line-height ditulis ulang sebagai angka tanpa satuan supaya tetap
+   proporsional terhadap ukuran baru, bukan ikut membesar sebesar teksnya. */
+@theme {
+  --text-xs: 15px;
+  --text-xs--line-height: 1.4;
+  --text-sm: 17px;
+  --text-sm--line-height: 1.45;
+  --text-base: 19px;
+  --text-base--line-height: 1.5;
+  --text-lg: 21px;
+  --text-lg--line-height: 1.5;
+  --text-xl: 24px;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 30px;
+  --text-2xl--line-height: 1.25;
 }
 
 html,
@@ -91,7 +149,23 @@ body {
   }
 }
 
-/* --- Primitif neumorphic ------------------------------------------------ */
+/* --- Primitif neumorphic ------------------------------------------------
+   ATURAN SATU LAPIS (ditetapkan 20 Agustus 2026, /impeccable shape):
+   kritik desain menemukan 19 kartu bersarang, .neu-in di dalam .neu
+   dipakai untuk sekadar mengelompokkan, bukan menandakan peran berbeda.
+   Akibatnya semua terlihat sama pentingnya, dan halaman terbaca bubur,
+   bukan minimalis. Mulai sekarang setiap kedalaman berarti sesuatu:
+
+     .neu      -> bisa ditindak / bisa diklik (tombol, filter, kartu berita)
+     .neu-in   -> sumur data, hanya dibaca (input, tabel, nilai statistik)
+     tanpa neu -> pengelompokan murni (bagian halaman, wadah)
+
+   Satu kartu TIDAK BOLEH membungkus kartu lain dari jenis yang sama untuk
+   alasan pengelompokan saja. Pengelompokan dikerjakan spasi dan tipografi,
+   bukan lapisan bayangan tambahan. Pengecualian sah satu-satunya: .neu-in
+   di dalam .neu ketika sumur datanya sungguh berbeda peran dari
+   pembungkusnya (mis. input di dalam form card), bukan sekadar dekorasi.
+   ------------------------------------------------------------------------ */
 
 .neu {
   background: var(--surface);
@@ -155,11 +229,49 @@ body {
 /* --- Utilitas kecil ----------------------------------------------------- */
 
 .label-xs {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  /* Lantai 13px (dinaikkan dari 11px, +2px merata 1 September 2026, lihat
+     komentar blok @theme di atas). Asal aturan lantai ini masih berlaku:
+     detektor kritik menandai teks fungsional di bawah ambang sebagai
+     terlalu kecil untuk dibaca nyaman (~53 kejadian di 10-11px, 20 Agustus
+     2026). Kesan "label kecil" dikembalikan lewat tracking dan bobot, bukan
+     dengan mengecilkan huruf lagi. */
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--ink-faint);
+}
+
+/* Isyarat tepi untuk wadah yang bisa digeser horizontal (tabel di layar
+   sempit). Ditemukan hilang di kritik 20 Agustus 2026, tabel di 390px
+   hanya menampilkan kolom pertama tanpa tanda apa pun ada isi di kanan.
+   Bukan mask atas konten (itu terlihat seperti data hilang), melainkan
+   lapisan gradasi di ATAS tepi kanan yang memudar ke warna latar.
+
+   PENTING: `.scroll-edge-r` harus dipasang di pembungkus yang TIDAK ikut
+   scroll (elemen `overflow-x-auto` ada di DALAMNYA, bukan di elemen yang
+   sama). Ditemukan lewat pengujian nyata (/impeccable layout, Tentang
+   Data) bahwa memasang keduanya di elemen yang sama membuat ::after ikut
+   tergeser bersama tabel, begitu pengguna menggeser tabel, fade-nya
+   lenyap sama sekali, tepat saat isyaratnya paling dibutuhkan. */
+.scroll-edge-r {
+  position: relative;
+}
+
+/* Hanya aktif di bawah breakpoint sm (640px), di atas itu tabel biasanya
+   sudah muat penuh, dan fade yang tetap tampil di sana akan terlihat
+   seperti artefak render, bukan isyarat sungguhan. */
+@media (max-width: 639px) {
+  .scroll-edge-r::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 28px;
+    background: linear-gradient(to right, transparent, var(--surface));
+    pointer-events: none;
+  }
 }
 
 .scroll-slim {
@@ -191,11 +303,31 @@ body {
   animation: rise 320ms ease both;
 }
 
+/* Aliran garis busur kerja sama di peta 2D (PetaDunia.tsx). Dulu react-globe.gl
+   menganimasikannya lewat loop requestAnimationFrame yang berjalan terus
+   walau petanya tidak sedang terlihat di layar (rapat 1 September 2026:
+   "globe selalu bergerak bahkan ketika sedang tidak dilihat"). Animasi CSS
+   dihentikan sendiri oleh peramban saat elemennya di luar viewport, jadi
+   masalah itu hilang tanpa perlu IntersectionObserver buatan sendiri. */
+@keyframes busur-alir {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.busur-alir {
+  stroke-dasharray: 6 6;
+  animation: busur-alir 3.2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise {
     animation: none;
   }
   .neu-press {
     transition: none;
+  }
+  .busur-alir {
+    animation: none;
   }
 }

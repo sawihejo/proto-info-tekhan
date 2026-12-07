@@ -1,4 +1,4 @@
-"""Batch runner untuk checkpoint evaluasi Iterasi 1.
+"""Batch runner untuk checkpoint evaluasi Siklus 1.
 
 Memproses semua artikel di data/input/ (kecuali yang fiktif, ditandai nama
 file diawali "contoh-"), simpan hasil JSON, catat token usage, dan siapkan
@@ -43,7 +43,7 @@ KOLOM_SKOR = [
 KOLOM_LEMBAR_SKOR = (
     ["file", "judul", "dihasilkan_pada", "model_versi"]
     + KOLOM_METADATA
-    + ["matra_ai", "confidence"]
+    + ["klasifikasi_operasi_ai", "confidence"]
     + KOLOM_SKOR
 )
 
@@ -117,7 +117,7 @@ def main() -> int:
             # saat kuota satu model habis dan kita turun ke model lain).
             "model_versi": hasil.model_versi,
             **metadata,
-            "matra_ai": hasil.klasifikasi_matra,
+            "klasifikasi_operasi_ai": hasil.klasifikasi_operasi,
             "confidence": hasil.confidence_score,
             **{k: "" for k in KOLOM_SKOR},
         }

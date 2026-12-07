@@ -1,10 +1,10 @@
 """Pemeriksaan kewarasan output model, sebelum hasilnya dipakai/disimpan.
 
 KENAPA ADA: model kecil yang dijalankan sendiri sesekali gagal total secara
-acak — bukan dengan error, melainkan dengan output yang *terlihat* sah. Pada
+acak, bukan dengan error, melainkan dengan output yang *terlihat* sah. Pada
 pengujian qwen3:4b, satu dari lima artikel menghasilkan `ringkasan_inti` yang
 isinya cuma judul artikel diulang (82 karakter). Diulang tiga kali, artikel
-yang sama menghasilkan ringkasan wajar — jadi ini ketidakstabilan, bukan cacat
+yang sama menghasilkan ringkasan wajar, jadi ini ketidakstabilan, bukan cacat
 prompt yang bisa diperbaiki sekali jadi.
 
 Structured output menjamin BENTUKnya (skema Pydantic), tapi tidak menjamin
@@ -15,7 +15,7 @@ pemeriksaan ini, ringkasan cacat masuk database diam-diam dan baru ketahuan
 kalau ada yang kebetulan membandingkannya dengan sumber.
 
 Pemeriksaan di sini sengaja KASAR dan hanya menangkap kegagalan yang tak
-terbantahkan. Menilai kualitas ringkasan bukan tugas kode — itu tugas rubrik
+terbantahkan. Menilai kualitas ringkasan bukan tugas kode, itu tugas rubrik
 evaluasi manusia di data/eval/rubrik.md.
 """
 
@@ -23,7 +23,15 @@ from __future__ import annotations
 
 import re
 
-from .schema import Fakta, HasilRingkasan
+from .schema import (
+    Fakta,
+    HasilFaktaTopik,
+    HasilKelebihanKekurangan,
+    HasilKesimpulanSaranTopik,
+    HasilLaporanMingguan,
+    HasilPerbandinganBenefit,
+    HasilRingkasan,
+)
 
 # Ringkasan sah pada pengujian berkisar 573-1463 karakter; kegagalan yang
 # teramati 82 karakter (sepanjang judul). 200 memberi jarak aman ke keduanya.
@@ -68,7 +76,7 @@ def _normalkan(teks: str) -> str:
     return re.sub(r"[^\w\s]", "", teks.lower()).strip()
 
 
-# Kata benda kategori — bukan nama sistem, jadi tidak pernah sah sebagai
+# Kata benda kategori, bukan nama sistem, jadi tidak pernah sah sebagai
 # entitas. Dibuang diam-diam, TIDAK memicu percobaan ulang: ini cuma derau,
 # beda dari nama sistem yang dikarang (yang berbahaya dan harus diulang).
 #
@@ -96,18 +104,18 @@ def entitas_mengarang(entitas: list[str], teks_sumber: str) -> list[str]:
     Dibutuhkan karena teramati nyata: model kecil menyalin nama alutsista dari
     CONTOH di dalam prompt, bukan dari beritanya. Artikel tentang RUU AS-Israel
     dan artikel Ukraina-Saudi sama-sama menghasilkan "Dassault Rafale",
-    "Iron Dome", dan "CN-235" — nama yang tidak ada di kedua berita itu.
+    "Iron Dome", dan "CN-235", nama yang tidak ada di kedua berita itu.
     Contoh konkret sudah dicabut dari prompt, tetapi prompt hanya MEMINTA
     kepatuhan; pemeriksaan inilah yang membuktikannya.
 
     Pencocokan sengaja longgar (satu kata pembeda cukup) supaya penerjemahan
     wajar tidak ikut tertuduh: sumber menulis "Rudal Meteor", model menulis
-    "Missile Meteor" — kata "meteor" tetap berjejak, jadi tidak dianggap
+    "Missile Meteor", kata "meteor" tetap berjejak, jadi tidak dianggap
     karangan. Yang ditangkap hanya nama yang sama sekali asing bagi sumbernya.
     """
     sumber = teks_sumber.lower()
     # Bentuk rapat (tanpa spasi/tanda hubung) menangkap nama tipe yang seluruh
-    # potongannya pendek — "CN-235" jadi "cn235". Tanpa ini nama semacam itu
+    # potongannya pendek, "CN-235" jadi "cn235". Tanpa ini nama semacam itu
     # lolos: dipecah per kata, "cn" dan "235" sama-sama di bawah ambang.
     sumber_rapat = re.sub(r"\W", "", sumber)
 
@@ -161,6 +169,146 @@ def periksa_ringkasan(
                 + ", ".join(palsu)
             )
 
+    return None
+
+
+# --- Laporan mingguan -----------------------------------------------------
+#
+# Kegagalan yang ditangkap di sini TERAMATI NYATA pada laporan mingguan
+# pertama (periode 17-23 Agustus 2026, qwen3:8b, 30 ringkasan sebagai bahan).
+# Model tidak menyintesis pola sama sekali; ia MENDESKRIPSIKAN bahan yang
+# diberikan, lalu mengulanginya satu per satu:
+#
+#   "Konten yang Anda berikan terdiri dari 30 poin berita terkait pertahanan
+#    ... Berikut ringkasan singkat dari tiap poin: 1. **Kerja Sama Militer
+#    dan Teknologi**: ... 2. **India dan Jepang**: ..."
+#
+# Ini varian dari _GEMA_INSTRUKSI di atas, tapi tidak tertangkap olehnya:
+# frasanya beda, panjangnya 3.000+ karakter (jadi lolos ambang panjang), dan
+# bentuk Pydantic-nya sah. Yang membedakannya dari sintesis sungguhan adalah
+# STRUKTURnya (daftar bernomor) dan pembukaannya (menyapa pemberi tugas).
+#
+# Akibatnya bukan cuma isi yang salah: penanda markdown `**` ikut tersimpan
+# dan tampil apa adanya sebagai bintang di dashboard, karena panel merender
+# teks polos, bukan markdown.
+
+# Sintesis 1-2 paragraf. Ringkasan per-artikel yang sah berkisar 573-1463
+# karakter (lihat PANJANG_MIN_RINGKASAN); 2.000 memberi ruang lapang untuk
+# dua paragraf sambil tetap jauh di bawah dump 3.000+ karakter yang teramati.
+PANJANG_MAKS_LAPORAN = 2000
+
+_GEMA_TUGAS_MINGGUAN = (
+    "konten yang anda berikan",
+    "yang anda berikan",
+    "berikut ringkasan singkat",
+    "berikut adalah ringkasan",
+    "tiap poin",
+    "setiap poin",
+    "poin berita",
+    "daftar berikut",
+)
+
+# Baris yang dimulai angka+titik/kurung. 3 baris semacam itu berarti model
+# menyusun DAFTAR, bukan paragraf sintesis. Dua masih mungkin kebetulan
+# (mis. menyebut "2. " di tengah kalimat), tiga tidak.
+_POLA_DAFTAR_BERNOMOR = re.compile(r"(?:^|\n)\s*\d+[.)]\s+")
+MAKS_BARIS_BERNOMOR = 2
+
+
+def periksa_laporan_mingguan(hasil: HasilLaporanMingguan) -> str | None:
+    """Kembalikan alasan kegagalan, atau None bila sintesis mingguan wajar."""
+    ring = hasil.ringkasan.strip()
+
+    if not ring:
+        return "ringkasan mingguan kosong"
+
+    if len(ring) > PANJANG_MAKS_LAPORAN:
+        return (
+            f"ringkasan mingguan terlalu panjang ({len(ring)} karakter, "
+            f"maksimal {PANJANG_MAKS_LAPORAN}), menandakan model mendaftar "
+            "ulang tiap berita alih-alih menyimpulkan pola"
+        )
+
+    gema = [f for f in _GEMA_TUGAS_MINGGUAN if f in ring.lower()]
+    if gema:
+        return (
+            "ringkasan mingguan mendeskripsikan bahan yang diberikan, bukan "
+            f"menyimpulkan pola (memuat: {', '.join(gema)})"
+        )
+
+    bernomor = len(_POLA_DAFTAR_BERNOMOR.findall(ring))
+    if bernomor > MAKS_BARIS_BERNOMOR:
+        return (
+            f"ringkasan mingguan disusun sebagai daftar bernomor ({bernomor} "
+            "butir), bukan paragraf sintesis"
+        )
+
+    if "**" in ring or "##" in ring:
+        return (
+            "ringkasan mingguan memuat penanda markdown (** atau ##); panel "
+            "merender teks polos, jadi penanda itu akan tampil apa adanya"
+        )
+
+    return None
+
+
+# --- Lampiran laporan mingguan (Nota Dinas) --------------------------------
+#
+# Pemeriksaan di sini SENGAJA sekasar pemeriksaan lain di modul ini: bentuk
+# Pydantic (list[str], min 1 item) sudah dijamin skema, yang dicek di sini
+# hanya kegagalan tak terbantahkan -- butir kosong/generik, atau daftar yang
+# jelas terlalu pendek untuk disebut "3-5 butir" seperti diminta prompt.
+
+_MIN_BUTIR_FAKTA = 2
+_MIN_BUTIR_ANALISIS = 2
+_MAKS_PANJANG_BUTIR = 600
+
+
+def _periksa_daftar_butir(
+    butir: list[str], nama_field: str, minimal: int
+) -> str | None:
+    if len(butir) < minimal:
+        return f"{nama_field} hanya {len(butir)} butir (minimal {minimal})"
+    for b in butir:
+        bersih = b.strip()
+        if not bersih or _normalkan(bersih) in _LABEL_GENERIK:
+            return f"{nama_field} memuat butir kosong atau generik"
+        if len(bersih) > _MAKS_PANJANG_BUTIR:
+            return (
+                f"{nama_field} memuat butir terlalu panjang ({len(bersih)} "
+                f"karakter), menandakan model mendaftar ulang alih-alih "
+                "menulis satu butir ringkas"
+            )
+        if "**" in bersih or "##" in bersih:
+            return f"{nama_field} memuat penanda markdown (** atau ##)"
+    return None
+
+
+def periksa_fakta_topik(hasil: HasilFaktaTopik) -> str | None:
+    return _periksa_daftar_butir(hasil.fakta, "fakta", _MIN_BUTIR_FAKTA)
+
+
+def periksa_kelebihan_kekurangan(hasil: HasilKelebihanKekurangan) -> str | None:
+    return _periksa_daftar_butir(
+        hasil.kelebihan, "kelebihan", _MIN_BUTIR_ANALISIS
+    ) or _periksa_daftar_butir(hasil.kekurangan, "kekurangan", _MIN_BUTIR_ANALISIS)
+
+
+def periksa_perbandingan_benefit(hasil: HasilPerbandinganBenefit) -> str | None:
+    return _periksa_daftar_butir(
+        hasil.perbandingan, "perbandingan", 1
+    ) or _periksa_daftar_butir(hasil.benefit, "benefit", _MIN_BUTIR_ANALISIS)
+
+
+def periksa_kesimpulan_saran_topik(hasil: HasilKesimpulanSaranTopik) -> str | None:
+    kesimpulan = hasil.kesimpulan.strip()
+    saran = hasil.saran.strip()
+    if not kesimpulan or _normalkan(kesimpulan) in _LABEL_GENERIK:
+        return "kesimpulan kosong atau generik"
+    if not saran or _normalkan(saran) in _LABEL_GENERIK:
+        return "saran kosong atau generik"
+    if "**" in kesimpulan or "##" in kesimpulan or "**" in saran or "##" in saran:
+        return "kesimpulan/saran memuat penanda markdown (** atau ##)"
     return None
 
 

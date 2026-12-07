@@ -1,4 +1,4 @@
-"""Crawler Iterasi 2 — deterministik, TIDAK ada AI di sini.
+"""Crawler Siklus 2 — deterministik, TIDAK ada AI di sini.
 
 Tugasnya cuma: ambil teks berita dari sumber (RSS/GDELT), buang duplikat,
 lalu serahkan ke AI/summarizer (lewat pipeline_harian.py) untuk diproses.

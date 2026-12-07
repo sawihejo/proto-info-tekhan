@@ -1,7 +1,7 @@
-# Rubrik Evaluasi — Checkpoint Iterasi 1
+# Rubrik Evaluasi — Checkpoint Siklus 1
 
 Versi ringan dari rencana evaluasi formal di brief (bagian 10). Tujuannya
-memutuskan: **prompt sudah cukup layak untuk lanjut ke Iterasi 2 (crawler),
+memutuskan: **prompt sudah cukup layak untuk lanjut ke Siklus 2 (crawler),
 atau perlu direvisi dulu?** Bukan pengganti evaluasi formal 50-100 sampel
 nanti — ini checkpoint cepat dengan 5 artikel.
 
@@ -66,7 +66,7 @@ dilewatkan.
 
 ## Ambang batas checkpoint
 
-- **Lanjut ke Iterasi 2** — rata-rata tiap kriteria ≥ 4 dari 5 artikel.
+- **Lanjut ke Siklus 2** — rata-rata tiap kriteria ≥ 4 dari 5 artikel.
 - **Revisi prompt dulu** — ada kriteria dengan skor < 3 di lebih dari 1 artikel.
 - **Prioritas tertinggi** — "Atribusi Terjaga" = N pada ≥ 2 artikel. Perbaiki
   ini sebelum apa pun yang lain; untuk sistem OSINT, klaim yang kehilangan

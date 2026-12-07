@@ -1,0 +1,6 @@
+﻿model,n_artikel,akurasi_klasifikasi_%,skema_ok_klasifikasi_%,skema_ok_fakta_%,skema_ok_ringkasan_%,lolos_wajar_ringkasan_%,detik_klasifikasi,detik_fakta,detik_ringkasan,detik_total_per_artikel,skor_akurasi_fakta,skor_kelengkapan,skor_signifikansi,atribusi_terjaga_%
+qwen3:4b,5,40.0,100.0,100.0,100.0,80.0,4.63,3.47,5.7,13.81,4.4,2.8,3.4,60.0
+qwen3:8b,5,40.0,100.0,100.0,100.0,100.0,11.47,18.13,28.61,58.2,4.2,3.2,3.8,80.0
+llama3.1:8b,5,20.0,100.0,100.0,100.0,100.0,7.69,8.78,12.42,28.89,4.0,3.0,3.2,60.0
+gemma3:4b,5,40.0,100.0,100.0,60.0,60.0,5.77,5.8,25.37,36.94,3.67,3.0,3.0,100.0
+gemma3:12b,5,40.0,100.0,100.0,100.0,100.0,24.5,40.43,34.8,99.73,4.2,3.4,3.6,80.0

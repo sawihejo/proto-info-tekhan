@@ -28,12 +28,6 @@ def get_db() -> Iterator[Session]:
 
 
 def buat_semua_tabel() -> None:
-    """Bikin tabel yang belum ada.
-
-    Cukup untuk prototipe. Kalau nanti skema berubah setelah ada data
-    sungguhan, ganti ke Alembic — `create_all` tidak melakukan migrasi,
-    hanya membuat tabel yang belum ada.
-    """
     from . import models  # noqa: F401 — registrasi model ke metadata
 
     Base.metadata.create_all(bind=engine)

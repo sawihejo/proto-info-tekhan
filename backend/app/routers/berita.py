@@ -1,12 +1,17 @@
-"""Endpoint publik (read-only) untuk dashboard.
+"""Endpoint baca untuk dashboard (login wajib, semua peran boleh baca).
 
 Semua endpoint di sini hanya menyajikan berita yang SUDAH selesai diproses AI
 (`status_ai='selesai'`). Berita yang masih mengantre atau gagal tidak bocor ke
-dashboard — tetapi tetap terhitung di /meta, supaya halaman "Tentang Data"
-bisa jujur menyebut ada berapa yang belum terproses (brief bagian 4).
+dashboard, tapi tetap terhitung di /meta, supaya halaman "Tentang Data" bisa
+jujur menyebut ada berapa yang belum terproses (brief bagian 4).
 
 Filter relevansi AI juga dihormati: berita yang dinilai TIDAK relevan tetap
 disimpan (agar bisa diaudit kenapa tidak muncul) tapi tidak ditampilkan.
+
+Seluruh router ini dijaga di level router (dependencies=), bukan per
+endpoint: login wajib mensyaratkan SEMUA endpoint baca tertutup tanpa
+akun, dan menaruh satu dependency di sini menutup semuanya sekaligus tanpa
+risiko ada satu endpoint yang lupa ditandai satu per satu.
 """
 
 from __future__ import annotations
@@ -17,6 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from ..auth import pengguna_saat_ini
 from ..database import get_db
 from ..models import (
     Berita,
@@ -32,6 +38,7 @@ from ..schemas import (
     BeritaDetailOut,
     BeritaRingkasOut,
     HitungNegaraOut,
+    JumlahBeritaOut,
     MetaDataOut,
     NegaraOut,
     RingkasanOut,
@@ -39,7 +46,11 @@ from ..schemas import (
     StatistikOut,
 )
 
-router = APIRouter(prefix="/api", tags=["berita"])
+router = APIRouter(
+    prefix="/api",
+    tags=["berita"],
+    dependencies=[Depends(pengguna_saat_ini)],
+)
 
 
 # ---------------------------------------------------------------------------
@@ -61,13 +72,15 @@ def _query_tampil():
     )
 
 
-def _terapkan_filter(stmt, dari, sampai, matra, negara, bentuk):
+def _terapkan_filter(stmt, dari, sampai, matra, kategori_tambahan, negara, bentuk):
     if dari:
         stmt = stmt.where(Berita.tanggal_terbit >= dari)
     if sampai:
         stmt = stmt.where(Berita.tanggal_terbit <= sampai)
     if matra:
         stmt = stmt.where(Klasifikasi.matra.in_(matra))
+    if kategori_tambahan:
+        stmt = stmt.where(Klasifikasi.kategori_tambahan.in_(kategori_tambahan))
     if bentuk:
         stmt = stmt.where(Klasifikasi.bentuk.in_(bentuk))
     if negara:
@@ -158,10 +171,13 @@ def _rakit_ringkas(db: Session, baris: list[Berita]) -> list[BeritaRingkasOut]:
                 confidence=k.confidence_score if k else None,
                 relevan=k.relevan if k else None,
                 matra_ai=k.matra_ai if k else None,
+                kategori_tambahan=k.kategori_tambahan if k else None,
+                kategori_tambahan_ai=k.kategori_tambahan_ai if k else None,
                 asal_input=b.asal_input,
                 ditambahkan_oleh=peta_user.get(b.ditambahkan_oleh or -1),
                 entitas=peta_entitas.get(b.id, []),
                 ringkasan=_ke_ringkasan(b.ringkasan),
+                teks_diarsipkan_pada=b.teks_diarsipkan_pada,
             )
         )
     return hasil
@@ -240,12 +256,15 @@ def daftar_berita(
     dari: date | None = Query(None, description="Tanggal terbit paling awal"),
     sampai: date | None = Query(None, description="Tanggal terbit paling akhir"),
     matra: list[str] | None = Query(None, description="Filter matra (boleh berulang)"),
+    kategori_tambahan: list[str] | None = Query(
+        None, description="Filter kategori tambahan non-matra (boleh berulang)"
+    ),
     negara: list[str] | None = Query(None, description="Kode ISO-3 (boleh berulang)"),
     bentuk: list[str] | None = Query(None, description="Bentuk kerja sama"),
     batas: int = Query(200, le=1000, description="Maksimum baris"),
 ):
     stmt = _terapkan_filter(
-        _query_tampil(), dari, sampai, matra, negara, bentuk
+        _query_tampil(), dari, sampai, matra, kategori_tambahan, negara, bentuk
     ).options(
         selectinload(Berita.sumber),
         selectinload(Berita.klasifikasi),
@@ -253,6 +272,33 @@ def daftar_berita(
     )
     stmt = stmt.order_by(Berita.tanggal_terbit.desc().nullslast()).limit(batas)
     return _rakit_ringkas(db, list(db.scalars(stmt).unique()))
+
+
+@router.get("/berita/jumlah", response_model=JumlahBeritaOut)
+def jumlah_berita(
+    db: Session = Depends(get_db),
+    dari: date | None = Query(None, description="Tanggal terbit paling awal"),
+    sampai: date | None = Query(None, description="Tanggal terbit paling akhir"),
+    matra: list[str] | None = Query(None, description="Filter matra (boleh berulang)"),
+    kategori_tambahan: list[str] | None = Query(
+        None, description="Filter kategori tambahan non-matra (boleh berulang)"
+    ),
+    negara: list[str] | None = Query(None, description="Kode ISO-3 (boleh berulang)"),
+    bentuk: list[str] | None = Query(None, description="Bentuk kerja sama"),
+):
+    """Jumlah berita layak tampil pada filter yang sama dengan /berita, tanpa
+    batas baris. Didaftarkan SEBELUM /berita/{berita_id} supaya "jumlah" tidak
+    dicocokkan sebagai id."""
+    sub = _terapkan_filter(
+        _query_tampil(), dari, sampai, matra, kategori_tambahan, negara, bentuk
+    ).subquery()
+    per_asal = {
+        asal: n
+        for asal, n in db.execute(
+            select(sub.c.asal_input, func.count()).group_by(sub.c.asal_input)
+        )
+    }
+    return JumlahBeritaOut(jumlah=sum(per_asal.values()), per_asal=per_asal)
 
 
 @router.get("/berita/{berita_id}", response_model=BeritaDetailOut)
@@ -283,6 +329,7 @@ def statistik(
     dari: date | None = None,
     sampai: date | None = None,
     matra: list[str] | None = Query(None),
+    kategori_tambahan: list[str] | None = Query(None),
     negara: list[str] | None = Query(None),
     bentuk: list[str] | None = Query(None),
 ):
@@ -292,12 +339,19 @@ def statistik(
     yang sempat diunduh. Kalau nanti daftar dipaginasi, angka yang dihitung di
     klien akan diam-diam menjadi salah.
     """
-    stmt = _terapkan_filter(_query_tampil(), dari, sampai, matra, negara, bentuk)
+    stmt = _terapkan_filter(
+        _query_tampil(), dari, sampai, matra, kategori_tambahan, negara, bentuk
+    )
     ids = [row for row in db.scalars(stmt.with_only_columns(Berita.id))]
 
     if not ids:
         return StatistikOut(
-            total_berita=0, negara_aktif=0, per_negara=[], per_matra={}, per_bentuk={}
+            total_berita=0,
+            negara_aktif=0,
+            per_negara=[],
+            per_matra={},
+            per_kategori_tambahan={},
+            per_bentuk={},
         )
 
     per_negara = [
@@ -314,12 +368,25 @@ def statistik(
         )
     ]
 
+    # is_not(None): matra bisa NULL sekarang (baris berkategori tambahan),
+    # dan kunci None tidak cocok dengan dict[str, int] StatistikOut.
     per_matra = {
         m: n
         for m, n in db.execute(
             select(Klasifikasi.matra, func.count())
-            .where(Klasifikasi.berita_id.in_(ids))
+            .where(Klasifikasi.berita_id.in_(ids), Klasifikasi.matra.is_not(None))
             .group_by(Klasifikasi.matra)
+        )
+    }
+    per_kategori_tambahan = {
+        k: n
+        for k, n in db.execute(
+            select(Klasifikasi.kategori_tambahan, func.count())
+            .where(
+                Klasifikasi.berita_id.in_(ids),
+                Klasifikasi.kategori_tambahan.is_not(None),
+            )
+            .group_by(Klasifikasi.kategori_tambahan)
         )
     }
     per_bentuk = {
@@ -336,6 +403,7 @@ def statistik(
         negara_aktif=len(per_negara),
         per_negara=per_negara,
         per_matra=per_matra,
+        per_kategori_tambahan=per_kategori_tambahan,
         per_bentuk=per_bentuk,
     )
 
@@ -373,6 +441,15 @@ def metadata(db: Session = Depends(get_db)):
         )
     ]
 
+    total_teks_diarsipkan = (
+        db.scalar(
+            select(func.count())
+            .select_from(Berita)
+            .where(Berita.teks_diarsipkan_pada.is_not(None))
+        )
+        or 0
+    )
+
     return MetaDataOut(
         total_berita=db.scalar(select(func.count()).select_from(Berita)) or 0,
         total_sumber=db.scalar(select(func.count()).select_from(Sumber)) or 0,
@@ -381,4 +458,5 @@ def metadata(db: Session = Depends(get_db)):
         per_status_ai=per_status,
         per_asal_input=per_asal,
         model_versi_terpakai=versi,
+        total_teks_diarsipkan=total_teks_diarsipkan,
     )

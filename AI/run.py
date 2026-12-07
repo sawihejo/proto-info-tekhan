@@ -61,7 +61,7 @@ def main() -> int:
         hasil.model_dump_json(indent=2), encoding="utf-8"
     )
 
-    print(f"\nMatra      : {hasil.klasifikasi_matra} "
+    print(f"\nKlasifikasi: {hasil.klasifikasi_operasi} "
           f"(confidence {hasil.confidence_score})", file=sys.stderr)
     print(f"Entitas    : {', '.join(hasil.entitas_alutsista) or '-'}", file=sys.stderr)
     print(f"Tersimpan  : {output_path}", file=sys.stderr)

@@ -10,6 +10,16 @@ httpx>=0.27
 python-jose[cryptography]>=3.3
 passlib[bcrypt]>=1.7
 
+# Render PDF laporan mingguan format Nota Dinas (app/laporan_pdf.py). Pure
+# Python (fontnya di-bundle), tanpa dependensi sistem seperti wkhtmltopdf/
+# Chromium -- aman dipasang di mana pun backend ini dideploy.
+reportlab>=4.0
+
+# Ekspor Word (.docx) lampiran laporan mingguan untuk peran pengelola/admin
+# (app/laporan_docx.py) -- supaya isi AI (Fakta/Kelebihan/dst) bisa dikoreksi
+# manual sebelum diedarkan. Murni Python, tanpa dependensi Microsoft Word.
+python-docx>=1.1
+
 # crawler/pipeline_harian.py meng-import AI/summarizer sebagai library
 # in-process (bukan lewat HTTP ke service terpisah), sehingga dependensi AI/
 # ikut jadi dependensi backend. Kalau nanti AI dipisah jadi service sendiri,

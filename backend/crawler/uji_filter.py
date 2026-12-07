@@ -10,13 +10,22 @@ Dipakai setiap kali kata kunci di filter_negara.py diubah. Dua lapis:
 
 2. `kasus_jebakan()` — kasus yang sudah pernah menipu filter ini, ditulis
    sebagai tes tetap. Isinya bukan karangan: "Thales Australia" adalah false
-   positive nyata dari review manual Iterasi 2, dan Scorpène/PT PAL adalah
+   positive nyata dari review manual Siklus 2, dan Scorpène/PT PAL adalah
    kasus yang membongkar bug pembobotan `tentukan_peran()`.
 
 Kenapa bukan pytest: proyek ini belum punya test suite sama sekali, dan
-menambah kerangka pengujian di tengah Iterasi 4 berarti dua hal baru yang
+menambah kerangka pengujian di tengah Siklus 4 berarti dua hal baru yang
 harus dipahami sekaligus. Modul ini dijalankan lewat CLI crawler yang sudah
 ada, sama seperti perintah `status`.
+
+Siklus 6: pytest akhirnya dipasang (lihat backend/tests/), dan kasus lapis 2
+serta lapis 3 (kasus_jebakan/kasus_topik) DISALIN ke sana sebagai
+test_filter_negara.py dan test_filter_topik.py — versi di sini TIDAK dihapus
+dan tetap dipanggil apa adanya oleh jalankan(). Lapis 1
+(bandingkan_terhadap_catatan) sengaja TIDAK dipindah: nilainya justru pada
+pengujian terhadap data nyata di database, sesuatu yang pytest murni
+(tanpa fixture database) tidak bisa lakukan. Kalau salah satu lapis di sini
+terlihat seperti duplikat pytest, itu disengaja, bukan sisa lupa dihapus.
 """
 
 from __future__ import annotations
@@ -29,8 +38,9 @@ from sqlalchemy.orm import Session
 from app.models import Berita
 
 from .filter_negara import cocok_negara, tentukan_peran
+from .filter_topik import pemicu_topik
 
-# Negara yang kata kuncinya sudah diverifikasi pada Iterasi 2. Kalau salah satu
+# Negara yang kata kuncinya sudah diverifikasi pada Siklus 2. Kalau salah satu
 # dari ini HILANG atau BERUBAH pemicunya setelah kata kunci baru ditambahkan,
 # artinya perubahan itu merusak yang sudah terbukti — perbaiki dulu, jangan
 # diteruskan.
@@ -44,7 +54,7 @@ NEGARA_TERVERIFIKASI = ("IDN", "FRA", "TUR", "KOR", "USA")
 # Godaan yang wajar: tuntut bukti lebih kuat sebelum sebuah negara dicatat.
 #
 # Tiga aturan kandidat diukur terhadap 54 relasi nyata di database, dan
-# ketiganya merusak baseline yang sudah terverifikasi Iterasi 2:
+# ketiganya merusak baseline yang sudah terverifikasi Siklus 2:
 #
 #   aturan                     relasi lama bertahan   relasi baru bertahan
 #   ada kecocokan platform/entitas    15 dari 38            2 dari 16
@@ -142,7 +152,7 @@ def bandingkan_terhadap_catatan(db: Session, verbose: bool = True) -> dict:
 # atau dari jebakan yang jelas terlihat saat kata kunci baru disusun.
 JEBAKAN: list[tuple[str, str, str, dict[str, bool]]] = [
     (
-        "false positive Iterasi 2",
+        "false positive Siklus 2",
         "Thales Australia whips together armed UGV",
         "The Australian Army received the new vehicle from Thales Australia "
         "for evaluation at Puckapunyal.",
@@ -151,9 +161,9 @@ JEBAKAN: list[tuple[str, str, str, dict[str, bool]]] = [
     (
         # Catatan: artikel ini juga TIDAK memicu USA, dan itu benar apa adanya —
         # kata kunci USA memuat "us military" tapi bukan "us navy". Celah recall
-        # itu nyata, tapi sengaja TIDAK ditambal di Iterasi 4: USA sudah menjadi
+        # itu nyata, tapi sengaja TIDAK ditambal di Siklus 4: USA sudah menjadi
         # pelaku pada 28 dari 34 berita, dan menambah kata kuncinya justru
-        # memperparah ketimpangan yang ingin diperbaiki iterasi ini.
+        # memperparah ketimpangan yang ingin diperbaiki siklus ini.
         "nama laut, bukan negara",
         "US Navy destroyer transits South China Sea",
         "The destroyer conducted a freedom of navigation operation in the "
@@ -217,7 +227,7 @@ def kasus_jebakan(verbose: bool = True) -> list[str]:
             tanda = "ok " if not any(g.startswith(f"[{label}]") for g in gagal) else "GAGAL"
             print(f"  {tanda} {label}: {sorted(hasil)}")
 
-    # Pelaku pada kasus Scorpène harus tetap Prancis (bug pembobotan Iterasi 2).
+    # Pelaku pada kasus Scorpène harus tetap Prancis (bug pembobotan Siklus 2).
     _, judul, teks, _ = JEBAKAN[5]
     cocokan = cocok_negara(judul, teks)
     peran = tentukan_peran(cocokan, judul)
@@ -231,6 +241,59 @@ def kasus_jebakan(verbose: bool = True) -> list[str]:
     return gagal
 
 
+# Kasus penjaga topik (crawler/filter_topik.py), Siklus 5.
+#
+# Seluruh judul di bawah diambil APA ADANYA dari feed CNN Indonesia dan Korea
+# Herald saat sumbernya diuji, bukan dikarang. Empat di antaranya adalah cacat
+# yang benar-benar ditemukan oleh pengukuran pertama dan memicu perbaikan kata
+# kunci — dipasang di sini supaya perbaikannya tidak bisa hilang diam-diam.
+JEBAKAN_TOPIK: list[tuple[str, str, bool]] = [
+    # (label, judul, harus_lolos)
+    ("TNI kirim kapal rumah sakit",
+     "TNI AD Kirim Kapal Rumah Sakit ke NTT, TNI AL Mobilisasi 5 KRI", True),
+    ("Kemhan jual KRI",
+     "Kemhan Ungkap Alasan Pemerintah Akan Jual KRI Ki Hajar Dewantara", True),
+    # Positif palsu yang ditemukan pengukuran: "mabes" menyalakan Mabes POLRI.
+    ("Mabes Polri bukan militer",
+     "Polri Tegaskan Penetapan Febrie Tersangka Usai Kantongi 2 Alat Bukti", False),
+    # Negatif palsu yang ditemukan pengukuran: hanya ada "defense ministry".
+    ("Menteri pertahanan Korea",
+     "Defense Minister shares N. Korea nuke estimate above Trump's", True),
+    ("Senjata nuklir",
+     "What is behind Trump's '57 North Korean nuclear weapons' remark", True),
+    # "nuklir" tanpa konteks militer harus tetap ditolak — alasan kata kuncinya
+    # dibatasi frasa lengkap, bukan kata "nuclear" telanjang.
+    ("Nuklir sipil (SMR)",
+     "Why Gates' visit matters for Korea's SMR ambitions", False),
+    ("Gempa", "Update Korban Gempa NTT: 72 Meninggal Dunia, 900 Luka-luka", False),
+    ("Korupsi", "FOTO: Eks Kakanwil Pajak Haniv Ditahan KPK dalam Kasus Gratifikasi", False),
+    ("Cuaca", "Pramono Perintahkan Modifikasi Cuaca Jakarta Jumat: Besok Ada Awan", False),
+    ("Hiburan", "RM, J-Hope of BTS face criticism after attending Chris Brown concert", False),
+    ("Gim", "Nexon launches W250b hunt for next global game IP", False),
+    ("Ponsel", "Samsung to push smartphone volumes despite profit squeeze: mobile chief", False),
+    # Ditemukan 21 Agustus 2026 dari antrean nyata: "military" sendirian
+    # meloloskan wajib militer idola K-pop, topik reguler media Korea.
+    ("Wajib militer idola K-pop",
+     "Seventeen's Vernon releases farewell single ahead of military enlistment", False),
+]
+
+
+def kasus_topik(verbose: bool = True) -> list[str]:
+    """Jalankan kasus penjaga topik. Kosong = lulus."""
+    gagal: list[str] = []
+    for label, judul, harus_lolos in JEBAKAN_TOPIK:
+        pemicu = pemicu_topik(judul)
+        lolos = bool(pemicu)
+        if lolos != harus_lolos:
+            gagal.append(
+                f"[{label}] seharusnya {'LOLOS' if harus_lolos else 'DITOLAK'}, "
+                f"nyatanya {'lolos' if lolos else 'ditolak'} (pemicu: {pemicu})"
+            )
+        if verbose:
+            print(f"  {'ok ' if lolos == harus_lolos else 'GAGAL'} {label}: {pemicu}")
+    return gagal
+
+
 def jalankan(db: Session) -> int:
     """Seluruh verifikasi. Mengembalikan kode keluar (0 = lulus)."""
     print("=" * 62)
@@ -239,15 +302,23 @@ def jalankan(db: Session) -> int:
     hasil = bandingkan_terhadap_catatan(db)
 
     print("\n" + "=" * 62)
-    print("LAPIS 2 — kasus jebakan")
+    print("LAPIS 2 — kasus jebakan filter negara")
     print("=" * 62)
     gagal = kasus_jebakan()
 
     print("\n" + "=" * 62)
-    if hasil["regresi"] or gagal:
+    print("LAPIS 3 — kasus penjaga topik")
+    print("=" * 62)
+    gagal_topik = kasus_topik()
+
+    print("\n" + "=" * 62)
+    if hasil["regresi"] or gagal or gagal_topik:
         print("HASIL: TIDAK LULUS")
-        for g in gagal:
+        for g in gagal + gagal_topik:
             print(f"  ! {g}")
         return 1
-    print("HASIL: LULUS — kata kunci lama utuh, seluruh jebakan tertangkap")
+    print(
+        "HASIL: LULUS — kata kunci lama utuh, jebakan negara dan topik "
+        "seluruhnya tertangkap"
+    )
     return 0

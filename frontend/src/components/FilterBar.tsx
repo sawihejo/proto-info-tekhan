@@ -1,7 +1,14 @@
 "use client";
 
-import { LABEL_MATRA, MATRA_LIST, META_DATA, NEGARA } from "@/lib/mock-data";
-import type { Filters, Matra } from "@/lib/types";
+import {
+  KATEGORI_TAMBAHAN_LIST,
+  LABEL_KATEGORI_TAMBAHAN,
+  LABEL_MATRA,
+  MATRA_LIST,
+  META_DATA,
+  NEGARA,
+} from "@/lib/mock-data";
+import type { Filters, KategoriTambahan, Matra } from "@/lib/types";
 import { Pill } from "./ui";
 import Dropdown from "./Dropdown";
 
@@ -40,6 +47,14 @@ export default function FilterBar({ filters, setFilters, onReset }: Props) {
         : [...filters.matra, m],
     });
 
+  const toggleKategoriTambahan = (k: KategoriTambahan) =>
+    setFilters({
+      ...filters,
+      kategoriTambahan: filters.kategoriTambahan.includes(k)
+        ? filters.kategoriTambahan.filter((x) => x !== k)
+        : [...filters.kategoriTambahan, k],
+    });
+
   return (
     <div className="neu flex flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -54,7 +69,7 @@ export default function FilterBar({ filters, setFilters, onReset }: Props) {
               onChange={(e) => setFilters({ ...filters, dari: e.target.value })}
               className="bg-transparent text-xs text-[var(--ink)] outline-none"
             />
-            <span className="text-[var(--ink-faint)]">–</span>
+            <span className="text-[var(--ink-faint)]">-</span>
             <input
               type="date"
               value={filters.sampai}
@@ -90,6 +105,23 @@ export default function FilterBar({ filters, setFilters, onReset }: Props) {
               onClick={() => toggleMatra(m)}
             >
               {LABEL_MATRA[m]}
+            </Pill>
+          ))}
+        </div>
+
+        {/* Baris terpisah dari Matra (bukan disatukan): siber/lintas-matra/
+            kebijakan-umum bukan matra TNI, dan menaruhnya di baris sendiri
+            membuat pemisahan konseptual itu terlihat dari tata letak, bukan
+            cuma dari kode. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="label-xs">Kategori Tambahan</span>
+          {KATEGORI_TAMBAHAN_LIST.map((k) => (
+            <Pill
+              key={k}
+              active={filters.kategoriTambahan.includes(k)}
+              onClick={() => toggleKategoriTambahan(k)}
+            >
+              {LABEL_KATEGORI_TAMBAHAN[k]}
             </Pill>
           ))}
         </div>

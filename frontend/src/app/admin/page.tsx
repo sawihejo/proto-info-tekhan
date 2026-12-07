@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Card, SectionTitle, Stat, Tag } from "@/components/ui";
 import {
@@ -16,20 +15,31 @@ import {
 } from "@/lib/api-admin";
 import {
   BENTUK_LIST,
+  KATEGORI_TAMBAHAN_LIST,
   LABEL_BENTUK,
+  LABEL_KATEGORI_TAMBAHAN,
   LABEL_MATRA,
   MATRA_LIST,
   NEGARA,
+  labelKlasifikasiOperasi,
+  labelPrediksiAsli,
   negaraByKode,
+  prediksiAiBerbeda,
 } from "@/lib/mock-data";
-import { useToko } from "@/lib/store";
-import type { BentukKerjaSama, Berita, Matra, TierSumber } from "@/lib/types";
+import { useSesi } from "@/lib/sesi";
+import type {
+  BentukKerjaSama,
+  Berita,
+  KategoriTambahan,
+  Matra,
+  TierSumber,
+} from "@/lib/types";
 
 const TIER: TierSumber[] = ["Resmi", "Spesialis Pertahanan", "Media Umum"];
 
 /** Jeda polling status pemrosesan AI.
  *
- * Satu artikel butuh ~60 detik, jadi 4 detik memberi ~15 kali pemeriksaan —
+ * Satu artikel butuh ~60 detik, jadi 4 detik memberi ~15 kali pemeriksaan,
  * cukup rapat supaya panel terasa hidup, cukup jarang supaya tidak membanjiri
  * backend dengan permintaan yang hampir selalu menjawab hal yang sama. */
 const JEDA_POLL_MS = 4000;
@@ -41,7 +51,10 @@ const KOSONG = {
   tanggal: new Date().toISOString().slice(0, 10),
   negara: "IDN",
   terlibat: [] as string[],
-  matra: "lintas-matra" as Matra,
+  // "kebijakan-umum" default (bukan lagi "lintas-matra"): satu nilai
+  // gabungan dari 6 kemungkinan (3 matra + 3 kategori tambahan), backend
+  // yang memecahnya ke kolom matra/kategori_tambahan yang tepat.
+  klasifikasiOperasi: "kebijakan-umum" as Matra | KategoriTambahan,
   bentuk: "pengembangan-domestik" as BentukKerjaSama,
   tier: "Media Umum" as TierSumber,
   teks: "",
@@ -55,7 +68,7 @@ interface Dipantau {
   catatan: string | null;
   /** Jam saat diantre, SUDAH diformat. Disimpan sebagai teks, bukan angka,
    *  karena menghitung "sekian detik lalu" pada saat render memanggil
-   *  Date.now() di dalam render — sumber hasil yang berubah-ubah tiap render
+   *  Date.now() di dalam render, sumber hasil yang berubah-ubah tiap render
    *  ulang, dan React 19 memang melarangnya. */
   sejak: string;
 }
@@ -67,8 +80,7 @@ const jamSekarang = () =>
   });
 
 export default function AdminPage() {
-  const router = useRouter();
-  const { sesi, siap, logout } = useToko();
+  const { sesi, logout } = useSesi();
 
   const [berita, setBerita] = useState<Berita[]>([]);
   const [antrean, setAntrean] = useState<Antrean | null>(null);
@@ -84,33 +96,32 @@ export default function AdminPage() {
   const [editId, setEditId] = useState<string | null>(null);
   const [sibuk, setSibuk] = useState<string | null>(null);
 
-  const token = sesi?.token ?? null;
-
-  useEffect(() => {
-    if (siap && !sesi) router.replace("/admin/login");
-  }, [siap, sesi, router]);
-
-  /* Pemuatan data punya SATU jalur saja: efek di bawah. Menyegarkan
+  /* Penjagaan akses (login wajib + peran cukup) sudah dipindah ke
+   * app/admin/layout.tsx (Server Component, dijalankan sebelum halaman ini
+   * dikirim ke browser), komponen ini tidak lagi perlu redirect atau blok
+   * "Memeriksa sesi…" sendiri, dan `sesi` di sini SELALU ada (layout sudah
+   * menjaminnya sebelum children ini dirender).
+   *
+   * Pemuatan data punya SATU jalur saja: efek di bawah. Menyegarkan
    * dilakukan dengan menaikkan `versi`, bukan dengan memanggil fungsi
    * pengambil data dari tempat lain.
    *
    * Bentuk ini dipilih setelah pola yang lebih lugas (satu useCallback
    * pengambil data yang dipanggil dari efek maupun tombol) ditolak aturan
-   * lint `react-hooks/set-state-in-effect` — memanggil setState langsung di
+   * lint `react-hooks/set-state-in-effect`, memanggil setState langsung di
    * badan efek memicu render berantai. Dengan penanda versi, efeknya tetap
    * satu-satunya yang menulis state, dan pemanggil cuma menaikkan angka. */
   const [versi, setVersi] = useState(0);
   const segarkan = useCallback(() => setVersi((v) => v + 1), []);
 
   useEffect(() => {
-    if (!token) return;
     let batal = false;
 
     const jalan = async () => {
       try {
         const [daftar, antre] = await Promise.all([
           ambilBeritaSegar(),
-          ambilAntrean(token),
+          ambilAntrean(),
         ]);
         if (batal) return;
         setBerita(daftar);
@@ -118,8 +129,12 @@ export default function AdminPage() {
         setGalat(null);
       } catch (e) {
         if (batal) return;
+        // 401: sesi habis di tengah pemakaian (cookie kedaluwarsa/dihapus
+        // dari luar), logout() menghapus cookie sisi klien dan mengarahkan
+        // ke /masuk. 403 (peran cukup untuk halaman ini tapi bukan untuk
+        // endpoint tertentu) TIDAK memicu logout, hanya tampil sebagai galat.
         if (e instanceof GalatApi && e.status === 401) {
-          logout();
+          void logout();
           return;
         }
         setGalat(e instanceof Error ? e.message : String(e));
@@ -132,7 +147,7 @@ export default function AdminPage() {
     return () => {
       batal = true;
     };
-  }, [token, versi, logout]);
+  }, [versi, logout]);
 
   /* ------------------------------------------------------------------ */
   /* Polling status pemrosesan AI                                        */
@@ -144,7 +159,7 @@ export default function AdminPage() {
   /* ------------------------------------------------------------------ */
   // Kunci dependensi berupa DAFTAR ID yang masih menunggu, bukan seluruh
   // array `dipantau`. Kalau memakai arraynya, interval dibongkar-pasang tiap
-  // kali polling menulis state — jadi jeda 4 detiknya tidak pernah benar-benar
+  // kali polling menulis state, jadi jeda 4 detiknya tidak pernah benar-benar
   // utuh. Dengan kunci ini, interval hanya dibuat ulang saat himpunan yang
   // ditunggu memang berubah.
   const idMenunggu = dipantau
@@ -153,14 +168,14 @@ export default function AdminPage() {
     .join(",");
 
   useEffect(() => {
-    if (!token || !idMenunggu) return;
+    if (!idMenunggu) return;
     const ids = idMenunggu.split(",").map(Number);
 
     const timer = setInterval(async () => {
       const hasil = await Promise.all(
         ids.map(async (id) => {
           try {
-            return await statusProses(token, id);
+            return await statusProses(id);
           } catch {
             return null;
           }
@@ -178,20 +193,18 @@ export default function AdminPage() {
       );
 
       // Daftar & antrean baru ditarik ulang ketika ada yang benar-benar
-      // selesai, bukan tiap detak — memuat 300 berita tiap 4 detik hanya untuk
+      // selesai, bukan tiap detak, memuat 300 berita tiap 4 detik hanya untuk
       // menemukan tidak ada yang berubah adalah pemborosan yang terasa di
       // perangkat lambat.
       if (adaYangSelesai) segarkan();
     }, JEDA_POLL_MS);
 
     return () => clearInterval(timer);
-  }, [token, idMenunggu, segarkan]);
+  }, [idMenunggu, segarkan]);
 
   const statistik = useMemo(() => {
     const dariAdmin = berita.filter((b) => b.asal_input === "admin_input");
-    const dikoreksi = berita.filter(
-      (b) => b.matra_ai && b.matra_ai !== b.matra,
-    );
+    const dikoreksi = berita.filter(prediksiAiBerbeda);
     return {
       total: berita.length,
       admin: dariAdmin.length,
@@ -213,24 +226,21 @@ export default function AdminPage() {
       );
   }, [berita, cari, hanyaAdmin]);
 
-  if (!siap || !sesi) {
-    return (
-      <main className="neu p-8 text-sm text-[var(--ink-soft)]">
-        Memeriksa sesi…
-      </main>
-    );
-  }
+  // Narrowing tipe saja: app/admin/layout.tsx (Server Component) sudah
+  // menjamin ada sesi sah dengan peran pengelola/admin sebelum halaman ini
+  // pernah dirender, jadi baris ini semestinya tidak pernah benar-benar
+  // tereksekusi.
+  if (!sesi) return null;
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token) return;
     setMengirim(true);
     setGalat(null);
     try {
-      const hasil = await tambahApi(token, {
+      const hasil = await tambahApi({
         judul: form.judul,
         teks: form.teks,
         nama_media: form.media,
@@ -239,7 +249,7 @@ export default function AdminPage() {
         tanggal_terbit: form.tanggal || null,
         negara_kode: form.negara,
         negara_terlibat: form.terlibat,
-        matra: form.matra,
+        klasifikasi_operasi: form.klasifikasiOperasi,
         bentuk: form.bentuk,
       });
       setDipantau((d) => [
@@ -276,7 +286,7 @@ export default function AdminPage() {
 
   const prosesUlang = (id: number | string, judul: string) =>
     aksi(String(id), async () => {
-      const h = await prosesUlangApi(token!, id);
+      const h = await prosesUlangApi(id);
       setDipantau((d) => [
         {
           id: h.id,
@@ -299,8 +309,8 @@ export default function AdminPage() {
             Kelola Berita &amp; Antrean AI
           </h1>
           <p className="mt-1 text-xs text-[var(--ink-soft)]">
-            Masuk sebagai <strong>{sesi.username}</strong> · sesi dimulai{" "}
-            {new Date(sesi.masuk_pada).toLocaleString("id-ID")}
+            Masuk sebagai <strong>{sesi.username}</strong> (
+            {sesi.role === "admin" ? "Admin" : "Pengelola"})
           </p>
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -313,10 +323,7 @@ export default function AdminPage() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              logout();
-              router.replace("/admin/login");
-            }}
+            onClick={() => void logout()}
             className="neu-flat neu-press cursor-pointer rounded-full px-4 py-2 text-xs font-medium text-[#c0392b]"
           >
             Keluar
@@ -348,7 +355,7 @@ export default function AdminPage() {
         <Card>
           <SectionTitle
             title="Tambah berita"
-            hint="Teks yang dimasukkan diproses pipeline AI yang sama dengan crawler — tanpa mode manual terpisah."
+            hint="Teks yang dimasukkan diproses pipeline AI yang sama dengan crawler, tanpa mode manual terpisah."
           />
           <form onSubmit={submit} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
@@ -446,7 +453,7 @@ export default function AdminPage() {
                             : [...form.terlibat, n.kode],
                         )
                       }
-                      className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1 text-[11px] font-medium text-[var(--ink-soft)] data-[active=true]:font-semibold data-[active=true]:text-[var(--accent)]"
+                      className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1 text-[15px] font-medium text-[var(--ink-soft)] data-[active=true]:font-semibold data-[active=true]:text-[var(--accent-text)]"
                     >
                       {n.nama}
                     </button>
@@ -457,17 +464,31 @@ export default function AdminPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5">
-                <span className="label-xs">Matra (label acuan)</span>
+                <span className="label-xs">Klasifikasi (label acuan)</span>
                 <select
-                  value={form.matra}
-                  onChange={(e) => set("matra", e.target.value as Matra)}
+                  value={form.klasifikasiOperasi}
+                  onChange={(e) =>
+                    set(
+                      "klasifikasiOperasi",
+                      e.target.value as Matra | KategoriTambahan,
+                    )
+                  }
                   className="neu-in px-4 py-2.5 text-sm outline-none"
                 >
-                  {MATRA_LIST.map((m) => (
-                    <option key={m} value={m}>
-                      {LABEL_MATRA[m]}
-                    </option>
-                  ))}
+                  <optgroup label="Matra">
+                    {MATRA_LIST.map((m) => (
+                      <option key={m} value={m}>
+                        {LABEL_MATRA[m]}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Kategori Tambahan (bukan matra)">
+                    {KATEGORI_TAMBAHAN_LIST.map((k) => (
+                      <option key={k} value={k}>
+                        {LABEL_KATEGORI_TAMBAHAN[k]}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
               </label>
               <label className="flex flex-col gap-1.5">
@@ -506,14 +527,14 @@ export default function AdminPage() {
             <button
               type="submit"
               disabled={mengirim}
-              className="neu-flat neu-press cursor-pointer rounded-full px-5 py-3 text-sm font-semibold text-[var(--accent)] disabled:opacity-60"
+              className="neu-flat neu-press cursor-pointer rounded-full px-5 py-3 text-sm font-semibold text-[var(--accent-text)] disabled:opacity-60"
             >
               {mengirim ? "Menyimpan…" : "Simpan & antre ke pipeline AI"}
             </button>
 
-            <p className="text-[10px] leading-relaxed text-[var(--ink-faint)]">
+            <p className="text-[15px] leading-relaxed text-[var(--ink-faint)]">
               Berita tersimpan lebih dulu, lalu diproses di latar belakang
-              (~1 menit per artikel). Halaman ini boleh ditutup — prosesnya
+              (~1 menit per artikel). Halaman ini boleh ditutup, prosesnya
               tetap berjalan di server dan hasilnya muncul saat panel dibuka
               lagi.
             </p>
@@ -533,7 +554,7 @@ export default function AdminPage() {
                     onClick={() =>
                       setDipantau((d) => d.filter((x) => x.status === "menunggu"))
                     }
-                    className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--ink-soft)]"
+                    className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[15px] font-medium text-[var(--ink-soft)]"
                   >
                     Bersihkan
                   </button>
@@ -542,7 +563,7 @@ export default function AdminPage() {
               <ul className="flex flex-col gap-2.5">
                 {dipantau.map((d) => (
                   <li key={d.id} className="neu-flat rounded-[18px] p-3.5">
-                    <p className="text-[13px] leading-snug font-medium">
+                    <p className="text-[17px] leading-snug font-medium">
                       {d.judul}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -553,14 +574,14 @@ export default function AdminPage() {
                           type="button"
                           onClick={() => void prosesUlang(d.id, d.judul)}
                           disabled={sibuk === String(d.id)}
-                          className="neu-flat neu-press ml-auto cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--accent)] disabled:opacity-60"
+                          className="neu-flat neu-press ml-auto cursor-pointer rounded-full px-3 py-1.5 text-[15px] font-medium text-[var(--accent-text)] disabled:opacity-60"
                         >
                           Coba lagi
                         </button>
                       )}
                     </div>
                     {d.catatan && (
-                      <p className="neu-in mt-2.5 px-3 py-2 text-[10px] leading-relaxed break-words text-[var(--ink-soft)]">
+                      <p className="neu-in mt-2.5 px-3 py-2 text-[15px] leading-relaxed break-words text-[var(--ink-soft)]">
                         {d.catatan}
                       </p>
                     )}
@@ -575,7 +596,7 @@ export default function AdminPage() {
               title="Antrean pemrosesan"
               hint="Berita yang belum atau gagal diproses AI, beserta sebabnya."
               right={
-                <span className="neu-in rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums">
+                <span className="neu-in rounded-full px-3 py-1 text-[15px] font-semibold tabular-nums">
                   {antrean?.item.length ?? 0}
                 </span>
               }
@@ -586,13 +607,13 @@ export default function AdminPage() {
               </div>
             ) : !antrean || antrean.item.length === 0 ? (
               <div className="neu-in flex h-24 items-center justify-center px-6 text-center text-xs text-[var(--ink-soft)]">
-                Antrean kosong — seluruh berita sudah selesai diproses.
+                Antrean kosong, seluruh berita sudah selesai diproses.
               </div>
             ) : (
               <ul className="flex flex-col gap-2.5">
                 {antrean.item.map((it) => (
                   <li key={it.id} className="neu-flat rounded-[18px] p-3.5">
-                    <p className="text-[13px] leading-snug font-medium">
+                    <p className="text-[17px] leading-snug font-medium">
                       {it.judul}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -605,13 +626,13 @@ export default function AdminPage() {
                         type="button"
                         onClick={() => void prosesUlang(it.id, it.judul)}
                         disabled={sibuk === String(it.id)}
-                        className="neu-flat neu-press ml-auto cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--accent)] disabled:opacity-60"
+                        className="neu-flat neu-press ml-auto cursor-pointer rounded-full px-3 py-1.5 text-[15px] font-medium text-[var(--accent-text)] disabled:opacity-60"
                       >
                         {sibuk === String(it.id) ? "…" : "Proses ulang"}
                       </button>
                     </div>
                     {it.catatan_status && (
-                      <p className="neu-in mt-2.5 px-3 py-2 text-[10px] leading-relaxed break-words text-[var(--ink-soft)]">
+                      <p className="neu-in mt-2.5 px-3 py-2 text-[15px] leading-relaxed break-words text-[var(--ink-soft)]">
                         {it.catatan_status}
                       </p>
                     )}
@@ -627,9 +648,9 @@ export default function AdminPage() {
       <Card>
         <SectionTitle
           title="Kelola berita"
-          hint="Koreksi label matra berlaku untuk berita crawler juga — prediksi AI tetap tersimpan sebagai pembanding."
+          hint="Koreksi klasifikasi berlaku untuk berita crawler juga. Prediksi AI tetap tersimpan sebagai pembanding."
           right={
-            <span className="neu-in rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums">
+            <span className="neu-in rounded-full px-3 py-1 text-[15px] font-semibold tabular-nums">
               {tampil.length}
             </span>
           }
@@ -646,7 +667,7 @@ export default function AdminPage() {
             type="button"
             data-active={hanyaAdmin ? "true" : "false"}
             onClick={() => setHanyaAdmin((v) => !v)}
-            className="neu-flat neu-press cursor-pointer rounded-full px-3.5 py-2 text-xs font-medium text-[var(--ink-soft)] data-[active=true]:font-semibold data-[active=true]:text-[var(--accent)]"
+            className="neu-flat neu-press cursor-pointer rounded-full px-3.5 py-2 text-xs font-medium text-[var(--ink-soft)] data-[active=true]:font-semibold data-[active=true]:text-[var(--accent-text)]"
           >
             Hanya input admin
           </button>
@@ -671,14 +692,13 @@ export default function AdminPage() {
                 onSunting={() => setEditId(editId === b.id ? null : b.id)}
                 onSimpan={(patch) =>
                   aksi(b.id, async () => {
-                    await suntingApi(token!, b.id, patch);
+                    await suntingApi(b.id, patch);
                     setEditId(null);
                   })
                 }
-                onHapus={() =>
-                  aksi(b.id, () => hapusApi(token!, b.id))
-                }
+                onHapus={() => aksi(b.id, () => hapusApi(b.id))}
                 onProsesUlang={() => void prosesUlang(b.id, b.judul)}
+                bisaHapus={sesi.role === "admin"}
               />
             ))}
           </ul>
@@ -699,7 +719,7 @@ function StatusPill({ status }: { status: string }) {
         : "#c07a22";
   return (
     <span
-      className="neu-in inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold"
+      className="neu-in inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[15px] font-semibold"
       style={{ color: warna }}
     >
       <span
@@ -718,12 +738,16 @@ interface BarisProps {
   onSunting: () => void;
   onSimpan: (patch: {
     judul?: string;
-    matra?: string;
+    klasifikasi_operasi?: string;
     bentuk?: string;
     negara_kode?: string;
   }) => void;
   onHapus: () => void;
   onProsesUlang: () => void;
+  /** Hanya peran admin yang boleh hapus permanen (butuh_peran("admin") di
+   * backend, backend/app/routers/admin.py). Tombol disembunyikan untuk
+   * pengelola supaya tidak ada tombol yang pasti akan ditolak backend. */
+  bisaHapus: boolean;
 }
 
 function BarisBerita({
@@ -734,20 +758,21 @@ function BarisBerita({
   onSimpan,
   onHapus,
   onProsesUlang,
+  bisaHapus,
 }: BarisProps) {
   // State form penyuntingan dipegang lokal per baris, lalu dikirim sekali saat
   // "Simpan" ditekan. Versi sebelumnya menyimpan tiap perubahan pada onBlur/
-  // onChange — dengan backend sungguhan itu berarti satu permintaan PATCH tiap
+  // onChange, dengan backend sungguhan itu berarti satu permintaan PATCH tiap
   // kali fokus berpindah, dan tidak ada cara membatalkan perubahan.
   const [draf, setDraf] = useState({
     judul: b.judul,
-    matra: b.matra as string,
+    klasifikasiOperasi: (b.matra ?? b.kategori_tambahan) as string,
     bentuk: b.bentuk as string,
     negara_kode: b.negara_kode,
   });
 
   const adminInput = b.asal_input === "admin_input";
-  const dikoreksi = b.matra_ai && b.matra_ai !== b.matra;
+  const dikoreksi = prediksiAiBerbeda(b);
 
   if (sedangDisunting) {
     return (
@@ -764,17 +789,28 @@ function BarisBerita({
 
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="flex flex-col gap-1.5">
-              <span className="label-xs">Matra</span>
+              <span className="label-xs">Klasifikasi</span>
               <select
-                value={draf.matra}
-                onChange={(e) => setDraf({ ...draf, matra: e.target.value })}
+                value={draf.klasifikasiOperasi}
+                onChange={(e) =>
+                  setDraf({ ...draf, klasifikasiOperasi: e.target.value })
+                }
                 className="neu-in px-3 py-2 text-xs outline-none"
               >
-                {MATRA_LIST.map((m) => (
-                  <option key={m} value={m}>
-                    {LABEL_MATRA[m]}
-                  </option>
-                ))}
+                <optgroup label="Matra">
+                  {MATRA_LIST.map((m) => (
+                    <option key={m} value={m}>
+                      {LABEL_MATRA[m]}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Kategori Tambahan (bukan matra)">
+                  {KATEGORI_TAMBAHAN_LIST.map((k) => (
+                    <option key={k} value={k}>
+                      {LABEL_KATEGORI_TAMBAHAN[k]}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </label>
             <label className="flex flex-col gap-1.5">
@@ -813,8 +849,15 @@ function BarisBerita({
             <button
               type="button"
               disabled={sibuk}
-              onClick={() => onSimpan(draf)}
-              className="neu-flat neu-press cursor-pointer rounded-full px-4 py-2 text-xs font-semibold text-[var(--accent)] disabled:opacity-60"
+              onClick={() =>
+                onSimpan({
+                  judul: draf.judul,
+                  klasifikasi_operasi: draf.klasifikasiOperasi,
+                  bentuk: draf.bentuk,
+                  negara_kode: draf.negara_kode,
+                })
+              }
+              className="neu-flat neu-press cursor-pointer rounded-full px-4 py-2 text-xs font-semibold text-[var(--accent-text)] disabled:opacity-60"
             >
               {sibuk ? "Menyimpan…" : "Simpan perubahan"}
             </button>
@@ -836,21 +879,21 @@ function BarisBerita({
       <p className="text-sm leading-snug font-medium">{b.judul}</p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <Tag>{negaraByKode(b.negara_kode).nama}</Tag>
-        <Tag>{LABEL_MATRA[b.matra]}</Tag>
+        <Tag>{labelKlasifikasiOperasi(b)}</Tag>
         <Tag>{LABEL_BENTUK[b.bentuk]}</Tag>
         <Tag>{b.nama_media}</Tag>
         <Tag>{b.tanggal_terbit}</Tag>
         {adminInput && (
-          <span className="neu-in rounded-full px-2.5 py-1 text-[10px] font-semibold text-[#c07a22]">
+          <span className="neu-in rounded-full px-2.5 py-1 text-[15px] font-semibold text-[var(--amber-text)]">
             input admin
           </span>
         )}
         {dikoreksi && (
           <span
             title="Label ini berbeda dari prediksi AI; pasangannya dipakai menyusun confusion matrix."
-            className="neu-in rounded-full px-2.5 py-1 text-[10px] font-semibold text-[var(--accent)]"
+            className="neu-in rounded-full px-2.5 py-1 text-[15px] font-semibold text-[var(--accent-text)]"
           >
-            AI menduga {LABEL_MATRA[b.matra_ai!]}
+            AI menduga {labelPrediksiAsli(b)}
           </span>
         )}
 
@@ -859,25 +902,25 @@ function BarisBerita({
             type="button"
             onClick={onProsesUlang}
             disabled={sibuk}
-            className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--ink-soft)] disabled:opacity-60"
+            className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[15px] font-medium text-[var(--ink-soft)] disabled:opacity-60"
           >
             Proses ulang
           </button>
           <button
             type="button"
             onClick={onSunting}
-            className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--ink-soft)]"
+            className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[15px] font-medium text-[var(--ink-soft)]"
           >
             Sunting
           </button>
-          {adminInput && (
+          {adminInput && bisaHapus && (
             <button
               type="button"
               disabled={sibuk}
               onClick={() => {
                 if (confirm(`Hapus berita "${b.judul}"?`)) onHapus();
               }}
-              className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-[#c0392b] disabled:opacity-60"
+              className="neu-flat neu-press cursor-pointer rounded-full px-3 py-1.5 text-[15px] font-medium text-[#c0392b] disabled:opacity-60"
             >
               Hapus
             </button>

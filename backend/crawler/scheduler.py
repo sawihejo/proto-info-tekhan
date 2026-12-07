@@ -43,6 +43,8 @@ JADWAL: dict[str, tuple[int, int]] = {
     "ingest_rss": (6, 0),
     "proses_ai": (7, 0),
     "sapu_gdelt": (5, 0),  # mingguan, lihat buat_scheduler()
+    "laporan_mingguan": (8, 0),  # mingguan, setelah proses_ai — lihat buat_scheduler()
+    "retensi": (3, 0),  # mingguan, jam sepi — lihat buat_scheduler()
 }
 
 # Ambang "sudah pernah jalan hari ini".
@@ -136,6 +138,20 @@ def job_sapu_gdelt() -> None:
     )
 
 
+def job_laporan_mingguan() -> None:
+    from .laporan_mingguan import buat_laporan_minggu_lalu
+
+    _jalankan("laporan_mingguan", buat_laporan_minggu_lalu)
+
+
+def job_retensi() -> None:
+    from .retensi import jalankan as retensi
+
+    # verbose=False: hasilnya sudah masuk ke LogCrawl.ringkasan lewat
+    # _jalankan() (str(stat)), tidak perlu diulang ke stdout proses terjadwal.
+    _jalankan("retensi", lambda db: retensi(db, terapkan=True, verbose=False))
+
+
 def buat_scheduler() -> BlockingScheduler:
     s = BlockingScheduler(timezone="Asia/Jakarta")
 
@@ -171,6 +187,35 @@ def buat_scheduler() -> BlockingScheduler:
         id="sapu_gdelt",
         **umum,
     )
+
+    # LAPORAN MINGGUAN, Senin setelah proses_ai (07:00) selesai — supaya
+    # berita akhir pekan yang baru masuk sudah sempat diringkas AI sebelum
+    # laporan mingguan menghitung top alutsista dan mensintesis simpulannya.
+    jam, menit = JADWAL["laporan_mingguan"]
+    s.add_job(
+        job_laporan_mingguan,
+        "cron",
+        day_of_week="mon",
+        hour=jam,
+        minute=menit,
+        id="laporan_mingguan",
+        **umum,
+    )
+
+    # RETENSI MINGGUAN (brief keamanan sesi & retensi data, 29 September
+    # 2026), Minggu dini hari — jam paling sepi dari empat job lain di
+    # penjadwal ini, dan sebelum ingest_rss Senin pagi supaya keduanya tidak
+    # pernah tumpang tindih memakai koneksi database yang sama.
+    jam, menit = JADWAL["retensi"]
+    s.add_job(
+        job_retensi,
+        "cron",
+        day_of_week="sun",
+        hour=jam,
+        minute=menit,
+        id="retensi",
+        **umum,
+    )
     return s
 
 
@@ -184,7 +229,12 @@ def jalankan() -> None:
     s = buat_scheduler()
     print("Penjadwal aktif. Ctrl+C untuk berhenti.")
     for job in s.get_jobs():
-        print(f"  {job.id:12} berikutnya: {job.next_run_time}")
+        # Sebelum s.start(), job yang baru ditambahkan berstatus "pending" dan
+        # next_run_time belum di-set sama sekali (bukan None) di APScheduler
+        # 3.11+ karena Job pakai __slots__ -- akses langsung melempar
+        # AttributeError. getattr dengan default aman untuk kedua kasus.
+        berikutnya = getattr(job, "next_run_time", None) or "dihitung saat start"
+        print(f"  {job.id:12} berikutnya: {berikutnya}")
     try:
         s.start()
     except (KeyboardInterrupt, SystemExit):

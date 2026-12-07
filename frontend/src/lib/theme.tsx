@@ -13,7 +13,7 @@ export type Tema = "sistem" | "terang" | "gelap";
 type TemaResolved = "terang" | "gelap";
 
 const KUNCI_TEMA = "dashboard.tema";
-/** Event kustom — supaya perubahan tema di tab yang sama ikut memicu
+/** Event kustom, supaya perubahan tema di tab yang sama ikut memicu
  * useSyncExternalStore juga ("storage" bawaan browser hanya menyala di
  * tab LAIN, bukan tab yang memanggil localStorage.setItem sendiri). */
 const EVENT_TEMA_BERUBAH = "dashboard.tema-berubah";
@@ -56,7 +56,7 @@ function terapkan(tema: Tema) {
 // --- Sinkronisasi via useSyncExternalStore ---------------------------------
 // Dipilih ketimbang pola useState+useEffect biasa karena membaca localStorage
 // murni "baca state dari luar React ke dalam React", dan useSyncExternalStore
-// adalah primitif yang memang dirancang untuk itu — tanpa perlu memanggil
+// adalah primitif yang memang dirancang untuk itu, tanpa perlu memanggil
 // setState di badan efek (yang dianggap anti-pola oleh linter), dan otomatis
 // aman dari hydration mismatch.
 
@@ -71,11 +71,11 @@ function getSnapshot() {
   return cache;
 }
 
-// Objek tetap di level modul — HARUS referensi stabil antar-panggilan,
+// Objek tetap di level modul, HARUS referensi stabil antar-panggilan,
 // beda dari getSnapshot() yang boleh berubah saat localStorage berubah.
 // Nilai baru tiap render bikin useSyncExternalStore mengira snapshot selalu
 // berbeda dan berulang render tanpa henti ("getServerSnapshot should be
-// cached" — ditemukan lewat log dev server saat verifikasi visual).
+// cached", ditemukan lewat log dev server saat verifikasi visual).
 const SNAPSHOT_SERVER: { tema: Tema; resolved: TemaResolved } = {
   tema: "sistem",
   resolved: "terang",
@@ -131,7 +131,7 @@ export function useTema() {
   return c;
 }
 
-/** Dijalankan sebagai skrip inline di <head> — sinkron, sebelum React
+/** Dijalankan sebagai skrip inline di <head>, sinkron, sebelum React
  * hydrate, supaya tidak ada kedipan tema salah saat halaman dimuat. */
 export const SKRIP_ANTI_FLASH = `
 (function() {

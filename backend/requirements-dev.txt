@@ -1,0 +1,7 @@
+# Dependensi khusus pengembangan/pengujian — TIDAK dipasang di produksi.
+#
+# Dipisah dari requirements.txt karena server produksi tidak pernah
+# menjalankan pytest; menggabungkannya berarti setiap deploy memasang
+# paket yang tidak pernah dipakai saat runtime.
+pytest>=8.0
+httpx>=0.27  # dibutuhkan fastapi.testclient.TestClient (tes auth peran)

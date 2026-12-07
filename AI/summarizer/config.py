@@ -16,23 +16,35 @@ INPUT_DIR = DATA_DIR / "input"
 OUTPUT_DIR = DATA_DIR / "output"
 
 # --- Penyedia model -------------------------------------------------------
-# "ollama" = model open-weight yang dijalankan sendiri (default sejak Iterasi 1
+# "ollama" = model open-weight yang dijalankan sendiri (default sejak Siklus 1
 # revisi). "gemini" = penyedia lama, dipertahankan untuk membandingkan skor
 # rubrik terhadap baseline. Lihat penyedia.py untuk alasan lengkapnya.
 PENYEDIA = os.getenv("PENYEDIA", "ollama").strip().lower()
 
 # Alamat server Ollama. INILAH satu-satunya yang perlu diubah saat sistem
-# dipindah dari laptop pengembangan ke server instansi — modelnya sama, kodenya
+# dipindah dari laptop pengembangan ke server instansi, modelnya sama, kodenya
 # sama, cukup arahkan ke host lain (mis. http://10.0.0.5:11434).
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 
-# Panjang context window. Default Ollama cuma 4096 token — tidak cukup untuk
+# Panjang context window. Default Ollama cuma 4096 token, tidak cukup untuk
 # prompt Tahap 2 yang memuat seluruh teks artikel + keenam fakta. Naikkan bila
 # sumber beritanya panjang; turunkan bila VRAM server sempit (context besar
 # memakan VRAM untuk KV cache, bersaing dengan bobot model itu sendiri).
 OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "8192"))
 
-# Mode "thinking" (Qwen3 dkk). SENGAJA dimatikan — diukur pada qwen3:4b,
+# Context window khusus sintesis mingguan, TERPISAH dari yang di atas.
+#
+# Beda kebutuhannya mendasar: pipeline harian memuat SATU artikel per panggilan,
+# sedangkan laporan mingguan memuat PULUHAN ringkasan sekaligus. Dengan 8192,
+# 30 ringkasan (~33.800 karakter, ~9.600 token) melampaui jendela dan Ollama
+# membalas 500, bukan memotong dengan rapi. Terukur nyata pada laporan pertama.
+#
+# 16384 masih jauh di bawah batas qwen3:8b (40960) dan hanya dibayar sekali
+# seminggu, bukan tiap artikel. Turunkan kalau VRAM server sempit; batas
+# karakter di crawler/laporan_mingguan.py akan ikut menyesuaikan sendiri.
+OLLAMA_NUM_CTX_MINGGUAN = int(os.getenv("OLLAMA_NUM_CTX_MINGGUAN", "16384"))
+
+# Mode "thinking" (Qwen3 dkk). SENGAJA dimatikan, diukur pada qwen3:4b,
 # artikel Menhan, tugas klasifikasi:
 #
 #   think=True  -> 32.6 detik, 6.275 karakter penalaran dibuang
@@ -41,7 +53,7 @@ OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "8192"))
 # 13x lebih cepat dengan hasil klasifikasi yang identik (lintas-matra, 0.95).
 # Masuk akal: penalaran bebas menolong untuk soal terbuka, sementara tugas di
 # sini sudah dipandu skema ketat + prompt yang eksplisit. Nyalakan lagi hanya
-# kalau terbukti menaikkan kualitas ringkasan — dan ukur, jangan diasumsikan.
+# kalau terbukti menaikkan kualitas ringkasan, dan ukur, jangan diasumsikan.
 OLLAMA_THINK = os.getenv("OLLAMA_THINK", "0").strip().lower() in ("1", "true", "ya")
 
 # Pemilihan model mengikuti brief: tier murah untuk klasifikasi/filter, tier
@@ -60,6 +72,15 @@ _klasifikasi_bawaan, _ringkasan_bawaan = _DEFAULT_MODEL.get(
 
 MODEL_KLASIFIKASI = os.getenv("MODEL_KLASIFIKASI", _klasifikasi_bawaan)
 MODEL_RINGKASAN = os.getenv("MODEL_RINGKASAN", _ringkasan_bawaan)
+
+# Model untuk lampiran laporan mingguan format Nota Dinas (Fakta, Kelebihan/
+# Kekurangan, Perbandingan, Benefit, Kesimpulan/Saran per topik unggulan).
+# Default = MODEL_RINGKASAN: tugasnya sejenis (menulis dari bahan yang sudah
+# diringkas, bukan membaca ulang teks mentah), jadi model yang sama cukup.
+# Dipisah jadi env sendiri supaya bisa dinaikkan (mis. qwen3:14b) tanpa ikut
+# menaikkan beban pipeline harian yang jalan per-artikel, bila di server
+# deploy nanti VRAM-nya cukup dan kualitas lampiran perlu ditingkatkan.
+MODEL_LAPORAN = os.getenv("MODEL_LAPORAN", MODEL_RINGKASAN)
 
 # Temperature rendah untuk tugas faktual (klasifikasi & ekstraksi), sedikit
 # lebih tinggi untuk penulisan ringkasan supaya bahasanya tidak kaku.
